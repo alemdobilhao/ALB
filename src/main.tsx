@@ -1,10 +1,34 @@
-import {StrictMode} from 'react';
+import {StrictMode, Component, ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
+class ErrorBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
+  state = {failed: false};
+  static getDerivedStateFromError() { return {failed: true}; }
+  componentDidCatch(error: unknown) { console.error(error); }
+  render() {
+    if (this.state.failed) {
+      return (
+        <main style={{minHeight:'100dvh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:16,padding:32,textAlign:'center',background:'#050505',color:'#f5f5f5'}}>
+          <strong style={{fontSize:22}}>Além do Bilhão</strong>
+          <span style={{color:'#d4af37'}}>Não foi possível abrir a matéria aqui.</span>
+          <a href={window.location.pathname} style={{color:'#050505',background:'#d4af37',padding:'12px 20px',borderRadius:999,textDecoration:'none',fontWeight:700}}>Tentar novamente</a>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const rootEl = document.getElementById('root')!;
+createRoot(rootEl).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );
+rootEl.setAttribute('data-booted', '1');
+const bootTimer = (window as any).__albBootTimer;
+if (bootTimer) clearTimeout(bootTimer);
