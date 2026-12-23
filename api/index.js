@@ -364,12 +364,28 @@ async function handleTicker(res) {
 }
 
 // Neural narration (Microsoft Edge Read Aloud voices) for the article player.
-// One paragraph-sized chunk per request keeps each function call short; the
-// player queues chunks and prefetches the next one while the current plays.
+// Allan found the first neural version robotic (23 Dec 2026): Francisca at
+// rate -6% / pitch -2% with a uniform 380ms break after every sentence.
+// This version uses newer, more expressive voices, a news delivery style
+// where the voice supports it, near-natural rate with no pitch flattening,
+// and breathing pauses that vary with sentence length instead of a
+// metronome. Each language has a fallback chain, so if the preferred voice
+// is not served by the free endpoint the next one answers automatically.
 const TTS_VOICES = {
-  "pt-BR": "pt-BR-FranciscaNeural",
-  "en-US": "en-US-AriaNeural",
-  "es-ES": "es-ES-ElviraNeural",
+  "pt-BR": [
+    { voice: "pt-BR-ThalitaMultilingualNeural" },
+    { voice: "pt-BR-ThalitaNeural" },
+    { voice: "pt-BR-FranciscaNeural" },
+  ],
+  "en-US": [
+    { voice: "en-US-AriaNeural", style: "newscast-casual", styleDegree: "0.85" },
+    { voice: "en-US-JennyNeural", style: "newscast", styleDegree: "0.8" },
+    { voice: "en-US-AvaNeural" },
+  ],
+  "es-ES": [
+    { voice: "es-ES-XimenaNeural" },
+    { voice: "es-ES-ElviraNeural" },
+  ],
 };
 
 function escapeSsml(text) {
@@ -380,19 +396,54 @@ function escapeSsml(text) {
     .replace(/"/g, "&quot;");
 }
 
-async function handleTts(req, res) {
-  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-  const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 900);
-  const voice = TTS_VOICES[body.lang] || TTS_VOICES["pt-BR"];
-  if (!text) return res.status(400).json({ error: "Texto vazio" });
+// Written forms that neural voices stumble over or read literally.
+function normalizeForSpeech(text, lang) {
+  let out = text;
+  if (lang === "pt-BR") {
+    out = out
+      .replace(/US\$\s*/g, "dólares ")
+      .replace(/R\$\s*/g, "reais ")
+      .replace(/(\d)\s*%/g, "$1 por cento")
+      .replace(/\bp\.p\./g, "pontos percentuais")
+      .replace(/\bIBGE\b/g, "I B G E")
+      .replace(/\bIPCA-15\b/g, "IPCA quinze")
+      .replace(/\bIPCA\b/g, "IPCA")
+      .replace(/\s&\s/g, " e ");
+  } else if (lang === "en-US") {
+    out = out
+      .replace(/US\$\s*/g, "dollars ")
+      .replace(/(\d)\s*%/g, "$1 percent")
+      .replace(/\s&\s/g, " and ");
+  } else if (lang === "es-ES") {
+    out = out
+      .replace(/US\$\s*/g, "dólares ")
+      .replace(/(\d)\s*%/g, "$1 por ciento")
+      .replace(/\s&\s/g, " y ");
+  }
+  return out.replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
+}
 
-  // Natural pauses between sentences instead of one robotic run-on.
-  const ssml = escapeSsml(text).replace(/([.!?…])\s+/g, '$1 <break time="380ms"/> ');
+// Breathing pauses: longer after long sentences and questions, short after
+// semicolons and colons. Uniform breaks are what made it sound robotic.
+function addBreathingPauses(escaped) {
+  return escaped
+    .replace(/([;])\s+/g, '$1 <break time="170ms"/> ')
+    .replace(/([:])\s+(?=[A-ZÀ-Ú0-9"“])/g, '$1 <break time="190ms"/> ')
+    .replace(/([^.!?…]{90,})([.!?…])\s+/g, '$1$2 <break time="430ms"/> ')
+    .replace(/([.!…])\s+/g, '$1 <break time="300ms"/> ')
+    .replace(/([?])\s+/g, '$1 <break time="380ms"/> ');
+}
 
+async function synthesize(voiceConfig, ssmlInner) {
   const tts = new MsEdgeTTS();
   try {
-    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(ssml, { rate: "-6%", pitch: "-2%" });
+    await tts.setMetadata(voiceConfig.voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+    const inner = voiceConfig.style
+      ? `<mstts:express-as style="${voiceConfig.style}" styledegree="${voiceConfig.styleDegree || "1"}">${ssmlInner}</mstts:express-as>`
+      : ssmlInner;
+    // Near-natural pace, no pitch flattening: slowing and lowering the old
+    // voice is what drained the intonation.
+    const { audioStream } = tts.toStream(inner, { rate: "-2%" });
     const parts = [];
     await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error("tts_timeout")), 25000);
@@ -402,15 +453,35 @@ async function handleTts(req, res) {
     });
     const audio = Buffer.concat(parts);
     if (!audio.length) throw new Error("tts_empty");
-    res.setHeader("Content-Type", "audio/mpeg");
-    res.setHeader("Cache-Control", "public, max-age=86400, immutable");
-    return res.status(200).send(audio);
-  } catch (err) {
-    console.error("TTS error:", err?.message || err);
-    return res.status(502).json({ error: "Narração indisponível" });
+    return audio;
   } finally {
     try { tts.close(); } catch {}
   }
+}
+
+async function handleTts(req, res) {
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  const lang = TTS_VOICES[body.lang] ? body.lang : "pt-BR";
+  const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 1200);
+  if (!text) return res.status(400).json({ error: "Texto vazio" });
+
+  const ssmlInner = addBreathingPauses(escapeSsml(normalizeForSpeech(text, lang)));
+
+  let lastError = null;
+  for (const voiceConfig of TTS_VOICES[lang]) {
+    try {
+      const audio = await synthesize(voiceConfig, ssmlInner);
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Cache-Control", "public, max-age=86400, immutable");
+      res.setHeader("X-TTS-Voice", voiceConfig.voice);
+      return res.status(200).send(audio);
+    } catch (err) {
+      lastError = err;
+      console.error(`TTS voice ${voiceConfig.voice} failed:`, err?.message || err);
+    }
+  }
+  console.error("TTS error:", lastError?.message || lastError);
+  return res.status(502).json({ error: "Narração indisponível" });
 }
 
 export default async function handler(req, res) {
