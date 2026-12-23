@@ -378,9 +378,11 @@ const TTS_VOICES = {
     { voice: "pt-BR-FranciscaNeural" },
   ],
   "en-US": [
-    { voice: "en-US-AriaNeural", style: "newscast-casual", styleDegree: "0.85" },
-    { voice: "en-US-JennyNeural", style: "newscast", styleDegree: "0.8" },
+    // Ava first: express-as styles dropped streams on the free endpoint in
+    // production tests, and Ava is the newer conversational voice anyway.
     { voice: "en-US-AvaNeural" },
+    { voice: "en-US-AriaNeural" },
+    { voice: "en-US-JennyNeural" },
   ],
   "es-ES": [
     { voice: "es-ES-XimenaNeural" },
