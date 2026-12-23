@@ -467,17 +467,23 @@ async function handleTts(req, res) {
 
   const ssmlInner = addBreathingPauses(escapeSsml(normalizeForSpeech(text, lang)));
 
+  // The free Read Aloud endpoint drops some streams at random; a dropped
+  // stream used to send the player to the robotic browser voice. Retry
+  // each voice before falling back to the next one.
   let lastError = null;
   for (const voiceConfig of TTS_VOICES[lang]) {
-    try {
-      const audio = await synthesize(voiceConfig, ssmlInner);
-      res.setHeader("Content-Type", "audio/mpeg");
-      res.setHeader("Cache-Control", "public, max-age=86400, immutable");
-      res.setHeader("X-TTS-Voice", voiceConfig.voice);
-      return res.status(200).send(audio);
-    } catch (err) {
-      lastError = err;
-      console.error(`TTS voice ${voiceConfig.voice} failed:`, err?.message || err);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const audio = await synthesize(voiceConfig, ssmlInner);
+        res.setHeader("Content-Type", "audio/mpeg");
+        res.setHeader("Cache-Control", "public, max-age=86400, immutable");
+        res.setHeader("X-TTS-Voice", voiceConfig.voice);
+        return res.status(200).send(audio);
+      } catch (err) {
+        lastError = err;
+        console.error(`TTS voice ${voiceConfig.voice} attempt ${attempt + 1} failed:`, err?.message || err);
+        await new Promise((resolve) => setTimeout(resolve, 450 * (attempt + 1)));
+      }
     }
   }
   console.error("TTS error:", lastError?.message || lastError);

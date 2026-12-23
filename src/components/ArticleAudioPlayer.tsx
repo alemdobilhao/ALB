@@ -54,7 +54,7 @@ function htmlToPlainText(html: string): string {
 }
 
 /** Sentence-aligned chunks: short enough for one TTS request, long enough to flow. */
-function splitIntoChunks(text: string, maxLength = 780): string[] {
+function splitIntoChunks(text: string, maxLength = 560): string[] {
   const sentences = text.match(/[^.!?…]+[.!?…]+["'”)]?\s*|[^.!?…]+$/g) || [text];
   const chunks: string[] = [];
   let current = '';
@@ -204,12 +204,17 @@ export default function ArticleAudioPlayer({ title, summary, contentHtml }: Arti
     const key = `${languageRef.current}:${index}`;
     const cached = audioCacheRef.current.get(key);
     if (cached) return cached;
-    const response = await fetch('/api/tts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: chunksRef.current[index], lang: languageRef.current }),
-    });
-    if (!response.ok) throw new Error('tts_failed');
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: chunksRef.current[index], lang: languageRef.current }),
+      });
+      if (response.ok) break;
+      await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+    }
+    if (!response || !response.ok) throw new Error('tts_failed');
     const blob = await response.blob();
     if (!blob.size) throw new Error('tts_empty');
     const url = URL.createObjectURL(blob);
