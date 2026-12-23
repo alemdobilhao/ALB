@@ -35,8 +35,15 @@ import {
 
 export default function App() {
   // Navigation states: 'home' | 'category' | 'article' | 'admin-login' | 'admin-dashboard'
-  const [view, setView] = useState<string>('home');
-  const [viewParam, setViewParam] = useState<string>(''); // slug for categories, id or slug for articles
+  const [view, setView] = useState<string>(() =>
+    window.location.pathname.startsWith('/article/') ? 'article'
+    : window.location.pathname.startsWith('/category/') ? 'category'
+    : 'home');
+  const [viewParam, setViewParam] = useState<string>(() => {
+    const m = window.location.pathname.match(/^\/(?:article|category)\/(.+)$/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }); // slug for categories, id or slug for articles
+  const [syncDone, setSyncDone] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   
   // Storage lists
@@ -51,7 +58,8 @@ export default function App() {
     // Trigger asynchronous download sync from Supabase on start
     syncFromSupabase().then(() => {
       reloadDatasets();
-    });
+      setSyncDone(true);
+    }).catch(() => setSyncDone(true));
 
     const handleSyncComplete = () => {
       reloadDatasets();
@@ -704,12 +712,32 @@ export default function App() {
         )}
 
         {/* VIEW C: FULL EDITORIAL ARTICLE DISCOVERY CONTAINER */}
-        {view === 'article' && (
-          <ArticleView 
-            post={posts.find(p => p.slug === viewParam)!} 
-            onNavigate={handleNavigate} 
-          />
-        )}
+        {view === 'article' && (() => {
+          // Direct links (e.g. from Instagram Stories) arrive before the
+          // Supabase sync: the post is not in the initial local data yet.
+          // Show loading instead of rendering ArticleView with undefined,
+          // which crashed on post.categoryId and left a black/error screen.
+          const currentPost = posts.find(p => p.slug === viewParam);
+          if (currentPost) {
+            return <ArticleView post={currentPost} onNavigate={handleNavigate} />;
+          }
+          return (
+            <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+              <strong className="font-serif text-2xl text-white">Além do Bilhão</strong>
+              <span className="text-gold-400">
+                {syncDone ? 'Matéria não encontrada.' : 'Carregando a matéria…'}
+              </span>
+              {syncDone && (
+                <button
+                  onClick={() => handleNavigate('home')}
+                  className="bg-gold-500 text-luxury-gray-950 font-bold px-6 py-3 rounded-full text-sm uppercase tracking-wider hover:bg-gold-600 transition cursor-pointer"
+                >
+                  Voltar ao portal
+                </button>
+              )}
+            </div>
+          );
+        })()}
 
       </main>
 
