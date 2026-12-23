@@ -15,6 +15,26 @@ import {
   INITIAL_INSTAGRAM_REELS
 } from '../data/initialData';
 
+
+// Instagram/Facebook in-app browsers (WKWebView) can throw on localStorage
+// access (blocked storage / quota). Never let storage crash rendering:
+// fall back to in-memory storage so articles still open.
+const memoryStore = new Map<string,string>();
+const safeStorage = {
+  getItem(key:string): string|null {
+    try { return window.safeStorage.getItem(key); }
+    catch { return memoryStore.has(key) ? memoryStore.get(key)! : null; }
+  },
+  setItem(key:string, value:string) {
+    memoryStore.set(key, value);
+    try { window.safeStorage.setItem(key, value); } catch {}
+  },
+  removeItem(key:string) {
+    memoryStore.delete(key);
+    try { window.safeStorage.removeItem(key); } catch {}
+  },
+};
+
 // Constants for storage keys
 export const KEYS = {
   POSTS: 'ab_db_posts',
@@ -78,7 +98,7 @@ export async function syncFromSupabase(): Promise<{ status: string; message?: st
     
     const contentType = res.headers.get("content-type");
     if (!contentType || !contentType.includes("application/json")) {
-      return { status: 'static_mode', message: 'Hospedagem estática (sem backend ativo). Utilizando persistência em localStorage.' };
+      return { status: 'static_mode', message: 'Hospedagem estática (sem backend ativo). Utilizando persistência local.' };
     }
     
     const data = await res.json();
@@ -88,13 +108,13 @@ export async function syncFromSupabase(): Promise<{ status: string; message?: st
       const reels = data.reels || [];
 
       if (posts.length > 0) {
-        localStorage.setItem(KEYS.POSTS, JSON.stringify(posts));
+        safeStorage.setItem(KEYS.POSTS, JSON.stringify(posts));
       }
       if (categories.length > 0) {
-        localStorage.setItem(KEYS.CATEGORIES, JSON.stringify(categories));
+        safeStorage.setItem(KEYS.CATEGORIES, JSON.stringify(categories));
       }
       if (reels.length > 0) {
-        localStorage.setItem(KEYS.REELS, JSON.stringify(reels));
+        safeStorage.setItem(KEYS.REELS, JSON.stringify(reels));
       }
 
       window.dispatchEvent(new Event('supabase-sync-completed'));
@@ -111,48 +131,48 @@ export async function syncFromSupabase(): Promise<{ status: string; message?: st
 // Auto initialisation of database tables
 export function initDB() {
   // One-time forced reset of posts, comments, media, and users to ensure only José Lins and Allan Lucas are present
-  if (!localStorage.getItem('ab_db_force_reset_clean_slate_v10')) {
-    localStorage.setItem(KEYS.POSTS, JSON.stringify(INITIAL_POSTS));
-    localStorage.setItem(KEYS.USERS, JSON.stringify(INITIAL_USERS));
-    localStorage.setItem(KEYS.COMMENTS, JSON.stringify([]));
-    localStorage.setItem(KEYS.MEDIA, JSON.stringify(INITIAL_MEDIA));
-    localStorage.setItem(KEYS.REELS, JSON.stringify(INITIAL_INSTAGRAM_REELS));
-    localStorage.setItem('ab_db_force_reset_clean_slate_v10', 'true');
+  if (!safeStorage.getItem('ab_db_force_reset_clean_slate_v10')) {
+    safeStorage.setItem(KEYS.POSTS, JSON.stringify(INITIAL_POSTS));
+    safeStorage.setItem(KEYS.USERS, JSON.stringify(INITIAL_USERS));
+    safeStorage.setItem(KEYS.COMMENTS, JSON.stringify([]));
+    safeStorage.setItem(KEYS.MEDIA, JSON.stringify(INITIAL_MEDIA));
+    safeStorage.setItem(KEYS.REELS, JSON.stringify(INITIAL_INSTAGRAM_REELS));
+    safeStorage.setItem('ab_db_force_reset_clean_slate_v10', 'true');
   }
 
   // Force pre-logged admin clear once to ensure guest view is active by default
-  if (!localStorage.getItem('ab_db_logout_guest_once')) {
-    localStorage.removeItem(KEYS.CURRENT_USER);
-    localStorage.setItem('ab_db_logout_guest_once', 'true');
+  if (!safeStorage.getItem('ab_db_logout_guest_once')) {
+    safeStorage.removeItem(KEYS.CURRENT_USER);
+    safeStorage.setItem('ab_db_logout_guest_once', 'true');
   }
 
-  if (!localStorage.getItem(KEYS.POSTS)) {
-    localStorage.setItem(KEYS.POSTS, JSON.stringify(INITIAL_POSTS));
+  if (!safeStorage.getItem(KEYS.POSTS)) {
+    safeStorage.setItem(KEYS.POSTS, JSON.stringify(INITIAL_POSTS));
   }
-  if (!localStorage.getItem(KEYS.CATEGORIES)) {
-    localStorage.setItem(KEYS.CATEGORIES, JSON.stringify(INITIAL_CATEGORIES));
+  if (!safeStorage.getItem(KEYS.CATEGORIES)) {
+    safeStorage.setItem(KEYS.CATEGORIES, JSON.stringify(INITIAL_CATEGORIES));
   }
-  if (!localStorage.getItem(KEYS.TAGS)) {
-    localStorage.setItem(KEYS.TAGS, JSON.stringify(INITIAL_TAGS));
+  if (!safeStorage.getItem(KEYS.TAGS)) {
+    safeStorage.setItem(KEYS.TAGS, JSON.stringify(INITIAL_TAGS));
   }
-  if (!localStorage.getItem(KEYS.USERS)) {
-    localStorage.setItem(KEYS.USERS, JSON.stringify(INITIAL_USERS));
+  if (!safeStorage.getItem(KEYS.USERS)) {
+    safeStorage.setItem(KEYS.USERS, JSON.stringify(INITIAL_USERS));
   }
-  if (!localStorage.getItem(KEYS.MEDIA)) {
-    localStorage.setItem(KEYS.MEDIA, JSON.stringify(INITIAL_MEDIA));
+  if (!safeStorage.getItem(KEYS.MEDIA)) {
+    safeStorage.setItem(KEYS.MEDIA, JSON.stringify(INITIAL_MEDIA));
   }
-  if (!localStorage.getItem(KEYS.COMMENTS)) {
-    localStorage.setItem(KEYS.COMMENTS, JSON.stringify(INITIAL_COMMENTS));
+  if (!safeStorage.getItem(KEYS.COMMENTS)) {
+    safeStorage.setItem(KEYS.COMMENTS, JSON.stringify(INITIAL_COMMENTS));
   }
-  if (!localStorage.getItem(KEYS.ANALYTICS)) {
-    localStorage.setItem(KEYS.ANALYTICS, JSON.stringify(INITIAL_ANALYTICS));
+  if (!safeStorage.getItem(KEYS.ANALYTICS)) {
+    safeStorage.setItem(KEYS.ANALYTICS, JSON.stringify(INITIAL_ANALYTICS));
   }
-  if (!localStorage.getItem(KEYS.REELS)) {
-    localStorage.setItem(KEYS.REELS, JSON.stringify(INITIAL_INSTAGRAM_REELS));
+  if (!safeStorage.getItem(KEYS.REELS)) {
+    safeStorage.setItem(KEYS.REELS, JSON.stringify(INITIAL_INSTAGRAM_REELS));
   }
 
   // Clear superadmin avatar if it contains the pre-configured Unsplash images to allow user selection
-  const storedUsersRaw = localStorage.getItem(KEYS.USERS);
+  const storedUsersRaw = safeStorage.getItem(KEYS.USERS);
   if (storedUsersRaw) {
     try {
       const storedUsers: User[] = JSON.parse(storedUsersRaw);
@@ -162,15 +182,15 @@ export function initDB() {
         storedUsers[brunoIndex].avatarUrl.includes('1472099645785-5658abf4ff4e')
       )) {
         storedUsers[brunoIndex].avatarUrl = '';
-        localStorage.setItem(KEYS.USERS, JSON.stringify(storedUsers));
+        safeStorage.setItem(KEYS.USERS, JSON.stringify(storedUsers));
         
         // Also update the active session user if they are logged in as Bruno
-        const storedCurrentUserRaw = localStorage.getItem(KEYS.CURRENT_USER);
+        const storedCurrentUserRaw = safeStorage.getItem(KEYS.CURRENT_USER);
         if (storedCurrentUserRaw) {
           const currentUser: User = JSON.parse(storedCurrentUserRaw);
           if (currentUser.id === 'user_1') {
             currentUser.avatarUrl = '';
-            localStorage.setItem(KEYS.CURRENT_USER, JSON.stringify(currentUser));
+            safeStorage.setItem(KEYS.CURRENT_USER, JSON.stringify(currentUser));
           }
         }
       }
@@ -183,12 +203,12 @@ export function initDB() {
 // Low-level helper functions
 function getTable<T>(key: string): T[] {
   initDB();
-  const raw = localStorage.getItem(key);
+  const raw = safeStorage.getItem(key);
   return raw ? JSON.parse(raw) : [];
 }
 
 function saveTable<T>(key: string, data: T[]) {
-  localStorage.setItem(key, JSON.stringify(data));
+  safeStorage.setItem(key, JSON.stringify(data));
 }
 
 // Helper to calculate reading time
@@ -553,15 +573,15 @@ function logGlobalEvent(event: string, objectId: string) {
 
 // === AUTHENTICATION SIMULATOR ===
 export function getLoggedUser(): User | null {
-  const user = localStorage.getItem(KEYS.CURRENT_USER);
+  const user = safeStorage.getItem(KEYS.CURRENT_USER);
   return user ? JSON.parse(user) : null;
 }
 
 export function setLoggedUser(user: User | null) {
   if (user) {
-    localStorage.setItem(KEYS.CURRENT_USER, JSON.stringify(user));
+    safeStorage.setItem(KEYS.CURRENT_USER, JSON.stringify(user));
   } else {
-    localStorage.removeItem(KEYS.CURRENT_USER);
+    safeStorage.removeItem(KEYS.CURRENT_USER);
   }
 }
 
@@ -690,13 +710,13 @@ export function saveBrandedLead(lead: Omit<BrandedLead, 'id' | 'createdAt'>): Br
     createdAt: new Date().toISOString()
   };
   leads.unshift(newLead);
-  localStorage.setItem(KEYS_LEADS, JSON.stringify(leads));
+  safeStorage.setItem(KEYS_LEADS, JSON.stringify(leads));
   return newLead;
 }
 
 export function getBrandedLeads(): BrandedLead[] {
   try {
-    const data = localStorage.getItem(KEYS_LEADS);
+    const data = safeStorage.getItem(KEYS_LEADS);
     return data ? JSON.parse(data) : [];
   } catch {
     return [];
