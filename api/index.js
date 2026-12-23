@@ -423,16 +423,9 @@ function normalizeForSpeech(text, lang) {
   return out.replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
 }
 
-// Breathing pauses: longer after long sentences and questions, short after
-// semicolons and colons. Uniform breaks are what made it sound robotic.
-function addBreathingPauses(escaped) {
-  return escaped
-    .replace(/([;])\s+/g, '$1 <break time="170ms"/> ')
-    .replace(/([:])\s+(?=[A-ZÀ-Ú0-9"“])/g, '$1 <break time="190ms"/> ')
-    .replace(/([^.!?…]{90,})([.!?…])\s+/g, '$1$2 <break time="430ms"/> ')
-    .replace(/([.!…])\s+/g, '$1 <break time="300ms"/> ')
-    .replace(/([?])\s+/g, '$1 <break time="380ms"/> ');
-}
+// No inserted break tags: multi-sentence chunks with <break> tags correlate
+// with dropped streams on the free endpoint, and the neural voices already
+// pause naturally at punctuation. Breathing comes from the voice itself.
 
 async function synthesize(voiceConfig, ssmlInner) {
   const tts = new MsEdgeTTS();
@@ -465,7 +458,7 @@ async function handleTts(req, res) {
   const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 1200);
   if (!text) return res.status(400).json({ error: "Texto vazio" });
 
-  const ssmlInner = addBreathingPauses(escapeSsml(normalizeForSpeech(text, lang)));
+  const ssmlInner = escapeSsml(normalizeForSpeech(text, lang));
 
   // The free Read Aloud endpoint drops some streams at random; a dropped
   // stream used to send the player to the robotic browser voice. Retry
