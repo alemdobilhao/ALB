@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * "Ouvir a matéria" player. Narration uses neural voices served by /api/tts
- * (pt-BR Francisca, en-US Aria, es-ES Elvira) played through a real audio
+ * (pt-BR Thalita, en-US Aria newscast, es-ES Ximena, with fallbacks) played through a real audio
  * element, so pause, volume and progress behave like a normal player.
  * Browser speech synthesis is only a fallback if the audio service fails.
  */
@@ -54,7 +54,7 @@ function htmlToPlainText(html: string): string {
 }
 
 /** Sentence-aligned chunks: short enough for one TTS request, long enough to flow. */
-function splitIntoChunks(text: string, maxLength = 420): string[] {
+function splitIntoChunks(text: string, maxLength = 780): string[] {
   const sentences = text.match(/[^.!?…]+[.!?…]+["'”)]?\s*|[^.!?…]+$/g) || [text];
   const chunks: string[] = [];
   let current = '';
@@ -113,7 +113,7 @@ function pickBrowserVoice(language: NarrationLanguage): SpeechSynthesisVoice | u
     else if (voice.lang.toLowerCase().startsWith(language.slice(0, 2))) value += 15;
     else return -1;
     if (/natural|neural/.test(name)) value += 30;
-    if (/francisca|antonio|aria|jenny|elvira|alvaro/.test(name)) value += 25;
+    if (/thalita|francisca|antonio|aria|jenny|ava|ximena|elvira|alvaro/.test(name)) value += 25;
     if (/google/.test(name)) value += 18;
     if (/microsoft/.test(name)) value += 12;
     if (/online/.test(name)) value += 8;
