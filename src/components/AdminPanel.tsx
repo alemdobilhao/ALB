@@ -1344,10 +1344,10 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
 
                   {/* Vídeo URL */}
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] text-luxury-gray-400 font-mono uppercase tracking-wider">Link de Vídeo Integrado (opcional)</label>
+                    <label className="text-[10px] text-luxury-gray-400 font-mono uppercase tracking-wider">Link do Reels do Instagram (opcional)</label>
                     <input
                       type="text"
-                      placeholder="Ex: YouTube embed URL..."
+                      placeholder="Ex: https://www.instagram.com/reel/XXXX/ — toca dentro da matéria"
                       value={editingPost.videoUrl || ''}
                       onChange={(e) => setEditingPost(prev => prev ? { ...prev, videoUrl: e.target.value } : null)}
                       className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none"
