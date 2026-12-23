@@ -21,7 +21,10 @@
           root.innerHTML = '<main class="boot"><strong>Além do Bilhão</strong><span>A matéria demorou para carregar.</span><a href="' + location.pathname + location.search + '">Tentar novamente</a></main>';
         }
       }, 12000);
-      window.addEventListener('error', function () {
+      window.addEventListener('error', function (event) {
+        // Resource errors (favicon/image) also reach window in capture
+        // phase; only a real script error should replace the boot screen.
+        if (event && event.target && event.target !== window) return;
         var root = document.getElementById('root');
         if (root && root.getAttribute('data-booted') !== '1' && !root.querySelector('a')) {
           root.innerHTML = '<main class="boot"><strong>Além do Bilhão</strong><span>Não foi possível abrir a matéria aqui.</span><a href="' + location.pathname + location.search + '">Tentar novamente</a></main>';

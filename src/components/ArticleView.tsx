@@ -34,7 +34,7 @@ import {
 } from '../utils/db';
 
 interface ArticleViewProps {
-  post: Post;
+  post: Post | null;
   onNavigate: (view: string, param?: string) => void;
 }
 
@@ -104,6 +104,15 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
     const updated = getComments(post.id);
     setComments(updated);
   };
+
+  if (!post) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
+        <strong className="text-xl text-white">Além do Bilhão</strong>
+        <span className="text-gold-400">Carregando a matéria…</span>
+      </main>
+    );
+  }
 
   // Get related articles (same category, excluding current)
   const allPosts = getPosts();

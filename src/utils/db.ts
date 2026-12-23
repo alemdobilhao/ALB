@@ -22,16 +22,16 @@ import {
 const memoryStore = new Map<string,string>();
 const safeStorage = {
   getItem(key:string): string|null {
-    try { return window.safeStorage.getItem(key); }
+    try { return window.localStorage.getItem(key); }
     catch { return memoryStore.has(key) ? memoryStore.get(key)! : null; }
   },
   setItem(key:string, value:string) {
     memoryStore.set(key, value);
-    try { window.safeStorage.setItem(key, value); } catch {}
+    try { window.localStorage.setItem(key, value); } catch {}
   },
   removeItem(key:string) {
     memoryStore.delete(key);
-    try { window.safeStorage.removeItem(key); } catch {}
+    try { window.localStorage.removeItem(key); } catch {}
   },
 };
 
@@ -93,7 +93,14 @@ function syncReelDeleteToSupabase(reelId: string) {
 
 export async function syncFromSupabase(): Promise<{ status: string; message?: string }> {
   try {
-    const res = await fetch('/api/supabase/sync');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    let res: Response;
+    try {
+      res = await fetch('/api/supabase/sync', { signal: controller.signal });
+    } finally {
+      clearTimeout(timeout);
+    }
     if (!res.ok) throw new Error("Failed to contact sync endpoint");
     
     const contentType = res.headers.get("content-type");

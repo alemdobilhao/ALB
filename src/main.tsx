@@ -7,6 +7,15 @@ class ErrorBoundary extends Component<{children: ReactNode}, {failed: boolean}> 
   state = {failed: false};
   static getDerivedStateFromError() { return {failed: true}; }
   componentDidCatch(error: unknown) { console.error(error); }
+  componentDidMount() {
+    // If the first render raced the Supabase sync, recover once data lands
+    // instead of keeping the error screen forever.
+    window.addEventListener('supabase-sync-completed', this.reset);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('supabase-sync-completed', this.reset);
+  }
+  reset = () => { if (this.state.failed) this.setState({failed: false}); };
   render() {
     if (this.state.failed) {
       return (
