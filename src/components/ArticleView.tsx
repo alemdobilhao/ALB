@@ -21,6 +21,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { Post, Comment, User, Category } from '../types';
+import ArticleAudioPlayer from './ArticleAudioPlayer';
 import { 
   getUserById, 
   getCategoryById, 
@@ -262,28 +263,8 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           {/* MAIN ARTICLE WEB CONTENT */}
           <div className="lg:col-span-11 max-w-none">
             
-            {/* Dynamic AI Summary Highlight */}
-            <div className="bg-gold-950/15 rounded-xl border border-gold-500/20 overflow-hidden mb-8 shadow-sm">
-              <div className="bg-gold-950/30 border-b border-gold-500/25 px-5 py-3 flex items-center gap-2 text-xs font-bold text-gold-400 uppercase tracking-widest font-sans">
-                <Sparkles size={14} className="text-gold-400 animate-pulse" />
-                <span>Executive Summary Inteligente do Além do Bilhão</span>
-              </div>
-              <div className="p-5 text-sm text-luxury-gray-300 leading-relaxed font-sans space-y-2.5">
-                <p className="font-semibold text-white">Assuntos-chave abordados neste relatório editorial:</p>
-                <div className="flex items-start gap-2 text-[13px]">
-                  <span className="text-gold-400 font-bold shrink-0">✔</span>
-                  <span><strong>Estratégia Avançada:</strong> Reorganização imediata de capitais corporativos com foco em eficiência de caixa real.</span>
-                </div>
-                <div className="flex items-start gap-2 text-[13px]">
-                  <span className="text-gold-400 font-bold shrink-0">✔</span>
-                  <span><strong>Sinergia de Inovação:</strong> Integração profunda de copilotação executiva focada na eliminação de perdas operacionais insolúveis.</span>
-                </div>
-                <div className="flex items-start gap-2 text-[13px]">
-                  <span className="text-gold-400 font-bold shrink-0">✔</span>
-                  <span><strong>Métricas de Longo Prazo:</strong> Mudança de múltiplos puramente especulativos para dotações baseadas em saúde de balanço.</span>
-                </div>
-              </div>
-            </div>
+            {/* Article narration player */}
+            <ArticleAudioPlayer title={post.title} summary={post.summary} contentHtml={post.content} />
 
             {/* Post Rich HTML body from DB */}
             <div 
