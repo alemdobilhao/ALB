@@ -227,3 +227,25 @@ body {
   }
 }
 
+
+/* Responsive article media: nothing inside the body may overflow the screen */
+.article-content img,
+.article-content video,
+.article-content iframe {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+.article-content iframe { aspect-ratio: 16 / 9; width: 100%; }
+.article-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.article-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.article-content a { overflow-wrap: anywhere; }

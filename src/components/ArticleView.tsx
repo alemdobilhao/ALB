@@ -122,11 +122,11 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
   };
 
   return (
-    <article id={`article-${post.id}`} className="min-h-screen bg-luxury-gray-50 py-8 lg:py-16 px-4 md:px-8 font-sans selection:bg-gold-500 selection:text-black">
+    <article id={`article-${post.id}`} className="min-h-screen bg-luxury-gray-50 py-6 sm:py-8 lg:py-16 px-4 md:px-8 overflow-x-hidden font-sans selection:bg-gold-500 selection:text-black">
       <div className="max-w-4xl mx-auto">
         
         {/* BREADCRUMB */}
-        <div className="flex items-center gap-1.5 text-xs text-luxury-gray-400 font-mono uppercase tracking-wider mb-6">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs text-luxury-gray-400 font-mono uppercase tracking-wider mb-6">
           <span onClick={() => onNavigate('home')} className="hover:text-gold-400 cursor-pointer transition">Início</span>
           <ChevronRight size={10} className="text-luxury-gray-555" />
           {category && (
@@ -135,7 +135,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
             </span>
           )}
           <ChevronRight size={10} className="text-luxury-gray-555" />
-          <span className="text-luxury-gray-500 truncate max-w-xs">{post.title}</span>
+          <span className="text-luxury-gray-500 truncate min-w-0 max-w-[45vw] sm:max-w-xs">{post.title}</span>
         </div>
 
         {/* HEADER INFORMATION */}
@@ -215,7 +215,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           <img
             src={post.imageUrl}
             alt={post.title}
-            className="w-full h-auto max-h-[500px] object-cover hover:scale-101 transition-transform duration-700"
+            className="w-full h-auto max-h-[320px] sm:max-h-[500px] object-cover hover:scale-101 transition-transform duration-700"
             referrerPolicy="no-referrer"
             onError={handleImageError}
           />
@@ -261,7 +261,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           </div>
 
           {/* MAIN ARTICLE WEB CONTENT */}
-          <div className="lg:col-span-11 max-w-none">
+          <div className="lg:col-span-11 min-w-0 max-w-none">
             
             {/* Article narration player */}
             <ArticleAudioPlayer title={post.title} summary={post.summary} contentHtml={post.content} />
