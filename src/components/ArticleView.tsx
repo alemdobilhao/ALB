@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Post, Comment, User, Category } from '../types';
 import ArticleAudioPlayer from './ArticleAudioPlayer';
+import InstagramEmbed from './InstagramEmbed';
 import { 
   getUserById, 
   getCategoryById, 
@@ -266,30 +267,25 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
             {/* Article narration player */}
             <ArticleAudioPlayer title={post.title} summary={post.summary} contentHtml={post.content} />
 
+            {/* Instagram Reel embedded in the article (Allan, 23 Dec 2026):
+                a Reel sent in chat or posted manually becomes an article
+                whose video plays inside the site, cover facade with a big
+                play button first, official embed on tap. */}
+            {post.videoUrl && post.videoUrl.trim() && (
+              <div className="my-10">
+                <div className="flex items-center justify-center gap-2 text-gold-400 font-serif font-semibold text-sm mb-4 uppercase tracking-wider">
+                  <Play size={16} className="text-gold-400 fill-gold-400" />
+                  <span>Assista ao Reels</span>
+                </div>
+                <InstagramEmbed url={post.videoUrl} coverUrl={post.imageUrl} title={post.title} />
+              </div>
+            )}
+
             {/* Post Rich HTML body from DB */}
             <div 
               className="article-content prose prose-stone prose-invert max-w-none text-luxury-gray-300 leading-relaxed font-sans select-text"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
-
-            {/* VIDEO PLAYER CONTAINER (if exists) */}
-            {post.videoUrl && (
-              <div className="my-10 bg-luxury-gray-100 p-4 md:p-6 rounded-xl border border-luxury-gray-200 shadow-xl">
-                <div className="flex items-center gap-2 text-gold-400 font-serif font-semibold text-sm mb-4 uppercase tracking-wider">
-                  <Play size={16} className="text-gold-400 fill-gold-400" />
-                  <span>Análise de Vídeo e Audiovisual Incorporado</span>
-                </div>
-                <div className="aspect-video w-full rounded-lg overflow-hidden border border-luxury-gray-200 bg-black">
-                  <iframe
-                    src={post.videoUrl}
-                    title="Além do Bilhão Vídeo Incorporado"
-                    className="w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              </div>
-            )}
 
             {/* TAGS CLOUD ROW */}
             <div className="flex flex-wrap items-center gap-2 mt-8 py-4 border-t border-b border-luxury-gray-200">
