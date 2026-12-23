@@ -3,17 +3,26 @@
 // This catch-all function restores every /api/* endpoint the frontend calls:
 //   GET    /api/supabase/status
 //   GET    /api/supabase/sync
-//   POST   /api/supabase/posts            DELETE /api/supabase/posts/:id
-//   POST   /api/supabase/categories       DELETE /api/supabase/categories/:id
-//   POST   /api/supabase/reels            DELETE /api/supabase/reels/:id
-//   POST   /api/instagram/import
+//   POST   /api/supabase/posts            (admin) upsert post
+//   PATCH  /api/supabase/posts/:id/video-url (admin) set video_url only
+//   POST   /api/supabase/categories       (admin) upsert category
+//   DELETE /api/supabase/posts/:id        (admin) no public DELETE
+//   DELETE /api/supabase/categories/:id   (admin) no public DELETE
+//   POST   /api/instagram/import          (admin)
+// Writes require BLOG_ADMIN_TOKEN and use SUPABASE_SECRET_KEY server-side
+// only. The secret key bypasses RLS, so it must never reach the browser,
+// a VITE_ variable, the repository or chat. No generic SQL endpoint.
 //   GET    /api/ticker
 import { createClient } from "@supabase/supabase-js";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "";
 const supabaseAnonKey =
   process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || "";
+
+const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY || "";
+const blogAdminToken = process.env.BLOG_ADMIN_TOKEN || "";
 
 let supabase = null;
 if (supabaseUrl && supabaseAnonKey) {
@@ -22,6 +31,90 @@ if (supabaseUrl && supabaseAnonKey) {
   } catch (err) {
     console.error("Failed to initialize Supabase Client:", err);
   }
+}
+
+// Server-only write client. Null until Allan sets SUPABASE_SECRET_KEY in
+// Vercel Production; reads keep working with the anon key meanwhile.
+let supabaseAdmin = null;
+if (supabaseUrl && supabaseSecretKey) {
+  try {
+    supabaseAdmin = createClient(supabaseUrl, supabaseSecretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  } catch (err) {
+    console.error("Failed to initialize Supabase admin client:", err);
+  }
+}
+
+function parseBody(req) {
+  if (typeof req.body === "string") {
+    try { return JSON.parse(req.body || "{}"); } catch { return {}; }
+  }
+  return req.body || {};
+}
+
+function tokenMatches(provided) {
+  if (!provided || !blogAdminToken) return false;
+  const a = createHash("sha256").update(String(provided)).digest();
+  const b = createHash("sha256").update(blogAdminToken).digest();
+  return timingSafeEqual(a, b);
+}
+
+// Returns true when the request may write; otherwise ends the response.
+// 503 names the missing variables (never values) so setup can be checked
+// from outside; 401 for a missing or wrong token.
+function requireAdmin(req, res) {
+  const missing = [];
+  if (!supabaseSecretKey) missing.push("SUPABASE_SECRET_KEY");
+  if (!blogAdminToken) missing.push("BLOG_ADMIN_TOKEN");
+  if (missing.length || !supabaseAdmin) {
+    res.status(503).json({
+      error: "Escrita administrativa não configurada",
+      code: "admin_write_unconfigured",
+      missing,
+    });
+    return false;
+  }
+  const auth = String(req.headers?.authorization || "");
+  const provided = auth.startsWith("Bearer ")
+    ? auth.slice(7).trim()
+    : req.headers?.["x-blog-admin-token"];
+  if (!tokenMatches(provided)) {
+    res.status(401).json({ error: "Token administrativo inválido ou ausente", code: "unauthorized" });
+    return false;
+  }
+  return true;
+}
+
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ID_RE = /^[A-Za-z0-9_-]{1,120}$/;
+
+function isHttpUrl(value) {
+  if (!value) return true;
+  try {
+    const u = new URL(String(value));
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch { return false; }
+}
+
+function validatePost(body) {
+  const errors = [];
+  if (!body.id || !ID_RE.test(String(body.id))) errors.push("id");
+  if (!String(body.title || "").trim()) errors.push("title");
+  if (!SLUG_RE.test(String(body.slug || ""))) errors.push("slug");
+  if (body.status && !["draft", "published"].includes(body.status)) errors.push("status");
+  if (body.tags && (!Array.isArray(body.tags) || body.tags.some((t) => typeof t !== "string"))) errors.push("tags");
+  if (!isHttpUrl(body.imageUrl)) errors.push("imageUrl");
+  if (!isHttpUrl(body.videoUrl)) errors.push("videoUrl");
+  return errors;
+}
+
+function validateCategory(body) {
+  const errors = [];
+  if (!body.id || !ID_RE.test(String(body.id))) errors.push("id");
+  if (!String(body.name || "").trim()) errors.push("name");
+  if (!SLUG_RE.test(String(body.slug || ""))) errors.push("slug");
+  return errors;
 }
 
 function mapPostToDb(p) {
@@ -116,8 +209,8 @@ const DEFAULT_CATEGORIES = {
 function sendError(res, error, context) {
   const message = error?.message || String(error);
   if (message.includes("fetch failed") || message.includes("ENOTFOUND")) {
-    console.log(`Supabase offline during ${context}. Operating in local storage mode.`);
-    return res.status(200).json({ success: true, offline: true, message: "Supabase offline, saved to local storage" });
+    console.error(`Supabase unreachable during ${context}:`, message);
+    return res.status(502).json({ error: "Supabase inacessível", code: "supabase_unreachable" });
   }
   console.error(`Error ${context}:`, error);
   return res.status(500).json({ error: message });
@@ -143,6 +236,7 @@ async function handleStatus(res) {
     return res.status(200).json({
       status: needsSchema ? "needs_schema" : "connected",
       tables: results,
+      adminWrite: Boolean(supabaseAdmin && blogAdminToken),
       message: needsSchema
         ? "Supabase conectado, mas as tabelas ainda não foram criadas. Clique no botão de Configuração para ver o script SQL necessário."
         : "Supabase conectado com sucesso e integrado ao banco de dados local!",
@@ -185,36 +279,52 @@ async function handleSync(res) {
 }
 
 async function handleUpsertPost(req, res) {
-  if (!supabase) return res.status(400).json({ error: "Supabase unconfigured" });
+  if (!requireAdmin(req, res)) return;
+  const body = parseBody(req);
+  const errors = validatePost(body);
+  if (errors.length) return res.status(422).json({ error: "Campos inválidos", fields: errors });
   try {
-    const mapped = mapPostToDb(req.body || {});
+    const mapped = mapPostToDb(body);
     if (mapped.category_id) {
-      const { data: catExists } = await supabase
-        .from("categories")
-        .select("id")
-        .eq("id", mapped.category_id)
-        .maybeSingle();
+      const { data: catExists, error: catError } = await supabaseAdmin
+        .from("categories").select("id").eq("id", mapped.category_id).maybeSingle();
+      if (catError) throw catError;
       if (!catExists) {
-        const info = DEFAULT_CATEGORIES[mapped.category_id] || {
-          name: "Geral",
-          slug: "geral",
-          description: "Categoria geral",
-        };
-        await supabase.from("categories").upsert({ id: mapped.category_id, ...info });
+        return res.status(422).json({ error: "Categoria inexistente", code: "category_not_found", categoryId: mapped.category_id });
       }
     }
-    const { error } = await supabase.from("posts").upsert(mapped);
+    const { data, error } = await supabaseAdmin.from("posts").upsert(mapped).select("*").single();
     if (error) throw error;
-    return res.status(200).json({ success: true, post: mapPostFromDb(mapped) });
+    return res.status(200).json({ success: true, post: mapPostFromDb(data) });
   } catch (error) {
     return sendError(res, error, "upserting post to Supabase");
   }
 }
 
-async function handleDelete(res, table, id) {
-  if (!supabase) return res.status(400).json({ error: "Supabase unconfigured" });
+// Narrow operation: attach the Instagram Reels URL to an existing article
+// without resending (or risking) the whole post.
+async function handleSetPostVideoUrl(req, res, id) {
+  if (!requireAdmin(req, res)) return;
+  const body = parseBody(req);
+  const videoUrl = String(body.videoUrl || body.video_url || "").trim();
+  if (!ID_RE.test(String(id || ""))) return res.status(422).json({ error: "id inválido" });
+  if (!videoUrl || !isHttpUrl(videoUrl)) return res.status(422).json({ error: "videoUrl inválida", fields: ["videoUrl"] });
   try {
-    const { error } = await supabase.from(table).delete().eq("id", id);
+    const { data, error } = await supabaseAdmin
+      .from("posts").update({ video_url: videoUrl }).eq("id", id).select("*").maybeSingle();
+    if (error) throw error;
+    if (!data) return res.status(404).json({ error: "Matéria não encontrada", code: "post_not_found" });
+    return res.status(200).json({ success: true, post: mapPostFromDb(data) });
+  } catch (error) {
+    return sendError(res, error, "setting post video_url");
+  }
+}
+
+async function handleDelete(req, res, table, id) {
+  if (!requireAdmin(req, res)) return;
+  if (!ID_RE.test(String(id || ""))) return res.status(422).json({ error: "id inválido" });
+  try {
+    const { error } = await supabaseAdmin.from(table).delete().eq("id", id);
     if (error) throw error;
     return res.status(200).json({ success: true });
   } catch (error) {
@@ -222,26 +332,30 @@ async function handleDelete(res, table, id) {
   }
 }
 
-async function handleUpsertSimple(req, res, table, mapToDb, mapFromDb, key) {
-  if (!supabase) return res.status(400).json({ error: "Supabase unconfigured" });
+async function handleUpsertCategory(req, res) {
+  if (!requireAdmin(req, res)) return;
+  const body = parseBody(req);
+  const errors = validateCategory(body);
+  if (errors.length) return res.status(422).json({ error: "Campos inválidos", fields: errors });
   try {
-    const mapped = mapToDb(req.body || {});
-    const { error } = await supabase.from(table).upsert(mapped);
+    const mapped = mapCategoryToDb(body);
+    const { data, error } = await supabaseAdmin.from("categories").upsert(mapped).select("*").single();
     if (error) throw error;
-    return res.status(200).json({ success: true, [key]: mapFromDb(mapped) });
+    return res.status(200).json({ success: true, category: mapCategoryFromDb(data) });
   } catch (error) {
-    return sendError(res, error, `upserting into ${table}`);
+    return sendError(res, error, "upserting category");
   }
 }
 
 async function handleInstagramImport(req, res) {
-  const { accessToken } = req.body || {};
+  if (!requireAdmin(req, res)) return;
+  const { accessToken } = parseBody(req);
   if (!accessToken) {
     return res.status(400).json({ error: "Access token do Instagram é obrigatório." });
   }
   try {
     const instaRes = await fetch(
-      `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,username,timestamp&access_token=${accessToken}`
+      `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,username,timestamp&access_token=${encodeURIComponent(accessToken)}`
     );
     if (!instaRes.ok) {
       const errorText = await instaRes.text();
@@ -278,9 +392,9 @@ async function handleInstagramImport(req, res) {
           createdAt: item.timestamp || new Date().toISOString(),
         };
       });
-    if (supabase && importedReels.length > 0) {
+    if (importedReels.length > 0) {
       for (const reel of importedReels) {
-        const { error } = await supabase.from("reels").upsert(mapReelToDb(reel));
+        const { error } = await supabaseAdmin.from("reels").upsert(mapReelToDb(reel));
         if (error) console.error("Error pushing reel to Supabase:", error.message);
       }
     }
@@ -495,16 +609,15 @@ export default async function handler(req, res) {
   if (method === "GET" && route === "supabase/status") return handleStatus(res);
   if (method === "GET" && route === "supabase/sync") return handleSync(res);
   if (method === "POST" && route === "supabase/posts") return handleUpsertPost(req, res);
+  if ((method === "PATCH" || method === "POST") && segments[0] === "supabase" && segments[1] === "posts" && segments[2] && segments[3] === "video-url")
+    return handleSetPostVideoUrl(req, res, segments[2]);
   if (method === "DELETE" && segments[0] === "supabase" && segments[1] === "posts" && segments[2])
-    return handleDelete(res, "posts", segments[2]);
-  if (method === "POST" && route === "supabase/categories")
-    return handleUpsertSimple(req, res, "categories", mapCategoryToDb, mapCategoryFromDb, "category");
+    return handleDelete(req, res, "posts", segments[2]);
+  if (method === "POST" && route === "supabase/categories") return handleUpsertCategory(req, res);
   if (method === "DELETE" && segments[0] === "supabase" && segments[1] === "categories" && segments[2])
-    return handleDelete(res, "categories", segments[2]);
-  if (method === "POST" && route === "supabase/reels")
-    return handleUpsertSimple(req, res, "reels", mapReelToDb, mapReelFromDb, "reel");
-  if (method === "DELETE" && segments[0] === "supabase" && segments[1] === "reels" && segments[2])
-    return handleDelete(res, "reels", segments[2]);
+    return handleDelete(req, res, "categories", segments[2]);
+  // No public reels write and no generic SQL: reels enter only through the
+  // admin-protected Instagram import or as a post video_url.
   if (method === "POST" && route === "instagram/import") return handleInstagramImport(req, res);
   if (method === "GET" && route === "ticker") return handleTicker(res);
   if (method === "POST" && route === "tts") return handleTts(req, res);
