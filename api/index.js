@@ -9,6 +9,7 @@
 //   POST   /api/instagram/import
 //   GET    /api/ticker
 import { createClient } from "@supabase/supabase-js";
+import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "";
 const supabaseAnonKey =
@@ -362,6 +363,56 @@ async function handleTicker(res) {
   return res.status(200).json(results);
 }
 
+// Neural narration (Microsoft Edge Read Aloud voices) for the article player.
+// One paragraph-sized chunk per request keeps each function call short; the
+// player queues chunks and prefetches the next one while the current plays.
+const TTS_VOICES = {
+  "pt-BR": "pt-BR-FranciscaNeural",
+  "en-US": "en-US-AriaNeural",
+  "es-ES": "es-ES-ElviraNeural",
+};
+
+function escapeSsml(text) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function handleTts(req, res) {
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 900);
+  const voice = TTS_VOICES[body.lang] || TTS_VOICES["pt-BR"];
+  if (!text) return res.status(400).json({ error: "Texto vazio" });
+
+  // Natural pauses between sentences instead of one robotic run-on.
+  const ssml = escapeSsml(text).replace(/([.!?…])\s+/g, '$1 <break time="380ms"/> ');
+
+  const tts = new MsEdgeTTS();
+  try {
+    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(ssml, { rate: "-6%", pitch: "-2%" });
+    const parts = [];
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("tts_timeout")), 25000);
+      audioStream.on("data", (chunk) => parts.push(chunk));
+      audioStream.on("end", () => { clearTimeout(timer); resolve(); });
+      audioStream.on("error", (err) => { clearTimeout(timer); reject(err); });
+    });
+    const audio = Buffer.concat(parts);
+    if (!audio.length) throw new Error("tts_empty");
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Cache-Control", "public, max-age=86400, immutable");
+    return res.status(200).send(audio);
+  } catch (err) {
+    console.error("TTS error:", err?.message || err);
+    return res.status(502).json({ error: "Narração indisponível" });
+  } finally {
+    try { tts.close(); } catch {}
+  }
+}
+
 export default async function handler(req, res) {
   const segments = Array.isArray(req.query.path)
     ? req.query.path
@@ -384,6 +435,7 @@ export default async function handler(req, res) {
     return handleDelete(res, "reels", segments[2]);
   if (method === "POST" && route === "instagram/import") return handleInstagramImport(req, res);
   if (method === "GET" && route === "ticker") return handleTicker(res);
+  if (method === "POST" && route === "tts") return handleTts(req, res);
 
   return res.status(404).json({ error: `Rota não encontrada: ${method} /api/${route}` });
 }
