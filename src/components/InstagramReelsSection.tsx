@@ -61,7 +61,7 @@ export function InstagramReelsSection() {
   }
 
   return (
-    <section id="portal-reels" className="w-full py-8 px-4 md:px-8 border-y border-luxury-gray-900 bg-black/40">
+    <section id="portal-reels" className="w-full py-8 px-4 md:px-8 border-y border-luxury-gray-200 bg-luxury-gray-900">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* HEADER BAR */}
@@ -71,7 +71,7 @@ export function InstagramReelsSection() {
               <Instagram size={22} strokeWidth={2.2} />
             </div>
             <div>
-              <h2 className="font-sans font-black tracking-tighter text-xl md:text-2xl uppercase text-white flex items-center gap-1.5">
+              <h2 className="font-sans font-black tracking-tighter text-xl md:text-2xl uppercase text-neutral-900 flex items-center gap-1.5">
                 Além do Bilhão <span className="text-gold-400 font-serif lowercase italic font-normal">reels</span>
               </h2>
               <p className="text-[10px] text-luxury-gray-400 font-mono tracking-wider uppercase">
@@ -213,7 +213,7 @@ export function InstagramReelsSection() {
                 </div>
 
                 <div className="relative z-10 space-y-2">
-                  <h4 className="font-serif font-black text-lg text-white">Assista Diretamente</h4>
+                  <h4 className="font-serif font-black text-lg text-neutral-900">Assista Diretamente</h4>
                   <p className="text-xs text-luxury-gray-300 max-w-xs leading-relaxed">
                     Devido às diretrizes de segurança aplicadas pelo navegador e pela sandbox do Instagram, os Reels protegidos devem ser abertos no aplicativo ou site oficial de destino.
                   </p>
@@ -243,7 +243,7 @@ export function InstagramReelsSection() {
                     referrerPolicy="no-referrer"
                   />
                   <div>
-                    <h3 className="font-sans font-black text-sm text-white">{activeReel.username}</h3>
+                    <h3 className="font-sans font-black text-sm text-neutral-900">{activeReel.username}</h3>
                     <p className="text-[10px] text-luxury-gray-400 font-mono">Vídeos Rápidos do Líder</p>
                   </div>
                 </div>
@@ -255,7 +255,7 @@ export function InstagramReelsSection() {
                   <span className="text-[9px] bg-gold-550/10 text-gold-400 font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-gold-500/20">
                     SÉRIE ORIGINAL
                   </span>
-                  <h4 className="font-serif font-bold text-base md:text-lg text-white leading-snug">
+                  <h4 className="font-serif font-bold text-base md:text-lg text-neutral-900 leading-snug">
                     "{activeReel.title}"
                   </h4>
                 </div>
@@ -266,7 +266,7 @@ export function InstagramReelsSection() {
                 <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
                   <div className="bg-luxury-gray-900 border border-luxury-gray-850 p-2 rounded-lg">
                     <span className="text-luxury-gray-400 text-[10px] block uppercase">Views</span>
-                    <strong className="text-white text-sm font-sans">{activeReel.viewsCount}</strong>
+                    <strong className="text-neutral-900 text-sm font-sans">{activeReel.viewsCount}</strong>
                   </div>
                   <div className="bg-luxury-gray-900 border border-luxury-gray-850 p-2 rounded-lg">
                     <span className="text-luxury-gray-400 text-[10px] block uppercase">Likes</span>
@@ -283,7 +283,7 @@ export function InstagramReelsSection() {
                 <div className="flex items-center gap-2">
                   <button 
                     onClick={() => setActiveReel(null)}
-                    className="flex-1 py-2.5 rounded-xl border border-luxury-gray-850 text-luxury-gray-300 hover:text-white hover:bg-luxury-gray-900 transition font-sans font-bold text-xs"
+                    className="flex-1 py-2.5 rounded-xl border border-luxury-gray-850 text-luxury-gray-300 hover:text-neutral-900 hover:bg-luxury-gray-900 transition font-sans font-bold text-xs"
                   >
                     Fechar Player
                   </button>

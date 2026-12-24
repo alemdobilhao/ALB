@@ -225,14 +225,14 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
   };
 
   return (
-    <div className="min-h-screen bg-luxury-gray-950 text-white font-sans selection:bg-gold-500 selection:text-black">
+    <div className="min-h-screen bg-luxury-gray-950 text-neutral-900 font-sans selection:bg-gold-500 selection:text-black">
       
       {/* 1. HERO SECTION WITH GLASSMORPHISM BACKDROP */}
       <section className="relative overflow-hidden py-16 md:py-24 px-4 lg:px-8 border-b border-luxury-gray-850 bg-gradient-to-b from-luxury-gray-950 via-luxury-gray-900 to-luxury-gray-950">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none"></div>
         
         <div className="max-w-5xl mx-auto text-center relative z-10 space-y-6">
-          <h1 className="font-serif font-black text-3xl sm:text-5xl md:text-6xl text-white tracking-tight leading-[1.1]">
+          <h1 className="font-serif font-black text-3xl sm:text-5xl md:text-6xl text-neutral-900 tracking-tight leading-[1.1]">
             Sua marca. Nossa audiência. <br className="hidden sm:inline" />
             <span className="text-gold-gradient font-serif italic font-normal">Uma estratégia personalizada.</span>
           </h1>
@@ -248,7 +248,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               onClick={scrollToForm}
-              className="w-full sm:w-auto bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-8 py-4 rounded text-sm uppercase tracking-wider transition duration-300 shadow-lg hover:shadow-gold-500/20 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-8 py-4 rounded text-sm uppercase tracking-wider transition duration-300 shadow-lg hover:shadow-gold-500/20 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Desenvolver Minha Campanha</span>
               <ArrowRight size={16} />
@@ -270,7 +270,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
       <section className="py-20 px-4 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
           <span className="text-[10px] font-mono tracking-[0.25em] text-gold-400 uppercase font-bold">Soluções Sob Medida</span>
-          <h2 className="font-serif font-black text-2xl md:text-4xl uppercase text-white tracking-tight">O que podemos desenvolver?</h2>
+          <h2 className="font-serif font-black text-2xl md:text-4xl uppercase text-neutral-900 tracking-tight">O que podemos desenvolver?</h2>
           <p className="text-sm text-luxury-gray-400">Formatos projetados para engajar decisores, executivos, investidores e formadores de opinião.</p>
         </div>
 
@@ -283,7 +283,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
               <div className="w-12 h-12 rounded-lg bg-luxury-gray-850/60 backdrop-blur-md border border-gold-500/20 flex items-center justify-center text-gold-400">
                 <Video size={22} />
               </div>
-              <h3 className="font-serif font-bold text-xl text-white group-hover:text-gold-400 transition">Conteúdo de Marca</h3>
+              <h3 className="font-serif font-bold text-xl text-neutral-900 group-hover:text-gold-400 transition">Conteúdo de Marca</h3>
               <p className="text-sm text-luxury-gray-300 leading-relaxed font-sans">
                 Reels, vídeos, stories, publicações e narrativas personalizadas com alto padrão estético e editorial, alinhadas à autoridade da sua empresa.
               </p>
@@ -300,7 +300,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
               <div className="w-12 h-12 rounded-lg bg-luxury-gray-850/60 backdrop-blur-md border border-gold-500/20 flex items-center justify-center text-gold-400">
                 <Layers size={22} />
               </div>
-              <h3 className="font-serif font-bold text-xl text-white group-hover:text-gold-400 transition">Campanhas Integradas</h3>
+              <h3 className="font-serif font-bold text-xl text-neutral-900 group-hover:text-gold-400 transition">Campanhas Integradas</h3>
               <p className="text-sm text-luxury-gray-300 leading-relaxed font-sans">
                 Conteúdo, mídia paga direcionada, criadores parceiros e páginas de conversão estruturadas para transformar leitores em leads qualificados.
               </p>
@@ -317,7 +317,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
               <div className="w-12 h-12 rounded-lg bg-luxury-gray-850/60 backdrop-blur-md border border-gold-500/20 flex items-center justify-center text-gold-400">
                 <Globe2 size={22} />
               </div>
-              <h3 className="font-serif font-bold text-xl text-white group-hover:text-gold-400 transition">Expansão de Mercado</h3>
+              <h3 className="font-serif font-bold text-xl text-neutral-900 group-hover:text-gold-400 transition">Expansão de Mercado</h3>
               <p className="text-sm text-luxury-gray-300 leading-relaxed font-sans">
                 Campanhas regionais, nacionais ou internacionais, conforme o projeto e o perfil de expansão institucional ou comercial desejado.
               </p>
@@ -336,7 +336,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
           
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <span className="text-[10px] font-mono tracking-[0.25em] text-gold-400 uppercase font-bold">Metodologia Comercial</span>
-            <h2 className="font-serif font-black text-2xl md:text-4xl uppercase text-white tracking-tight">Um processo simples</h2>
+            <h2 className="font-serif font-black text-2xl md:text-4xl uppercase text-neutral-900 tracking-tight">Um processo simples</h2>
             <p className="text-sm text-luxury-gray-300">Do primeiro contato à proposta personalizada, em quatro etapas.</p>
           </div>
 
@@ -345,7 +345,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
             {/* Passo 01 */}
             <div className="bg-luxury-gray-900/40 backdrop-blur-xl p-6 rounded-2xl border border-luxury-gray-800/80 hover:border-gold-500/40 transition shadow-[0_4px_24px_0_rgba(0,0,0,0.3)] relative space-y-4">
               <span className="font-mono text-3xl font-black text-gold-400/80 block">01</span>
-              <h3 className="font-serif font-bold text-base text-white">Conte sobre sua empresa</h3>
+              <h3 className="font-serif font-bold text-base text-neutral-900">Conte sobre sua empresa</h3>
               <p className="text-xs text-luxury-gray-400 leading-relaxed">
                 Preencha o formulário com os dados da sua marca e o que pretende desenvolver.
               </p>
@@ -354,7 +354,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
             {/* Passo 02 */}
             <div className="bg-luxury-gray-900/40 backdrop-blur-xl p-6 rounded-2xl border border-luxury-gray-800/80 hover:border-gold-500/40 transition shadow-[0_4px_24px_0_rgba(0,0,0,0.3)] relative space-y-4">
               <span className="font-mono text-3xl font-black text-gold-400/80 block">02</span>
-              <h3 className="font-serif font-bold text-base text-white">Conversamos pelo WhatsApp</h3>
+              <h3 className="font-serif font-bold text-base text-neutral-900">Conversamos pelo WhatsApp</h3>
               <p className="text-xs text-luxury-gray-400 leading-relaxed">
                 Nossa equipe recebe sua solicitação e entra em contato para compreender a demanda.
               </p>
@@ -363,7 +363,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
             {/* Passo 03 */}
             <div className="bg-luxury-gray-900/40 backdrop-blur-xl p-6 rounded-2xl border border-luxury-gray-800/80 hover:border-gold-500/40 transition shadow-[0_4px_24px_0_rgba(0,0,0,0.3)] relative space-y-4">
               <span className="font-mono text-3xl font-black text-gold-400/80 block">03</span>
-              <h3 className="font-serif font-bold text-base text-white">Agendamos uma reunião</h3>
+              <h3 className="font-serif font-bold text-base text-neutral-900">Agendamos uma reunião</h3>
               <p className="text-xs text-luxury-gray-400 leading-relaxed">
                 Realizamos uma reunião estratégica pelo Google Meet para entender seus objetivos.
               </p>
@@ -372,7 +372,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
             {/* Passo 04 */}
             <div className="bg-luxury-gray-900/40 backdrop-blur-xl p-6 rounded-2xl border border-luxury-gray-800/80 hover:border-gold-500/40 transition shadow-[0_4px_24px_0_rgba(0,0,0,0.3)] relative space-y-4">
               <span className="font-mono text-3xl font-black text-gold-400/80 block">04</span>
-              <h3 className="font-serif font-bold text-base text-white">Criamos sua proposta</h3>
+              <h3 className="font-serif font-bold text-base text-neutral-900">Criamos sua proposta</h3>
               <p className="text-xs text-luxury-gray-400 leading-relaxed">
                 Apresentamos um planejamento com formatos, canais, entregáveis, cronograma e investimento.
               </p>
@@ -391,17 +391,17 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
 
           <div className="text-center max-w-xl mx-auto mb-10 space-y-3">
             <span className="text-[10px] font-mono tracking-[0.25em] text-gold-400 uppercase font-bold">Inicie sua Jornada</span>
-            <h2 className="font-serif font-black text-2xl md:text-3xl uppercase text-white tracking-tight">Vamos desenvolver sua campanha?</h2>
+            <h2 className="font-serif font-black text-2xl md:text-3xl uppercase text-neutral-900 tracking-tight">Vamos desenvolver sua campanha?</h2>
             <p className="text-xs sm:text-sm text-luxury-gray-300">Preencha os dados abaixo para iniciarmos uma conversa sobre o seu projeto.</p>
           </div>
 
           {submittedSuccessfully ? (
             <div className="bg-emerald-950/50 backdrop-blur-md border border-emerald-500/40 rounded-2xl p-8 text-center space-y-6 animate-fadeIn">
-              <div className="w-16 h-16 bg-emerald-500/20 border border-emerald-500 rounded-full flex items-center justify-center mx-auto text-emerald-400">
+              <div className="w-16 h-16 bg-emerald-500/20 border border-emerald-500 rounded-full flex items-center justify-center mx-auto text-emerald-700">
                 <CheckCircle2 size={32} />
               </div>
               <div className="space-y-2">
-                <h3 className="font-serif font-bold text-xl text-white">Solicitação Enviada com Sucesso!</h3>
+                <h3 className="font-serif font-bold text-xl text-neutral-900">Solicitação Enviada com Sucesso!</h3>
                 <p className="text-sm text-luxury-gray-300 max-w-md mx-auto">
                   Registramos os dados da sua empresa em nossa base comercial. O WhatsApp foi aberto automaticamente com sua mensagem pronta.
                 </p>
@@ -470,10 +470,10 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                       if (touched.companyName) validateField('companyName', e.target.value);
                     }}
                     onBlur={(e) => handleBlur('companyName', e.target.value)}
-                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-white px-4 py-3 outline-none transition font-sans ${touched.companyName && errors.companyName ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
+                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-neutral-900 px-4 py-3 outline-none transition font-sans ${touched.companyName && errors.companyName ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
                   />
                   {touched.companyName && errors.companyName && (
-                    <span className="text-[11px] text-rose-400 font-mono block">{errors.companyName}</span>
+                    <span className="text-[11px] text-rose-700 font-mono block">{errors.companyName}</span>
                   )}
                 </div>
 
@@ -492,10 +492,10 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                       if (touched.responsibleName) validateField('responsibleName', e.target.value);
                     }}
                     onBlur={(e) => handleBlur('responsibleName', e.target.value)}
-                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-white px-4 py-3 outline-none transition font-sans ${touched.responsibleName && errors.responsibleName ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
+                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-neutral-900 px-4 py-3 outline-none transition font-sans ${touched.responsibleName && errors.responsibleName ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
                   />
                   {touched.responsibleName && errors.responsibleName && (
-                    <span className="text-[11px] text-rose-400 font-mono block">{errors.responsibleName}</span>
+                    <span className="text-[11px] text-rose-700 font-mono block">{errors.responsibleName}</span>
                   )}
                 </div>
 
@@ -515,10 +515,10 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                     value={whatsapp}
                     onChange={handleWhatsappChange}
                     onBlur={(e) => handleBlur('whatsapp', e.target.value)}
-                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-white px-4 py-3 outline-none transition font-mono ${touched.whatsapp && errors.whatsapp ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
+                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-neutral-900 px-4 py-3 outline-none transition font-mono ${touched.whatsapp && errors.whatsapp ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
                   />
                   {touched.whatsapp && errors.whatsapp ? (
-                    <span className="text-[11px] text-rose-400 font-mono block">{errors.whatsapp}</span>
+                    <span className="text-[11px] text-rose-700 font-mono block">{errors.whatsapp}</span>
                   ) : (
                     <span className="text-[10px] text-luxury-gray-400 font-mono">Formato: (00) 00000-0000</span>
                   )}
@@ -539,10 +539,10 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                       if (touched.email) validateField('email', e.target.value);
                     }}
                     onBlur={(e) => handleBlur('email', e.target.value)}
-                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-white px-4 py-3 outline-none transition font-sans ${touched.email && errors.email ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
+                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-neutral-900 px-4 py-3 outline-none transition font-sans ${touched.email && errors.email ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
                   />
                   {touched.email && errors.email && (
-                    <span className="text-[11px] text-rose-400 font-mono block">{errors.email}</span>
+                    <span className="text-[11px] text-rose-700 font-mono block">{errors.email}</span>
                   )}
                 </div>
 
@@ -560,7 +560,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                     placeholder="@suaempresa"
                     value={instagram}
                     onChange={(e) => setInstagram(e.target.value)}
-                    className="w-full bg-luxury-gray-950/60 backdrop-blur-sm border border-luxury-gray-800 focus:border-gold-500 rounded-xl text-sm text-white px-4 py-3 outline-none transition font-sans"
+                    className="w-full bg-luxury-gray-950/60 backdrop-blur-sm border border-luxury-gray-800 focus:border-gold-500 rounded-xl text-sm text-neutral-900 px-4 py-3 outline-none transition font-sans"
                   />
                 </div>
 
@@ -577,7 +577,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                       if (touched.segment) validateField('segment', e.target.value);
                     }}
                     onBlur={(e) => handleBlur('segment', e.target.value)}
-                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-white px-4 py-3 outline-none transition font-sans ${touched.segment && errors.segment ? 'border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
+                    className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-neutral-900 px-4 py-3 outline-none transition font-sans ${touched.segment && errors.segment ? 'border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
                   >
                     <option value="">Selecione o segmento...</option>
                     <option value="Tecnologia">Tecnologia</option>
@@ -594,7 +594,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                     <option value="Outros">Outros</option>
                   </select>
                   {touched.segment && errors.segment && (
-                    <span className="text-[11px] text-rose-400 font-mono block">{errors.segment}</span>
+                    <span className="text-[11px] text-rose-700 font-mono block">{errors.segment}</span>
                   )}
                 </div>
 
@@ -606,7 +606,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                   <select
                     value={scope}
                     onChange={(e) => setScope(e.target.value)}
-                    className="w-full bg-luxury-gray-950/60 backdrop-blur-sm border border-luxury-gray-800 focus:border-gold-500 rounded-xl text-sm text-white px-4 py-3 outline-none transition font-sans"
+                    className="w-full bg-luxury-gray-950/60 backdrop-blur-sm border border-luxury-gray-800 focus:border-gold-500 rounded-xl text-sm text-neutral-900 px-4 py-3 outline-none transition font-sans"
                   >
                     <option value="Regional">Regional</option>
                     <option value="Nacional">Nacional</option>
@@ -632,10 +632,10 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                     if (touched.demand) validateField('demand', e.target.value);
                   }}
                   onBlur={(e) => handleBlur('demand', e.target.value)}
-                  className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-white p-4 outline-none transition font-sans resize-none ${touched.demand && errors.demand ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
+                  className={`w-full bg-luxury-gray-950/60 backdrop-blur-sm border rounded-xl text-sm text-neutral-900 p-4 outline-none transition font-sans resize-none ${touched.demand && errors.demand ? 'border-rose-500 focus:border-rose-500' : 'border-luxury-gray-800 focus:border-gold-500'}`}
                 ></textarea>
                 {touched.demand && errors.demand && (
-                  <span className="text-[11px] text-rose-400 font-mono block">{errors.demand}</span>
+                  <span className="text-[11px] text-rose-700 font-mono block">{errors.demand}</span>
                 )}
               </div>
 
@@ -658,7 +658,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                   </span>
                 </label>
                 {touched.privacyConsent && errors.privacyConsent && (
-                  <span className="text-[11px] text-rose-400 font-mono block pl-7">{errors.privacyConsent}</span>
+                  <span className="text-[11px] text-rose-700 font-mono block pl-7">{errors.privacyConsent}</span>
                 )}
               </div>
 
@@ -667,7 +667,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-gold-500 hover:bg-gold-600 disabled:opacity-50 text-luxury-gray-950 font-black py-4 px-8 rounded-xl text-sm uppercase tracking-wider transition duration-300 shadow-xl flex items-center justify-center gap-3 cursor-pointer"
+                  className="w-full bg-gold-500 hover:bg-gold-600 disabled:opacity-50 text-neutral-950 font-black py-4 px-8 rounded-xl text-sm uppercase tracking-wider transition duration-300 shadow-xl flex items-center justify-center gap-3 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <span className="inline-flex items-center gap-2">
@@ -695,13 +695,13 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
           <div className="bg-luxury-gray-900/90 backdrop-blur-2xl border border-luxury-gray-800 rounded-3xl max-w-xl w-full p-6 md:p-8 space-y-6 relative max-h-[90vh] overflow-y-auto shadow-2xl">
             <button
               onClick={() => setShowPrivacyModal(false)}
-              className="absolute top-4 right-4 text-luxury-gray-400 hover:text-white p-2"
+              className="absolute top-4 right-4 text-luxury-gray-400 hover:text-neutral-900 p-2"
             >
               <X size={20} />
             </button>
             <div className="space-y-2">
               <span className="text-[10px] font-mono tracking-widest text-gold-400 uppercase">LGPD & Compliance</span>
-              <h3 className="font-serif font-black text-xl text-white">Política de Privacidade de Dados Comerciais</h3>
+              <h3 className="font-serif font-black text-xl text-neutral-900">Política de Privacidade de Dados Comerciais</h3>
             </div>
             <div className="text-xs text-luxury-gray-300 space-y-3 font-sans leading-relaxed">
               <p>
@@ -717,7 +717,7 @@ export default function BrandedContentPage({ onNavigate }: BrandedContentPagePro
             <div className="pt-4 border-t border-luxury-gray-800 flex justify-end">
               <button
                 onClick={() => setShowPrivacyModal(false)}
-                className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider transition"
+                className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider transition"
               >
                 Compreendido
               </button>

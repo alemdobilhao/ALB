@@ -263,10 +263,10 @@ export default function App() {
 
         {/* SEARCH OVERLAY NOTIFIER HEADER */}
         {searchQuery && (
-          <div className="w-full bg-luxury-gray-900 text-white py-8 border-b border-luxury-gray-800">
+          <div className="w-full bg-luxury-gray-900 text-neutral-900 py-8 border-b border-luxury-gray-800">
             <div className="max-w-7xl mx-auto px-4 md:px-8">
               <span className="text-[10px] text-gold-400 font-mono tracking-wider block uppercase">Portal de Busca Inteligente</span>
-              <h2 className="font-serif font-black text-xl md:text-3xl uppercase tracking-tight mt-1 text-white">
+              <h2 className="font-serif font-black text-xl md:text-3xl uppercase tracking-tight mt-1 text-neutral-900">
                 Resultados para: <span className="font-serif italic text-gold-gradient font-bold">"{searchQuery}"</span>
               </h2>
               <span className="text-xs text-luxury-gray-400 block mt-2 font-mono">
@@ -308,7 +308,7 @@ export default function App() {
                       {getPostCategoryName(featuredPost.categoryId)}
                     </span>
                     
-                    <h2 className="font-serif font-black text-2xl md:text-3xl text-white leading-[1.125] tracking-tight group-hover:text-gold-400 transition duration-350">
+                    <h2 className="font-serif font-black text-2xl md:text-3xl text-neutral-900 leading-[1.125] tracking-tight group-hover:text-gold-400 transition duration-350">
                       {featuredPost.title}
                     </h2>
                     
@@ -348,7 +348,7 @@ export default function App() {
                   <Sparkles size={12} className="text-gold-400" />
                   <span className="text-[10px] font-mono tracking-widest text-gold-400 uppercase font-bold">Publicidade & Parcerias</span>
                 </div>
-                <h3 className="font-serif font-black text-2xl md:text-3xl text-white tracking-tight">
+                <h3 className="font-serif font-black text-2xl md:text-3xl text-neutral-900 tracking-tight">
                   Crie sua campanha de Branded Content com o Além do Bilhão.
                 </h3>
                 <p className="text-sm md:text-base text-luxury-gray-300 leading-relaxed font-sans">
@@ -360,7 +360,7 @@ export default function App() {
                       console.log('[Analytics] Homepage Branded Content CTA clicked');
                       handleNavigate('branded-content');
                     }}
-                    className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-8 py-3.5 rounded text-xs md:text-sm uppercase tracking-wider transition duration-300 shadow-lg hover:shadow-gold-500/20 flex items-center gap-2 cursor-pointer"
+                    className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-8 py-3.5 rounded text-xs md:text-sm uppercase tracking-wider transition duration-300 shadow-lg hover:shadow-gold-500/20 flex items-center gap-2 cursor-pointer"
                   >
                     <span>Desenvolver Minha Campanha</span>
                     <ArrowRight size={16} />
@@ -375,7 +375,7 @@ export default function App() {
                 <div className="flex items-center justify-between border-b border-luxury-gray-200 pb-2.5">
                   <div className="flex items-center gap-1.5">
                     <BookOpen size={16} className="text-gold-400" />
-                    <h3 className="font-serif font-black text-sm md:text-base text-white uppercase tracking-widest">Painel Editorial Distribuído</h3>
+                    <h3 className="font-serif font-black text-sm md:text-base text-neutral-900 uppercase tracking-widest">Painel Editorial Distribuído</h3>
                   </div>
                   <span className="text-[10px] font-mono tracking-wider text-luxury-gray-400 uppercase">Esquerda • Meio • Direita</span>
                 </div>
@@ -409,7 +409,7 @@ export default function App() {
                             </span>
                           </div>
                           <div className="space-y-2">
-                            <h5 className="font-serif font-bold text-sm md:text-base text-white group-hover:text-gold-400 transition leading-snug line-clamp-2">
+                            <h5 className="font-serif font-bold text-sm md:text-base text-neutral-900 group-hover:text-gold-400 transition leading-snug line-clamp-2">
                               {post.title}
                             </h5>
                             <p className="text-xs md:text-sm text-luxury-gray-300 leading-normal line-clamp-2 font-sans">
@@ -453,7 +453,7 @@ export default function App() {
                             </span>
                           </div>
                           <div className="space-y-2">
-                            <h5 className="font-serif font-bold text-sm md:text-base text-white group-hover:text-gold-400 transition leading-snug line-clamp-2">
+                            <h5 className="font-serif font-bold text-sm md:text-base text-neutral-900 group-hover:text-gold-400 transition leading-snug line-clamp-2">
                               {post.title}
                             </h5>
                             <p className="text-xs md:text-sm text-luxury-gray-300 leading-normal line-clamp-2 font-sans">
@@ -497,7 +497,7 @@ export default function App() {
                             </span>
                           </div>
                           <div className="space-y-2">
-                            <h5 className="font-serif font-bold text-sm md:text-base text-white group-hover:text-gold-400 transition leading-snug line-clamp-2">
+                            <h5 className="font-serif font-bold text-sm md:text-base text-neutral-900 group-hover:text-gold-400 transition leading-snug line-clamp-2">
                               {post.title}
                             </h5>
                             <p className="text-xs md:text-sm text-luxury-gray-300 leading-normal line-clamp-2 font-sans">
@@ -536,7 +536,7 @@ export default function App() {
                 <div className="flex items-center justify-between border-b border-luxury-gray-200 pb-2.5">
                   <div className="flex items-center gap-1.5">
                     <Sparkles size={15} className="text-gold-400 animate-spin" />
-                    <h3 className="font-serif font-black text-sm md:text-base text-white uppercase tracking-widest">Destaques Menores / Leituras Rápidas</h3>
+                    <h3 className="font-serif font-black text-sm md:text-base text-neutral-900 uppercase tracking-widest">Destaques Menores / Leituras Rápidas</h3>
                   </div>
                   <span className="text-[10px] font-mono tracking-wider text-gold-400 uppercase font-black">Fast Read</span>
                 </div>
@@ -552,7 +552,7 @@ export default function App() {
                         <span className="text-[8px] font-mono text-gold-400 uppercase tracking-widest bg-luxury-gray-950 px-2 py-0.5 rounded border border-white/5">
                           {getPostCategoryName(post.categoryId)}
                         </span>
-                        <h5 className="font-serif font-semibold text-xs text-white leading-normal group-hover:text-gold-400 line-clamp-2 transition mt-1.5 font-bold">
+                        <h5 className="font-serif font-semibold text-xs text-neutral-900 leading-normal group-hover:text-gold-400 line-clamp-2 transition mt-1.5 font-bold">
                           {post.title}
                         </h5>
                         <p className="text-[10px] text-luxury-gray-400 line-clamp-2 leading-relaxed">
@@ -576,7 +576,7 @@ export default function App() {
               {/* Box A: NEGÓCIOS & MERCADO */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b border-luxury-gray-200 pb-2">
-                  <h3 className="font-serif font-black text-sm text-white uppercase tracking-wider">Negócios & Mercado</h3>
+                  <h3 className="font-serif font-black text-sm text-neutral-900 uppercase tracking-wider">Negócios & Mercado</h3>
                   <span onClick={() => handleNavigate('category', 'negocios')} className="text-[10px] font-mono text-gold-400 hover:text-gold-500 cursor-pointer transition uppercase font-bold flex items-center gap-0.5">
                     <span>Ver todos</span> <ChevronRight size={12} />
                   </span>
@@ -593,7 +593,7 @@ export default function App() {
                       >
                         <img src={p.imageUrl} className="w-16 h-12 object-cover rounded border border-luxury-gray-200 shrink-0" alt="" referrerPolicy="no-referrer" onError={handleImageError} />
                         <div>
-                          <h4 className="font-serif font-bold text-xs md:text-sm text-white group-hover:text-gold-400 transition leading-tight line-clamp-2">{p.title}</h4>
+                          <h4 className="font-serif font-bold text-xs md:text-sm text-neutral-900 group-hover:text-gold-400 transition leading-tight line-clamp-2">{p.title}</h4>
                           <span className="text-[10px] text-luxury-gray-400 font-mono block mt-1">{formatDateStr(p.publishedAt || p.createdAt)}</span>
                         </div>
                       </div>
@@ -605,7 +605,7 @@ export default function App() {
               {/* Box B: INVESTIMENTOS & TECNOLOGIA */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b border-luxury-gray-200 pb-2">
-                  <h3 className="font-serif font-black text-sm text-white uppercase tracking-wider">Investimentos & Tecnologia</h3>
+                  <h3 className="font-serif font-black text-sm text-neutral-900 uppercase tracking-wider">Investimentos & Tecnologia</h3>
                   <span onClick={() => handleNavigate('category', 'tecnologia')} className="text-[10px] font-mono text-gold-400 hover:text-gold-500 cursor-pointer transition uppercase font-bold flex items-center gap-0.5">
                     <span>Ver todos</span> <ChevronRight size={12} />
                   </span>
@@ -622,7 +622,7 @@ export default function App() {
                       >
                         <img src={p.imageUrl} className="w-16 h-12 object-cover rounded border border-luxury-gray-200 shrink-0" alt="" referrerPolicy="no-referrer" onError={handleImageError} />
                         <div>
-                          <h4 className="font-serif font-bold text-xs md:text-sm text-white group-hover:text-gold-400 transition leading-tight line-clamp-2">{p.title}</h4>
+                          <h4 className="font-serif font-bold text-xs md:text-sm text-neutral-900 group-hover:text-gold-400 transition leading-tight line-clamp-2">{p.title}</h4>
                           <span className="text-[10px] text-luxury-gray-400 font-mono block mt-1">{formatDateStr(p.publishedAt || p.createdAt)}</span>
                         </div>
                       </div>
@@ -644,7 +644,7 @@ export default function App() {
             {view === 'category' && currentCategory && (
               <div className="border-b border-luxury-gray-200 pb-6 mb-2">
                 <span className="text-[10px] font-mono font-bold tracking-[0.2em] text-gold-400 block uppercase">Canal De Notícias</span>
-                <h1 className="font-serif font-black text-3xl md:text-4xl text-white uppercase mt-1 leading-none">
+                <h1 className="font-serif font-black text-3xl md:text-4xl text-neutral-900 uppercase mt-1 leading-none">
                   {currentCategory.name}
                 </h1>
                 <p className="text-xs md:text-sm text-luxury-gray-300 max-w-2xl leading-relaxed mt-2.5">
@@ -661,7 +661,7 @@ export default function App() {
                 </p>
                 <button 
                   onClick={() => handleNavigate('home')}
-                  className="bg-gold-500 text-luxury-gray-950 font-bold px-4 py-2 rounded text-xs uppercase mt-4 hover:bg-gold-600 transition"
+                  className="bg-gold-500 text-neutral-950 font-bold px-4 py-2 rounded text-xs uppercase mt-4 hover:bg-gold-600 transition"
                 >
                   Voltar ao Portal
                 </button>
@@ -689,7 +689,7 @@ export default function App() {
 
                     <div className="p-5 flex-1 flex flex-col justify-between">
                       <div className="space-y-2">
-                        <h3 className="font-serif font-bold text-base text-white leading-tight group-hover:text-gold-400 transition line-clamp-2">
+                        <h3 className="font-serif font-bold text-base text-neutral-900 leading-tight group-hover:text-gold-400 transition line-clamp-2">
                           {post.title}
                         </h3>
                         <p className="text-xs text-luxury-gray-300 leading-relaxed font-sans line-clamp-2">
@@ -726,14 +726,14 @@ export default function App() {
           }
           return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-              <strong className="font-serif text-2xl text-white">Além do Bilhão</strong>
+              <strong className="font-serif text-2xl text-neutral-900">Além do Bilhão</strong>
               <span className="text-gold-400">
                 {syncDone ? 'Matéria não encontrada.' : 'Carregando a matéria…'}
               </span>
               {syncDone && (
                 <button
                   onClick={() => handleNavigate('home')}
-                  className="bg-gold-500 text-luxury-gray-950 font-bold px-6 py-3 rounded-full text-sm uppercase tracking-wider hover:bg-gold-600 transition cursor-pointer"
+                  className="bg-gold-500 text-neutral-950 font-bold px-6 py-3 rounded-full text-sm uppercase tracking-wider hover:bg-gold-600 transition cursor-pointer"
                 >
                   Voltar ao portal
                 </button>

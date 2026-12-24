@@ -174,7 +174,7 @@ export function AfterReelsNewsList({
         <div className="border-b border-luxury-gray-200 pb-3 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Newspaper className="text-gold-450" size={17} />
-            <h3 className="font-serif font-black text-sm md:text-base text-white uppercase tracking-widest">
+            <h3 className="font-serif font-black text-sm md:text-base text-neutral-900 uppercase tracking-widest">
               Geral • Feed Cronológico Diário
             </h3>
           </div>
@@ -233,7 +233,7 @@ export function AfterReelsNewsList({
                       </div>
 
                       {/* Headline - Bold, modern, high impact, styled like image */}
-                      <h4 className="font-serif font-black text-base md:text-lg text-white group-hover:text-gold-400 leading-snug tracking-normal transition duration-300 line-clamp-3">
+                      <h4 className="font-serif font-black text-base md:text-lg text-neutral-900 group-hover:text-gold-400 leading-snug tracking-normal transition duration-300 line-clamp-3">
                         {post.title}
                       </h4>
 

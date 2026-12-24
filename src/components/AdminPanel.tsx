@@ -616,7 +616,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           {showRecoveryForm ? (
             /* Recovery workflow */
             <form onSubmit={handleRecoverPassword} className="space-y-5 animate-fadeIn">
-              <h2 className="text-sm font-semibold text-white tracking-wide text-center">Recuperação de Acesso Corporativo</h2>
+              <h2 className="text-sm font-semibold text-neutral-900 tracking-wide text-center">Recuperação de Acesso Corporativo</h2>
               <p className="text-xs text-luxury-gray-400 text-center leading-relaxed">
                 Digite seu e-mail cadastrado. Enviaremos um link temporário para geração de senha segura de criptografia SHA-256.
               </p>
@@ -633,7 +633,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   type="email"
                   required
                   placeholder="Seu email..."
-                  className="bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none"
+                  className="bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none"
                 />
               </div>
 
@@ -647,7 +647,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                 </button>
                 <button
                   type="submit"
-                  className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 text-xs font-bold py-3 rounded transition"
+                  className="bg-gold-500 hover:bg-gold-600 text-neutral-950 text-xs font-bold py-3 rounded transition"
                 >
                   Recuperar Conta
                 </button>
@@ -672,7 +672,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none transition placeholder-luxury-gray-650"
+                  className="bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none transition placeholder-luxury-gray-650"
                   placeholder="Insira seu login cadastrado..."
                 />
               </div>
@@ -687,7 +687,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none transition"
+                  className="bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none transition"
                   placeholder="••••••••"
                 />
               </div>
@@ -695,7 +695,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               <button
                 id="btn-admin-submit-login"
                 type="submit"
-                className="w-full bg-gold-500 hover:bg-gold-600 active:scale-98 text-luxury-gray-950 text-xs font-bold uppercase tracking-wider py-4.5 rounded-lg transition duration-300 mt-6 flex items-center justify-center gap-2 shadow-lg hover:shadow-gold-500/10"
+                className="w-full bg-gold-500 hover:bg-gold-600 active:scale-98 text-neutral-950 text-xs font-bold uppercase tracking-wider py-4.5 rounded-lg transition duration-300 mt-6 flex items-center justify-center gap-2 shadow-lg hover:shadow-gold-500/10"
               >
                 <Lock size={14} />
                 <span>Entrar no Sistema</span>
@@ -726,7 +726,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
       {/* Mobile Header Bar for CMS */}
       <div className="lg:hidden bg-luxury-gray-950 border-b border-luxury-gray-900 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
         <div className="flex items-center gap-2" onClick={() => onNavigate('home')}>
-          <div className="font-serif font-black tracking-widest text-xs uppercase text-white leading-none">
+          <div className="font-serif font-black tracking-widest text-xs uppercase text-neutral-900 leading-none">
             A. B. <span className="text-gold-gradient font-bold font-serif">CMS</span>
           </div>
           <span className="bg-luxury-gray-900 border border-luxury-gray-850 px-1.5 py-0.5 rounded text-[8px] font-mono font-bold text-gold-500">
@@ -758,7 +758,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           
           {/* Logo brand */}
           <div className="flex items-center gap-2 mb-8 cursor-pointer" onClick={() => onNavigate('home')}>
-            <div className="font-serif font-black tracking-widest text-sm uppercase text-white leading-none">
+            <div className="font-serif font-black tracking-widest text-sm uppercase text-neutral-900 leading-none">
               A. B. <span className="text-gold-gradient font-bold font-serif">CMS</span>
             </div>
             <span className="bg-luxury-gray-900 border border-luxury-gray-850 px-2 py-0.5 rounded text-[9px] font-mono font-bold text-gold-500">
@@ -787,12 +787,12 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   <UserIcon className="w-5 h-5 text-gold-400" />
                 </div>
               )}
-              <div className="absolute -bottom-1 -right-1 bg-gold-400 text-luxury-gray-950 rounded-full p-0.5 border border-luxury-gray-950 shadow-md group-hover:bg-gold-500 transition">
+              <div className="absolute -bottom-1 -right-1 bg-gold-400 text-neutral-950 rounded-full p-0.5 border border-luxury-gray-950 shadow-md group-hover:bg-gold-500 transition">
                 <Plus size={8} className="stroke-[3px]" />
               </div>
             </div>
             <div className="truncate flex-1">
-              <h4 className="text-xs font-bold text-white group-hover:text-gold-400 truncate leading-none transition">{currentUser.name}</h4>
+              <h4 className="text-xs font-bold text-neutral-900 group-hover:text-gold-400 truncate leading-none transition">{currentUser.name}</h4>
               <span className="text-[10px] text-gold-400 font-mono tracking-wider font-semibold block mt-1">{currentUser.role}</span>
             </div>
           </div>
@@ -804,7 +804,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('dashboard'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'dashboard' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'dashboard' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <LayoutDashboard size={14} />
@@ -814,12 +814,12 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('posts'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'posts' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'posts' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <FileText size={14} />
               <span>Gerenciar Artigos</span>
-              <span className="ml-auto bg-luxury-gray-900 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+              <span className="ml-auto bg-luxury-gray-900 text-neutral-900 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
                 {posts.length}
               </span>
             </button>
@@ -827,7 +827,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('categories'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'categories' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'categories' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <FolderTree size={14} />
@@ -837,7 +837,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('comments'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'comments' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'comments' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <MessageCircle size={14} />
@@ -852,7 +852,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('media'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'media' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'media' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <ImageIcon size={14} />
@@ -862,12 +862,12 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('reels'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'reels' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'reels' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <Instagram size={14} className="text-pink-500" />
               <span>Instagram Reels</span>
-              <span className="ml-auto bg-luxury-gray-900 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+              <span className="ml-auto bg-luxury-gray-900 text-neutral-900 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
                 {instagramReels.length}
               </span>
             </button>
@@ -875,7 +875,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('leads'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'leads' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'leads' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <Target size={14} className="text-gold-400" />
@@ -890,7 +890,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('users'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'users' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'users' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <UsersIcon size={14} />
@@ -900,7 +900,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <button
               onClick={() => { setActiveTab('db-inspector'); setEditingPost(null); setMobileMenuOpen(false); }}
               className={`flex items-center gap-2 px-3 py-2.5 rounded transition font-medium ${
-                activeTab === 'db-inspector' ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
+                activeTab === 'db-inspector' ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-900 text-luxury-gray-300'
               }`}
             >
               <Database size={14} className="text-gold-400" />
@@ -913,14 +913,14 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
         <div className="p-4 border-t border-luxury-gray-900 bg-luxury-gray-950/80">
           <button
             onClick={() => onNavigate('home')}
-            className="w-full flex items-center gap-2 p-2 rounded text-xs text-luxury-gray-400 hover:text-white hover:bg-luxury-gray-900 transition"
+            className="w-full flex items-center gap-2 p-2 rounded text-xs text-luxury-gray-400 hover:text-neutral-900 hover:bg-luxury-gray-900 transition"
           >
             <Globe size={14} />
             <span>Voltar ao Site Público</span>
           </button>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 p-2 rounded text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-950/20 transition mt-1"
+            className="w-full flex items-center gap-2 p-2 rounded text-xs text-rose-700 hover:text-rose-300 hover:bg-rose-950/20 transition mt-1"
           >
             <LogOut size={14} />
             <span>Encerrar Sessão</span>
@@ -936,13 +936,13 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl md:text-3xl text-white uppercase tracking-tight">Painel Executivo Além do Bilhão</h1>
+                <h1 className="font-serif font-black text-2xl md:text-3xl text-neutral-900 uppercase tracking-tight">Painel Executivo Além do Bilhão</h1>
                 <p className="text-xs text-luxury-gray-400 mt-1">Análises consolidadas de acessos, artigos ativos e moderações sistêmicas pendentes.</p>
               </div>
               <div className="flex gap-2 text-xs">
                 <button 
                   onClick={startNewPost}
-                  className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-4 py-2.5 rounded transition flex items-center gap-1.5 uppercase tracking-wider"
+                  className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-4 py-2.5 rounded transition flex items-center gap-1.5 uppercase tracking-wider"
                 >
                   <Plus size={14} />
                   <span>Novo Artigo</span>
@@ -955,8 +955,8 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               <div className="bg-luxury-gray-900 p-5 rounded-xl border border-luxury-gray-850 shadow">
                 <span className="text-[10px] font-mono font-bold text-luxury-gray-500 uppercase tracking-widest block">Artigos Publicados</span>
                 <div className="flex items-baseline gap-2 mt-2">
-                  <span className="text-3xl font-bold text-white">{posts.filter(p => p.status === 'published').length}</span>
-                  <span className="text-xs text-emerald-400 font-semibold font-mono tracking-wide">Ativos</span>
+                  <span className="text-3xl font-bold text-neutral-900">{posts.filter(p => p.status === 'published').length}</span>
+                  <span className="text-xs text-emerald-700 font-semibold font-mono tracking-wide">Ativos</span>
                 </div>
               </div>
 
@@ -971,7 +971,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               <div className="bg-luxury-gray-900 p-5 rounded-xl border border-luxury-gray-850 shadow">
                 <span className="text-[10px] font-mono font-bold text-luxury-gray-500 uppercase tracking-widest block">Equipe Administrativa</span>
                 <div className="flex items-baseline gap-2 mt-2">
-                  <span className="text-3xl font-bold text-white">{users.length}</span>
+                  <span className="text-3xl font-bold text-neutral-900">{users.length}</span>
                   <span className="text-xs text-gold-400 font-mono">Contas</span>
                 </div>
               </div>
@@ -980,7 +980,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                 <span className="text-[10px] font-mono font-bold text-luxury-gray-500 uppercase tracking-widest block">Visualizações (Artigos)</span>
                 <div className="flex items-baseline gap-2 mt-2">
                   <span className="text-3xl font-bold text-gold-400">{aggregateViews.toLocaleString('pt-BR')}</span>
-                  <span className="text-xs text-emerald-400 font-semibold font-mono tracking-wide">+12%</span>
+                  <span className="text-xs text-emerald-700 font-semibold font-mono tracking-wide">+12%</span>
                 </div>
               </div>
             </div>
@@ -993,7 +993,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                 <div className="flex items-center justify-between border-b border-luxury-gray-850 pb-3">
                   <div className="flex items-center gap-2">
                     <Target size={16} className="text-gold-500" />
-                    <h3 className="font-serif font-black text-sm text-white uppercase tracking-wider">Leads Reais de Branded Content</h3>
+                    <h3 className="font-serif font-black text-sm text-neutral-900 uppercase tracking-wider">Leads Reais de Branded Content</h3>
                   </div>
                   <span className="text-[10px] font-mono text-gold-400 bg-luxury-gray-950 px-2 py-0.5 rounded border border-luxury-gray-850">
                     {brandedLeads.length} total
@@ -1007,7 +1007,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                     {brandedLeads.slice(0, 5).map(lead => (
                       <div key={lead.id} className="bg-luxury-gray-950/60 p-3 rounded-lg border border-luxury-gray-850 flex items-center justify-between gap-3 text-xs">
                         <div>
-                          <span className="font-bold text-white block">{lead.companyName}</span>
+                          <span className="font-bold text-neutral-900 block">{lead.companyName}</span>
                           <span className="text-[11px] text-luxury-gray-400">{lead.responsibleName} • {lead.whatsapp}</span>
                         </div>
                         <div className="text-right">
@@ -1029,7 +1029,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                 <div className="flex items-center justify-between border-b border-luxury-gray-850 pb-3">
                   <div className="flex items-center gap-2">
                     <FileText size={16} className="text-gold-500" />
-                    <h3 className="font-serif font-black text-sm text-white uppercase tracking-wider">Status Editorial Real</h3>
+                    <h3 className="font-serif font-black text-sm text-neutral-900 uppercase tracking-wider">Status Editorial Real</h3>
                   </div>
                   <span className="text-[10px] font-mono text-luxury-gray-400">Publicações e Rascunhos</span>
                 </div>
@@ -1038,11 +1038,11 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   {posts.slice(0, 5).map(post => (
                     <div key={post.id} className="bg-luxury-gray-950/60 p-3 rounded-lg border border-luxury-gray-850 flex items-center justify-between gap-3 text-xs">
                       <div className="truncate flex-1">
-                        <span className="font-bold text-white block truncate">{post.title}</span>
+                        <span className="font-bold text-neutral-900 block truncate">{post.title}</span>
                         <span className="text-[10px] text-luxury-gray-400 font-mono">Leitura: {post.readingTime} min</span>
                       </div>
                       <span className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider shrink-0 ${
-                        post.status === 'published' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                        post.status === 'published' ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-700 border border-amber-500/20'
                       }`}>
                         {post.status === 'published' ? 'Publicado' : 'Rascunho'}
                       </span>
@@ -1060,7 +1060,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   <CheckCircle2 className="text-gold-500" size={18} />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white uppercase">Sessão Segura Ativa</h4>
+                  <h4 className="text-xs font-bold text-neutral-900 uppercase">Sessão Segura Ativa</h4>
                   <p className="text-[11px] text-luxury-gray-400 mt-0.5 leading-relaxed">
                     Sua conta está operando com permissões de <span className="text-gold-400 font-semibold">{currentUser.role}</span>. 
                     Todas as ações são registradas com chaves de integridade no log transacional.
@@ -1077,12 +1077,12 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl text-white uppercase tracking-tight">Conteúdo Editorial</h1>
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase tracking-tight">Conteúdo Editorial</h1>
                 <p className="text-xs text-luxury-gray-400 mt-1">Gerenciamento completo do repositório de publicações do portal.</p>
               </div>
               <button 
                 onClick={startNewPost}
-                className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-4 py-2.5 rounded text-xs uppercase tracking-wider transition flex items-center gap-1.5"
+                className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-4 py-2.5 rounded text-xs uppercase tracking-wider transition flex items-center gap-1.5"
               >
                 <Plus size={14} />
                 <span>Novo Artigo</span>
@@ -1097,7 +1097,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   placeholder="Pesquisar títulos ou sumários pela busca rápida..."
                   value={postSearch}
                   onChange={(e) => setPostSearch(e.target.value)}
-                  className="w-full bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white pl-9 pr-4 py-2.5 outline-none transition placeholder-luxury-gray-500"
+                  className="w-full bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 pl-9 pr-4 py-2.5 outline-none transition placeholder-luxury-gray-500"
                 />
                 <Search size={14} className="absolute left-3 top-3 text-luxury-gray-500" />
               </div>
@@ -1147,7 +1147,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                             />
                           </td>
                           <td className="p-4 max-w-sm">
-                            <h4 className="font-serif font-bold text-white leading-snug truncate-2-lines line-clamp-2">{post.title}</h4>
+                            <h4 className="font-serif font-bold text-neutral-900 leading-snug truncate-2-lines line-clamp-2">{post.title}</h4>
                             <span className="text-[10px] text-luxury-gray-500 font-mono block mt-1">ID: {post.id}</span>
                           </td>
                           <td className="p-4 text-luxury-gray-300 font-mono text-[11px]">
@@ -1175,7 +1175,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                             <div className="flex items-center justify-end gap-1.5">
                               <button 
                                 onClick={() => onNavigate('article', post.slug)}
-                                className="p-1.5 bg-luxury-gray-950 text-luxury-gray-400 hover:text-white rounded transition"
+                                className="p-1.5 bg-luxury-gray-950 text-luxury-gray-400 hover:text-neutral-900 rounded transition"
                                 title="Visualizar Artigo"
                               >
                                 <Eye size={13} />
@@ -1189,7 +1189,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                               </button>
                               <button 
                                 onClick={() => setEditingPost(post)}
-                                className="p-1.5 bg-luxury-gray-950 text-luxury-gray-400 hover:text-emerald-400 rounded transition"
+                                className="p-1.5 bg-luxury-gray-950 text-luxury-gray-400 hover:text-emerald-700 rounded transition"
                                 title="Editar"
                               >
                                 <Edit2 size={13} />
@@ -1219,7 +1219,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-luxury-gray-900 pb-5">
               <div>
                 <span className="text-[10px] font-mono uppercase text-gold-400 font-bold">Modo de Edição Avançada</span>
-                <h1 className="font-serif font-black text-2xl text-white uppercase mt-0.5">
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase mt-0.5">
                   {editingPost.id ? 'Alterar Relatório Editorial' : 'Compor Novo Artigo'}
                 </h1>
               </div>
@@ -1233,7 +1233,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                 <button
                   id="btn-cms-save-post"
                   onClick={handleSavePost}
-                  className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-5 py-2.5 rounded text-xs transition uppercase tracking-wider"
+                  className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-5 py-2.5 rounded text-xs transition uppercase tracking-wider"
                 >
                   Confirmar e Salvar
                 </button>
@@ -1255,7 +1255,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                     placeholder="Insira um título corporativo impactante..."
                     value={editingPost.title || ''}
                     onChange={(e) => setEditingPost(prev => prev ? { ...prev, title: e.target.value } : null)}
-                    className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none"
+                    className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none"
                   />
                 </div>
 
@@ -1279,7 +1279,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                     placeholder="Um breve resumo técnico de duas linhas..."
                     value={editingPost.summary || ''}
                     onChange={(e) => setEditingPost(prev => prev ? { ...prev, summary: e.target.value } : null)}
-                    className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none resize-none"
+                    className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none resize-none"
                   />
                 </div>
 
@@ -1338,7 +1338,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       placeholder="https://images.unsplash.com/..."
                       value={editingPost.imageUrl || ''}
                       onChange={(e) => setEditingPost(prev => prev ? { ...prev, imageUrl: e.target.value } : null)}
-                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none"
+                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none"
                     />
                   </div>
 
@@ -1350,7 +1350,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       placeholder="Ex: https://www.instagram.com/reel/XXXX/ — toca dentro da matéria"
                       value={editingPost.videoUrl || ''}
                       onChange={(e) => setEditingPost(prev => prev ? { ...prev, videoUrl: e.target.value } : null)}
-                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none"
+                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none"
                     />
                   </div>
                 </div>
@@ -1468,7 +1468,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                     placeholder="Componha livremente usando tags HTML ou seletores do painel..."
                     value={editingPost.content || ''}
                     onChange={(e) => setEditingPost(prev => prev ? { ...prev, content: e.target.value } : null)}
-                    className="w-full bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white p-4 outline-none font-mono resize-y"
+                    className="w-full bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 p-4 outline-none font-mono resize-y"
                   />
                 </div>
 
@@ -1476,11 +1476,11 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
 
               {/* SPLIT SCREEN LIVE PREVIEW SYSTEM */}
               <div className="lg:col-span-5 bg-white text-luxury-gray-900 rounded-xl border border-luxury-gray-250 p-6 md:p-8 space-y-4 shadow-xl max-h-[750px] overflow-y-auto">
-                <span className="bg-gold-500 text-luxury-gray-950 text-[10px] font-mono font-bold uppercase px-3 py-1 rounded">
+                <span className="bg-gold-500 text-neutral-950 text-[10px] font-mono font-bold uppercase px-3 py-1 rounded">
                   Live Visual Preview
                 </span>
                 
-                <h1 className="font-serif font-black text-2xl tracking-tight leading-snug text-luxury-gray-950 mt-4">
+                <h1 className="font-serif font-black text-2xl tracking-tight leading-snug text-neutral-950 mt-4">
                   {editingPost.title || 'Título provisório do relatório'}
                 </h1>
 
@@ -1512,7 +1512,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl text-white uppercase tracking-tight">Categorias de Conteúdo</h1>
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase tracking-tight">Categorias de Conteúdo</h1>
                 <p className="text-xs text-luxury-gray-400 mt-1">Definição dos nichos estratégicos abordados pelo Além do Bilhão.</p>
               </div>
             </div>
@@ -1521,7 +1521,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               
               {/* CATEGORY FORM SUBMIT */}
               <div className="lg:col-span-4 bg-luxury-gray-900 p-5 rounded-xl border border-luxury-gray-850">
-                <h3 className="font-serif font-semibold text-white tracking-wide uppercase text-xs mb-4">
+                <h3 className="font-serif font-semibold text-neutral-900 tracking-wide uppercase text-xs mb-4">
                   {editingCategory ? 'Editar Categoria' : 'Adicionar Nova Categoria'}
                 </h3>
                 <form onSubmit={handleSaveCategory} className="space-y-4">
@@ -1533,7 +1533,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       placeholder="Ex: Startups, Economia..."
                       value={editingCategory?.name || ''}
                       onChange={(e) => setEditingCategory(prev => ({ ...prev, name: e.target.value }))}
-                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none"
+                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none"
                     />
                   </div>
 
@@ -1545,7 +1545,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       placeholder="Qual o escopo de publicações abordado?"
                       value={editingCategory?.description || ''}
                       onChange={(e) => setEditingCategory(prev => ({ ...prev, description: e.target.value }))}
-                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none resize-none"
+                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none resize-none"
                     />
                   </div>
 
@@ -1561,7 +1561,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                     )}
                     <button
                       type="submit"
-                      className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold text-xs px-5 py-2.5 rounded transition"
+                      className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold text-xs px-5 py-2.5 rounded transition"
                     >
                       {editingCategory ? 'Salvar Edição' : 'Cadastrar'}
                     </button>
@@ -1584,7 +1584,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                     <tbody className="divide-y divide-luxury-gray-850">
                       {categories.map(cat => (
                         <tr key={cat.id} className="hover:bg-luxury-gray-850/40 transition">
-                          <td className="p-4 font-bold text-white font-serif">{cat.name}</td>
+                          <td className="p-4 font-bold text-neutral-900 font-serif">{cat.name}</td>
                           <td className="p-4 text-luxury-gray-400 font-mono text-[11px]">/{cat.slug}</td>
                           <td className="p-4 text-luxury-gray-300 max-w-sm shrink leading-relaxed truncate">{cat.description}</td>
                           <td className="p-4 text-right">
@@ -1597,7 +1597,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                               </button>
                               <button
                                 onClick={() => handleDeleteCategory(cat.id)}
-                                className="p-1.5 bg-luxury-gray-950 text-luxury-gray-400 hover:text-rose-400 rounded transition hover:bg-rose-950/20"
+                                className="p-1.5 bg-luxury-gray-950 text-luxury-gray-400 hover:text-rose-700 rounded transition hover:bg-rose-950/20"
                               >
                                 <Trash2 size={12} />
                               </button>
@@ -1619,7 +1619,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl text-white uppercase tracking-tight">Moderação de Comentários</h1>
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase tracking-tight">Moderação de Comentários</h1>
                 <p className="text-xs text-luxury-gray-400 mt-1">Aprovação ou exclusão de manifestações públicas de leitores.</p>
               </div>
             </div>
@@ -1649,7 +1649,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         return (
                           <tr key={comment.id} className="hover:bg-luxury-gray-850/40 transition">
                             <td className="p-4 font-sans">
-                              <h4 className="font-bold text-white text-[12px]">{comment.authorName}</h4>
+                              <h4 className="font-bold text-neutral-900 text-[12px]">{comment.authorName}</h4>
                               <span className="text-[10px] text-luxury-gray-400 font-mono">{comment.authorEmail}</span>
                             </td>
                             <td className="p-4 max-w-xs font-serif italic text-luxury-gray-300 truncate">
@@ -1660,7 +1660,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                             </td>
                             <td className="p-4">
                               <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase ${
-                                comment.status === 'approved' ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/10' : 'bg-amber-950 text-amber-400 border border-amber-600/10 animate-pulse'
+                                comment.status === 'approved' ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/10' : 'bg-amber-950 text-amber-700 border border-amber-600/10 animate-pulse'
                               }`}>
                                 {comment.status === 'approved' ? 'Aprovado' : 'Aguardando'}
                               </span>
@@ -1677,7 +1677,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                                 )}
                                 <button
                                   onClick={() => handleDeleteComment(comment.id)}
-                                  className="p-1.5 bg-luxury-gray-950 text-luxury-gray-400 hover:text-rose-400 rounded transition hover:bg-rose-950/20"
+                                  className="p-1.5 bg-luxury-gray-950 text-luxury-gray-400 hover:text-rose-700 rounded transition hover:bg-rose-950/20"
                                   title="Excluir"
                                 >
                                   <Trash2 size={12} />
@@ -1700,7 +1700,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl text-white uppercase tracking-tight">Biblioteca de Mídia</h1>
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase tracking-tight">Biblioteca de Mídia</h1>
                 <p className="text-xs text-luxury-gray-400 mt-1">Administre e armazene arquivos e fotos para embelezar as suas postagens.</p>
               </div>
             </div>
@@ -1709,7 +1709,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               
               {/* UPLOAD / SIMULATED FILE DROPPING */}
               <div className="lg:col-span-4 bg-luxury-gray-900 p-5 rounded-xl border border-luxury-gray-850 space-y-4">
-                <h3 className="font-serif font-semibold text-white uppercase text-xs tracking-wide">Upload de Nova Imagem</h3>
+                <h3 className="font-serif font-semibold text-neutral-900 uppercase text-xs tracking-wide">Upload de Nova Imagem</h3>
                 
                 <form id="media-upload-form" onSubmit={handleLocalPhotoRegister} className="space-y-3">
                   <div className="flex flex-col gap-1">
@@ -1719,7 +1719,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       type="text"
                       required
                       placeholder="Ex: Gráfico de Ações Faria Lima..."
-                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none"
+                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none"
                     />
                   </div>
 
@@ -1729,7 +1729,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       type="file"
                       accept="image/*"
                       onChange={handleLocalFileChange}
-                      className="bg-luxury-gray-950 border border-luxury-gray-850 hover:border-gold-500 rounded text-xs text-luxury-gray-300 px-3 py-2 cursor-pointer file:mr-3 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-mono file:font-bold file:bg-gold-500 file:text-luxury-gray-950 hover:file:bg-gold-600 focus:outline-none"
+                      className="bg-luxury-gray-950 border border-luxury-gray-850 hover:border-gold-500 rounded text-xs text-luxury-gray-300 px-3 py-2 cursor-pointer file:mr-3 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-mono file:font-bold file:bg-gold-500 file:text-neutral-950 hover:file:bg-gold-600 focus:outline-none"
                     />
                   </div>
 
@@ -1740,13 +1740,13 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       type="text"
                       required
                       placeholder="Cole um link ou escolha arquivo acima..."
-                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none"
+                      className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold text-xs py-3 rounded-lg transition duration-200 flex items-center justify-center gap-1.5 uppercase tracking-wider"
+                    className="w-full bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold text-xs py-3 rounded-lg transition duration-200 flex items-center justify-center gap-1.5 uppercase tracking-wider"
                   >
                     <Upload size={13} />
                     <span>Cadastrar Imagem</span>
@@ -1770,7 +1770,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                           className="w-full h-full object-cover group-hover:scale-105 transition"
                         />
                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                          <Plus size={14} className="text-white bg-gold-500 rounded-full p-0.5" />
+                          <Plus size={14} className="text-neutral-900 bg-gold-500 rounded-full p-0.5" />
                         </div>
                       </div>
                     ))}
@@ -1791,7 +1791,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         />
                       </div>
                       <div className="p-3 text-[11px] space-y-1">
-                        <h4 className="font-sans font-bold text-white truncate" title={media.title}>{media.title}</h4>
+                        <h4 className="font-sans font-bold text-neutral-900 truncate" title={media.title}>{media.title}</h4>
                         <div className="flex justify-between text-[10px] text-luxury-gray-400 font-mono">
                           <span>{media.fileSize}</span>
                           <span className="text-gold-500">{media.id}</span>
@@ -1817,7 +1817,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl text-white uppercase tracking-tight">Distribuição • Instagram Reels</h1>
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase tracking-tight">Distribuição • Instagram Reels</h1>
                 <p className="text-xs text-luxury-gray-400 mt-1">
                   Gerencie a exibição de vídeos curtos do Instagram sincronizados na página inicial ou configure sua API de Integração.
                 </p>
@@ -1846,7 +1846,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <div className="bg-luxury-gray-900 p-6 rounded-xl border border-luxury-gray-850 space-y-6">
               <div className="flex items-center gap-2">
                 <Instagram className="text-gold-400 animate-pulse" size={18} />
-                <h3 className="font-sans font-bold text-sm text-white uppercase tracking-wider">Sincronização Direta do Instagram</h3>
+                <h3 className="font-sans font-bold text-sm text-neutral-900 uppercase tracking-wider">Sincronização Direta do Instagram</h3>
               </div>
               <p className="text-xs text-luxury-gray-400 leading-relaxed max-w-4xl">
                 Deseja que os Reels apareçam de forma 100% automática e atualizada? Com o Além do Bilhão, você pode integrar diretamente a <strong>API de Exibição Básica do Instagram (Basic Display API)</strong>. Basta gerar o seu <strong>Token de Acesso de Usuário</strong> e salvá-lo abaixo.
@@ -1864,7 +1864,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       setInstaToken(val);
                       localStorage.setItem('instagram_access_token', val);
                     }}
-                    className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-4 py-3 outline-none focus:border-pink-500 w-full font-mono"
+                    className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-4 py-3 outline-none focus:border-pink-500 w-full font-mono"
                   />
                 </div>
                 <div className="md:col-span-4 flex gap-2">
@@ -1893,12 +1893,12 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
 
               {/* INSTAGRAM HELP GUIDE ACCORDION */}
               <div className="bg-luxury-gray-950/60 border border-luxury-gray-850 p-4.5 rounded-lg space-y-3">
-                <h4 className="text-xs font-black text-white uppercase tracking-wider text-gold-450">Como obter o Token de Acesso do Instagram?</h4>
+                <h4 className="text-xs font-black text-neutral-900 uppercase tracking-wider text-gold-450">Como obter o Token de Acesso do Instagram?</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[11px] text-luxury-gray-300 leading-relaxed">
                   <div className="space-y-1 bg-luxury-gray-900/40 p-3 rounded border border-luxury-gray-850">
                     <span className="text-gold-500 font-mono font-bold block text-xs">1. Facebook Developers</span>
                     <p className="text-luxury-gray-400">
-                      Acesse o portal <a href="https://developers.facebook.com" target="_blank" rel="noreferrer" className="text-gold-400 underline hover:text-white">Facebook Developers</a>, registre uma conta de desenvolvedor e crie um novo aplicativo do tipo <strong>"Consumidor"</strong>.
+                      Acesse o portal <a href="https://developers.facebook.com" target="_blank" rel="noreferrer" className="text-gold-400 underline hover:text-neutral-900">Facebook Developers</a>, registre uma conta de desenvolvedor e crie um novo aplicativo do tipo <strong>"Consumidor"</strong>.
                     </p>
                   </div>
                   <div className="space-y-1 bg-luxury-gray-900/40 p-3 rounded border border-luxury-gray-850">
@@ -1920,9 +1920,9 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                 <div className="flex items-center gap-1">
                   <span>• Status da Integração:</span>
                   {instaToken ? (
-                    <span className="text-emerald-400 font-semibold uppercase">Token configurado • Pronto para Importação</span>
+                    <span className="text-emerald-700 font-semibold uppercase">Token configurado • Pronto para Importação</span>
                   ) : (
-                    <span className="text-amber-400 font-semibold uppercase">Aguardando inserção de Token</span>
+                    <span className="text-amber-700 font-semibold uppercase">Aguardando inserção de Token</span>
                   )}
                 </div>
                 <span>*O sistema utilizará fallback seguro de mídias curadas caso nenhum token seja configurado.</span>
@@ -1935,13 +1935,13 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               {editingReel && (
                 <div className="lg:col-span-4 bg-luxury-gray-900 p-5 rounded-xl border border-luxury-gray-850 space-y-4">
                   <div className="flex items-center justify-between border-b border-luxury-gray-850 pb-3">
-                    <h3 className="font-serif font-black text-xs text-white uppercase text-gold-450">
+                    <h3 className="font-serif font-black text-xs text-neutral-900 uppercase text-gold-450">
                       {editingReel.id ? 'Atualizar Dados do Reel' : 'Publicar Novo Vídeo Recente'}
                     </h3>
                     <button 
                       onClick={() => setEditingReel(null)}
                       title="Fechar"
-                      className="text-luxury-gray-500 hover:text-white"
+                      className="text-luxury-gray-500 hover:text-neutral-900"
                     >
                       <X size={15} />
                     </button>
@@ -1956,7 +1956,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         placeholder="Ex: Como faturar o primeiro milhão sendo um redator sênior de holding familiar..."
                         value={editingReel.title || ''}
                         onChange={(e) => setEditingReel(prev => ({ ...prev!, title: e.target.value }))}
-                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-4 py-3 outline-none focus:border-gold-500 font-sans"
+                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-4 py-3 outline-none focus:border-gold-500 font-sans"
                       />
                     </div>
 
@@ -1968,7 +1968,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         placeholder="Ex: https://www.instagram.com/reels/C8T..."
                         value={editingReel.videoUrl || ''}
                         onChange={(e) => setEditingReel(prev => ({ ...prev!, videoUrl: e.target.value }))}
-                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-4 py-3 outline-none focus:border-gold-500 font-sans"
+                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-4 py-3 outline-none focus:border-gold-500 font-sans"
                       />
                     </div>
 
@@ -1980,7 +1980,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         placeholder="Ex: https://images.unsplash.com/..."
                         value={editingReel.imageUrl || ''}
                         onChange={(e) => setEditingReel(prev => ({ ...prev!, imageUrl: e.target.value }))}
-                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-4 py-3 outline-none focus:border-gold-500 mb-1 font-sans"
+                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-4 py-3 outline-none focus:border-gold-500 mb-1 font-sans"
                       />
                       <span className="text-[9px] text-luxury-gray-500">Cole um link Unsplash de foto vertical ou utilize o padrão.</span>
                     </div>
@@ -1992,7 +1992,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                           type="text"
                           value={editingReel.username || ''}
                           onChange={(e) => setEditingReel(prev => ({ ...prev!, username: e.target.value }))}
-                          className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-3 py-2 outline-none focus:border-gold-500 font-sans"
+                          className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-3 py-2 outline-none focus:border-gold-500 font-sans"
                         />
                       </div>
                       <div className="flex flex-col gap-1">
@@ -2001,7 +2001,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                           type="text"
                           value={editingReel.viewsCount || ''}
                           onChange={(e) => setEditingReel(prev => ({ ...prev!, viewsCount: e.target.value }))}
-                          className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-3 py-2 outline-none focus:border-gold-500 font-sans"
+                          className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-3 py-2 outline-none focus:border-gold-500 font-sans"
                         />
                       </div>
                     </div>
@@ -2033,7 +2033,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
 
               {/* REELS GRID/LIST PANEL */}
               <div className={`${editingReel ? 'lg:col-span-8' : 'lg:col-span-12'} bg-luxury-gray-900 rounded-xl border border-luxury-gray-850 p-5 space-y-4`}>
-                <h3 className="font-serif font-black text-sm text-white uppercase tracking-wider">Feed Listado de Vídeos</h3>
+                <h3 className="font-serif font-black text-sm text-neutral-900 uppercase tracking-wider">Feed Listado de Vídeos</h3>
 
                 {instagramReels.length === 0 ? (
                   <div className="p-12 text-center text-luxury-gray-500 italic">
@@ -2075,7 +2075,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                                     loadDatabases();
                                   }
                                 }}
-                                className="p-1 bg-black/65 hover:bg-rose-900 text-rose-400 rounded transition"
+                                className="p-1 bg-black/65 hover:bg-rose-900 text-rose-300 rounded transition"
                                 title="Excluir"
                               >
                                 <Trash2 size={10} />
@@ -2084,7 +2084,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                           </div>
 
                           <div className="space-y-1">
-                            <p className="text-[10px] font-sans font-bold text-white leading-snug line-clamp-2">
+                            <p className="text-[10px] font-sans font-bold text-neutral-900 leading-snug line-clamp-2">
                               {reel.title}
                             </p>
                             <span className="text-[8px] font-mono text-gold-450 block font-normal">
@@ -2108,7 +2108,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl text-white uppercase tracking-tight">Equipe Administrativa</h1>
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase tracking-tight">Equipe Administrativa</h1>
                 <p className="text-xs text-luxury-gray-400 mt-1">Gerencie as contas de Super Admins, Editores e Redatores do Além do Bilhão.</p>
               </div>
             </div>
@@ -2125,7 +2125,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                 
                 {/* CRUD FORM */}
                 <div className="lg:col-span-4 bg-luxury-gray-900 p-5 rounded-xl border border-luxury-gray-850">
-                  <h3 className="font-serif font-semibold text-white uppercase text-xs mb-4">
+                  <h3 className="font-serif font-semibold text-neutral-900 uppercase text-xs mb-4">
                     {editingUser ? 'Editar Usuário' : 'Cadastrar Novo Redator'}
                   </h3>
                   <form onSubmit={handleSaveUser} className="space-y-3.5">
@@ -2137,7 +2137,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         placeholder="Ex: Roberta Kovac"
                         value={editingUser?.name || ''}
                         onChange={(e) => setEditingUser(prev => ({ ...prev, name: e.target.value }))}
-                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-4 py-3 outline-none focus:border-gold-500"
+                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-4 py-3 outline-none focus:border-gold-500"
                       />
                     </div>
 
@@ -2149,7 +2149,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         placeholder="Ex: roberta@alemdobilhao.com"
                         value={editingUser?.email || ''}
                         onChange={(e) => setEditingUser(prev => ({ ...prev, email: e.target.value }))}
-                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-4 py-3 outline-none focus:border-gold-500"
+                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-4 py-3 outline-none focus:border-gold-500"
                       />
                     </div>
 
@@ -2173,7 +2173,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         placeholder="Relato de qualificações curtas..."
                         value={editingUser?.bio || ''}
                         onChange={(e) => setEditingUser(prev => prev ? ({ ...prev, bio: e.target.value }) : null)}
-                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-4 py-3 outline-none resize-none focus:border-gold-500"
+                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-4 py-3 outline-none resize-none focus:border-gold-500"
                       />
                     </div>
 
@@ -2184,7 +2184,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                         placeholder="Cole um link de imagem ou arquivo abaixo..."
                         value={editingUser?.avatarUrl || ''}
                         onChange={(e) => setEditingUser(prev => prev ? ({ ...prev, avatarUrl: e.target.value }) : null)}
-                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-white px-4 py-3 outline-none focus:border-gold-500 mb-1.5"
+                        className="bg-luxury-gray-950 border border-luxury-gray-850 rounded text-xs text-neutral-900 px-4 py-3 outline-none focus:border-gold-500 mb-1.5"
                       />
                       <input
                         type="file"
@@ -2201,7 +2201,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                             reader.readAsDataURL(file);
                           }
                         }}
-                        className="bg-luxury-gray-950 border border-luxury-gray-850 hover:border-gold-500 rounded text-[10px] text-luxury-gray-300 px-3 py-1.5 cursor-pointer file:mr-2.5 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-mono file:font-bold file:bg-gold-500 file:text-luxury-gray-950 hover:file:bg-gold-600 focus:outline-none w-full"
+                        className="bg-luxury-gray-950 border border-luxury-gray-850 hover:border-gold-500 rounded text-[10px] text-luxury-gray-300 px-3 py-1.5 cursor-pointer file:mr-2.5 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-mono file:font-bold file:bg-gold-500 file:text-neutral-950 hover:file:bg-gold-600 focus:outline-none w-full"
                       />
                     </div>
 
@@ -2217,7 +2217,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                       )}
                       <button
                         type="submit"
-                        className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold text-xs px-5 py-2.5 rounded transition"
+                        className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold text-xs px-5 py-2.5 rounded transition"
                       >
                         Salvar
                       </button>
@@ -2250,7 +2250,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                                 </div>
                               )}
                               <div>
-                                <h4 className="font-bold text-white leading-none">{u.name}</h4>
+                                <h4 className="font-bold text-neutral-900 leading-none">{u.name}</h4>
                                 <span className="text-[10px] text-luxury-gray-400 block mt-1">{u.email}</span>
                               </div>
                             </td>
@@ -2296,7 +2296,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6 animate-fadeIn">
             <div className="flex items-center justify-between border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl text-white uppercase tracking-tight flex items-center gap-2">
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase tracking-tight flex items-center gap-2">
                   <Target size={20} className="text-gold-500" />
                   <span>Leads Comerciais de Branded Content</span>
                 </h1>
@@ -2311,7 +2311,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               <div className="bg-luxury-gray-950 border border-luxury-gray-850 rounded-2xl p-12 text-center space-y-4">
                 <Target size={36} className="text-luxury-gray-650 mx-auto" />
                 <div className="space-y-1">
-                  <h3 className="font-serif font-bold text-white text-base">Nenhum lead comercial registrado ainda</h3>
+                  <h3 className="font-serif font-bold text-neutral-900 text-base">Nenhum lead comercial registrado ainda</h3>
                   <p className="text-xs text-luxury-gray-400 max-w-md mx-auto">
                     Os contatos preenchidos na página de Branded Content aparecerão aqui instantaneamente para acompanhamento da equipe comercial.
                   </p>
@@ -2338,14 +2338,14 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                             {new Date(lead.createdAt).toLocaleString('pt-BR')}
                           </td>
                           <td className="p-4">
-                            <span className="font-bold text-white block text-sm">{lead.companyName}</span>
+                            <span className="font-bold text-neutral-900 block text-sm">{lead.companyName}</span>
                             <span className="text-luxury-gray-400 text-xs">{lead.responsibleName}</span>
                             {lead.instagram && (
                               <span className="text-[10px] text-gold-400 font-mono block mt-0.5">{lead.instagram}</span>
                             )}
                           </td>
                           <td className="p-4 space-y-1">
-                            <div className="font-mono text-white text-xs">{lead.whatsapp}</div>
+                            <div className="font-mono text-neutral-900 text-xs">{lead.whatsapp}</div>
                             <div className="text-luxury-gray-400 text-[11px]">{lead.email}</div>
                           </td>
                           <td className="p-4 space-y-1">
@@ -2358,7 +2358,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                             <p className="text-xs text-luxury-gray-300 line-clamp-3 font-sans">
                               {lead.demand}
                             </p>
-                            <span className="text-[9px] text-emerald-400 font-mono block mt-1">
+                            <span className="text-[9px] text-emerald-700 font-mono block mt-1">
                               ✓ Privacidade Aceita ({new Date(lead.privacyTimestamp).toLocaleTimeString('pt-BR')})
                             </span>
                           </td>
@@ -2388,7 +2388,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="space-y-6 animate-fadeIn">
             <div className="flex items-center justify-between border-b border-luxury-gray-900 pb-5">
               <div>
-                <h1 className="font-serif font-black text-2xl text-white uppercase tracking-tight flex items-center gap-2">
+                <h1 className="font-serif font-black text-2xl text-neutral-900 uppercase tracking-tight flex items-center gap-2">
                   <Database size={20} className="text-gold-500" />
                   <span>Inspetor de Tabelas Relacionais</span>
                 </h1>
@@ -2400,7 +2400,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
             <div className="bg-luxury-gray-950 border border-luxury-gray-850 p-6 rounded-2xl space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <h3 className="font-serif font-black text-white text-xs uppercase tracking-wider text-gold-500 flex items-center gap-1.5">
+                  <h3 className="font-serif font-black text-neutral-900 text-xs uppercase tracking-wider text-gold-500 flex items-center gap-1.5">
                     <Database size={14} />
                     <span>Conexão do Supabase (Nuvem)</span>
                   </h3>
@@ -2410,13 +2410,13 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                 </div>
                 <div>
                   {supabaseStatus === 'connected' && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       SUPABASE_CONECTADO
                     </span>
                   )}
                   {supabaseStatus === 'needs_schema' && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-700 border border-amber-500/20">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                       REQUER_TABELAS_SQL
                     </span>
@@ -2432,7 +2432,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                     </span>
                   )}
                   {supabaseStatus === 'error' && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-rose-500/10 text-rose-700 border border-rose-500/20">
                       ERRO_DE_CONEXAO
                     </span>
                   )}
@@ -2453,7 +2453,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   </p>
                   <button
                     onClick={checkSupabaseStatus}
-                    className="mt-2 inline-flex items-center gap-1 bg-luxury-gray-850 hover:bg-luxury-gray-800 border border-luxury-gray-700 px-3 py-1.5 rounded text-[11px] text-white font-bold transition cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1 bg-luxury-gray-850 hover:bg-luxury-gray-800 border border-luxury-gray-700 px-3 py-1.5 rounded text-[11px] text-neutral-900 font-bold transition cursor-pointer"
                   >
                     Verificar Novamente
                   </button>
@@ -2463,7 +2463,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               {supabaseStatus === 'connected' && (
                 <div className="bg-emerald-950/10 border border-emerald-500/10 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
                   <div className="space-y-1">
-                    <p className="text-emerald-400 font-bold">Banco de Dados em Nuvem Ativo</p>
+                    <p className="text-emerald-700 font-bold">Banco de Dados em Nuvem Ativo</p>
                     <p className="text-luxury-gray-400 text-[11px]">
                       Sua conexão com o Supabase está operacional. Toda criação ou atualização de artigos, categorias e reels feita por aqui está sincronizada.
                     </p>
@@ -2471,7 +2471,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
                   <button
                     onClick={handleManualSync}
                     disabled={isSyncing}
-                    className="whitespace-nowrap bg-emerald-500 hover:bg-emerald-600 text-luxury-gray-950 px-3 py-1.5 rounded text-xs font-black uppercase tracking-wider transition disabled:opacity-50 cursor-pointer"
+                    className="whitespace-nowrap bg-emerald-500 hover:bg-emerald-600 text-neutral-950 px-3 py-1.5 rounded text-xs font-black uppercase tracking-wider transition disabled:opacity-50 cursor-pointer"
                   >
                     {isSyncing ? "Sincronizando..." : "Sincronizar Agora"}
                   </button>
@@ -2481,7 +2481,7 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
               {supabaseStatus === 'needs_schema' && (
                 <div className="bg-luxury-gray-900 border border-luxury-gray-850 p-5 rounded-xl space-y-4 text-xs">
                   <div className="space-y-1">
-                    <p className="text-amber-400 font-bold">Criação de Tabelas Requerida</p>
+                    <p className="text-amber-700 font-bold">Criação de Tabelas Requerida</p>
                     <p className="text-luxury-gray-400 text-[11px]">
                       O Supabase está conectado, mas não encontrou as tabelas <strong>categories</strong>, <strong>posts</strong> e <strong>reels</strong>. Copie o script SQL abaixo e cole no seu <strong>SQL Editor do Supabase</strong> para habilitar a sincronização:
                     </p>
@@ -2536,7 +2536,7 @@ create table if not exists reels (
                   <div className="flex gap-3">
                     <button
                       onClick={checkSupabaseStatus}
-                      className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-4 py-2 rounded text-[11px] transition cursor-pointer"
+                      className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-4 py-2 rounded text-[11px] transition cursor-pointer"
                     >
                       Já Executei o Script! Verificar Conexão
                     </button>
@@ -2559,7 +2559,7 @@ create table if not exists reels (
                   key={tbl}
                   onClick={() => setActiveDbInspectorTable(tbl)}
                   className={`px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wide transition ${
-                    activeDbInspectorTable === tbl ? 'bg-gold-500 text-luxury-gray-950 font-bold' : 'hover:bg-luxury-gray-950 text-luxury-gray-400'
+                    activeDbInspectorTable === tbl ? 'bg-gold-500 text-neutral-950 font-bold' : 'hover:bg-luxury-gray-950 text-luxury-gray-400'
                   }`}
                 >
                   TBL_{tbl.toUpperCase()}
@@ -2635,7 +2635,7 @@ create table if not exists reels (
             </div>
 
             <div className="bg-luxury-gray-900 border border-luxury-gray-850 p-5 rounded-xl text-xs space-y-2 leading-relaxed">
-              <h4 className="font-serif font-black text-white uppercase tracking-wider text-[11px]">Metadados do Banco de Dados Relacional</h4>
+              <h4 className="font-serif font-black text-neutral-900 uppercase tracking-wider text-[11px]">Metadados do Banco de Dados Relacional</h4>
               <p className="text-luxury-gray-400">
                 O site simula um sistema de relacional PostgreSQL operando com indexadores de busca rápidos no navegador do cliente.<br/>
                 Os relacionamentos são estruturados da seguinte forma: <span className="text-gold-400">USERS (1) → (N) POSTS</span>, <span className="text-gold-400">CATEGORIES (1) → (N) POSTS</span>, e <span className="text-gold-400">POSTS (1) → (N) COMMENTS</span>.
@@ -2651,10 +2651,10 @@ create table if not exists reels (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className="w-full max-w-sm bg-luxury-gray-900 border border-luxury-gray-850 rounded-2xl p-6 shadow-2xl relative">
             <div className="flex items-center justify-between pb-3 border-b border-luxury-gray-850 mb-4">
-              <h3 className="font-serif font-black text-white uppercase tracking-wider text-xs">Alterar Foto de Perfil</h3>
+              <h3 className="font-serif font-black text-neutral-900 uppercase tracking-wider text-xs">Alterar Foto de Perfil</h3>
               <button 
                 onClick={() => setShowProfileModal(false)}
-                className="text-luxury-gray-400 hover:text-white font-mono text-xs leading-none"
+                className="text-luxury-gray-400 hover:text-neutral-900 font-mono text-xs leading-none"
               >
                 ✕
               </button>
@@ -2676,7 +2676,7 @@ create table if not exists reels (
                     </div>
                   )}
                 </div>
-                <h4 className="text-xs font-bold text-white mt-2.5 leading-none">{currentUser.name}</h4>
+                <h4 className="text-xs font-bold text-neutral-900 mt-2.5 leading-none">{currentUser.name}</h4>
                 <span className="text-[10px] text-gold-400 font-mono mt-1.5">{currentUser.role}</span>
               </div>
 
@@ -2699,7 +2699,7 @@ create table if not exists reels (
                       reader.readAsDataURL(file);
                     }
                   }}
-                  className="bg-luxury-gray-950 border border-luxury-gray-850 hover:border-gold-500 rounded text-xs text-luxury-gray-300 px-3 py-2 cursor-pointer file:mr-2.5 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-mono file:font-bold file:bg-gold-500 file:text-luxury-gray-950 hover:file:bg-gold-600 focus:outline-none w-full"
+                  className="bg-luxury-gray-950 border border-luxury-gray-850 hover:border-gold-500 rounded text-xs text-luxury-gray-300 px-3 py-2 cursor-pointer file:mr-2.5 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-mono file:font-bold file:bg-gold-500 file:text-neutral-950 hover:file:bg-gold-600 focus:outline-none w-full"
                 />
               </div>
 
@@ -2712,7 +2712,7 @@ create table if not exists reels (
                   placeholder="https://images.unsplash.com/... ou Base64"
                   value={tempProfileUrl.startsWith('data:') ? '' : tempProfileUrl}
                   onChange={(e) => setTempProfileUrl(e.target.value)}
-                  className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-white px-3 py-2.5 outline-none w-full"
+                  className="bg-luxury-gray-950 border border-luxury-gray-850 focus:border-gold-500 rounded text-xs text-neutral-900 px-3 py-2.5 outline-none w-full"
                 />
               </div>
 
@@ -2727,7 +2727,7 @@ create table if not exists reels (
                 <button
                   type="button"
                   onClick={() => handleUpdateSelfProfilePhoto(tempProfileUrl)}
-                  className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold text-xs px-5 py-2.5 rounded font-black uppercase tracking-wider transition"
+                  className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold text-xs px-5 py-2.5 rounded font-black uppercase tracking-wider transition"
                 >
                   Salvar Foto
                 </button>
