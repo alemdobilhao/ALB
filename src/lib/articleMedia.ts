@@ -1,0 +1,114 @@
+import type { Post } from '../types';
+
+export interface ArticleImage { src: string; alt: string; caption: string; }
+interface MediaEntry { cover?: ArticleImage; internal: ArticleImage[]; }
+
+const wm = (file: string) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=1280`;
+
+export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
+  'gucci-60-milhoes-ano-nome-equipe-formula-1-2027': {
+    cover: { src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/2024_Alpine_A524_Show_car.jpg/1280px-2024_Alpine_A524_Show_car.jpg', alt: 'Carro de Fórmula 1 da Alpine exposto', caption: 'Carro da Alpine, equipe que deve carregar o nome Gucci a partir de 2027. Foto ilustrativa: Wikimedia Commons.' },
+    internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Gucci_NYC_Flagship_%2848064046878%29.jpg/1280px-Gucci_NYC_Flagship_%2848064046878%29.jpg', alt: 'Loja da Gucci em Nova York', caption: 'A Gucci leva uma grife de luxo para o nome de uma equipe da Fórmula 1. Foto ilustrativa: Wikimedia Commons.' }],
+  },
+  'conghonhas-shopping-luxo-chefs-55-milhoes-comida': {
+    cover: { src: wm('Aeroporto de Congonhas - Aeronaves.jpg'), alt: 'Aeronaves no pátio do Aeroporto de Congonhas, em São Paulo', caption: 'Aeroporto de Congonhas, em São Paulo. Foto ilustrativa: Valter Campanato, Agência Brasil, CC BY 3.0 BR.' },
+    internal: [{ src: wm('Congonhas-São Paulo International Airport 0.jpg'), alt: 'Terminal do Aeroporto de Congonhas', caption: 'O novo terminal de Congonhas concentra a aposta em gastronomia e varejo. Foto ilustrativa: Wikimedia Commons.' }],
+  },
+  'mercedes-classe-g-nasce-austria-trem-europa-cadeia-luxo': {
+    cover: { src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Car_train_and_ICE_side_by_side.jpeg/1280px-Car_train_and_ICE_side_by_side.jpeg', alt: 'Trem transportando automóveis ao lado de trem de passageiros na Europa', caption: 'Transporte ferroviário de automóveis na Europa. Foto ilustrativa: Robot8A, Wikimedia Commons, CC BY-SA 4.0.' },
+    internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Mercedes-Benz_W463_G_350_BlueTEC_01_%28cropped%29.jpg/1280px-Mercedes-Benz_W463_G_350_BlueTEC_01_%28cropped%29.jpg', alt: 'Mercedes-Benz Classe G', caption: 'O Classe G é montado pela Magna Steyr em Graz, na Áustria. Foto ilustrativa: Wikimedia Commons.' }],
+  },
+  'consulado-nova-york-vaga-27-mil-quem-ja-pode-trabalhar-eua': {
+    cover: { src: wm('Above Gotham.jpg'), alt: 'Manhattan vista de cima, em Nova York', caption: 'Manhattan, em Nova York. Foto ilustrativa: Anthony Quintano, Wikimedia Commons, CC BY 2.0.' },
+    internal: [{ src: wm('Above Gotham.jpg'), alt: 'Prédios de Manhattan, em Nova York', caption: 'A vaga é presencial em Nova York e exige autorização prévia para trabalhar nos Estados Unidos. Foto ilustrativa: Anthony Quintano, CC BY 2.0.' }],
+  },
+  'papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes': {
+    cover: { src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/2021_Ferrari_Monza_SP2.jpg/1280px-2021_Ferrari_Monza_SP2.jpg', alt: 'Ferrari Monza SP2', caption: 'Ferrari Monza SP2, modelo de série limitada a 499 unidades somando SP1 e SP2. Foto ilustrativa: Wikimedia Commons, CC0.' },
+    internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/2020_Ferrari_Monza_SP2.jpg/1280px-2020_Ferrari_Monza_SP2.jpg', alt: 'Ferrari Monza SP2 em exposição', caption: 'Cada Monza SP2 foi lançada por cerca de € 1,6 milhão. Foto ilustrativa: Wikimedia Commons.' }],
+  },
+  'trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa': {
+    cover: { src: 'https://upload.wikimedia.org/wikipedia/commons/0/0b/Trancoso%2C_Porto_Seguro%2C_Bahia_Brazil.jpg', alt: 'Trancoso, em Porto Seguro, na Bahia', caption: 'Trancoso, no sul da Bahia, destino disputado no Réveillon. Foto ilustrativa: Michel Y. G. Meunier, domínio público.' },
+    internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Trancoso_July_2016-2.jpg/1280px-Trancoso_July_2016-2.jpg', alt: 'Paisagem de Trancoso, na Bahia', caption: 'Casas, hotéis e festas concentram a disputa por hospedagem na virada. Foto ilustrativa: Alvesgaspar, Wikimedia Commons, CC BY-SA 4.0.' }],
+  },
+  'festa-tesla-austin-polvo-fogo-robo-papai-noel': {
+    cover: { src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Gigafactory_Texas_Building_1_June_2022.jpg/1280px-Gigafactory_Texas_Building_1_June_2022.jpg', alt: 'Gigafactory Texas, fábrica da Tesla em Austin', caption: 'Gigafactory Texas, em Austin. Foto ilustrativa: Wikimedia Commons.' },
+    internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Skyline_of_Austin%2C_Texas_%28cropped%29.jpg/1280px-Skyline_of_Austin%2C_Texas_%28cropped%29.jpg', alt: 'Horizonte de Austin, no Texas', caption: 'Moradores de Austin relataram o som da festa a quilômetros de distância. Foto ilustrativa: Wikimedia Commons.' }],
+  },
+  'banco-nacional-quebrado-lucrou-62-bilhoes-btg': {
+    cover: { src: wm('Andre Esteves.jpg'), alt: 'André Esteves, controlador do BTG Pactual', caption: 'André Esteves, do BTG Pactual. Foto: LSP Luiz Prado, Wikimedia Commons, CC BY-SA 2.0.' },
+    internal: [{ src: wm('São Paulo city 03.jpg'), alt: 'Avenida Faria Lima, em São Paulo', caption: 'Avenida Faria Lima, centro financeiro de São Paulo. Foto ilustrativa: Wilfredo Rodríguez, Wikimedia Commons, CC0.' }],
+  },
+  'inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta': {
+    internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg/1280px-Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg', alt: 'Corredor de supermercado no Brasil', caption: 'Alimentação e bebidas puxaram a inflação de dezembro. Foto ilustrativa: Wikimedia Commons, CC BY-SA 4.0.' }],
+  },
+};
+
+export function resolveArticleImage(post: Post): ArticleImage {
+  const entry = ARTICLE_MEDIA[post.slug];
+  if (post.imageUrl && post.imageUrl.trim()) {
+    return { src: post.imageUrl, alt: entry?.cover?.alt || post.title, caption: entry?.cover?.caption || 'Foto ilustrativa.' };
+  }
+  if (entry?.cover) return entry.cover;
+  return { src: '/images/logo_alb.jpg', alt: post.title, caption: 'Além do Bilhão.' };
+}
+
+export function withArticleImage(post: Post): Post {
+  return post.imageUrl && post.imageUrl.trim() ? post : { ...post, imageUrl: resolveArticleImage(post).src };
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Insere fotos internas e um Leia também no meio do corpo, sem reescrever o texto. */
+export function enrichArticleHtml(post: Post, related: Post[]): string {
+  const html = post.content || '';
+  if (html.includes('alb-inline-figure')) return html;
+  const images = (ARTICLE_MEDIA[post.slug]?.internal || []).filter((i) => i.src !== resolveArticleImage(post).src || post.slug.startsWith('consulado'));
+  const parts = html.split(/(<\/p>)/i);
+  // parts alterna texto e </p>; conta parágrafos fechados
+  let paragraphs = 0;
+  let out = '';
+  let imageIndex = 0;
+  let leiaTambemInserted = false;
+  const totalParagraphs = (html.match(/<\/p>/gi) || []).length;
+  for (const part of parts) {
+    out += part;
+    if (/^<\/p>$/i.test(part)) {
+      paragraphs += 1;
+      const shouldImage = imageIndex < images.length && paragraphs === (imageIndex === 0 ? 2 : 5) && totalParagraphs >= 4;
+      if (shouldImage) {
+        const img = images[imageIndex++];
+        out += `<figure class="alb-inline-figure"><img src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" decoding="async" width="1280" height="720" /><figcaption>${esc(img.caption)}</figcaption></figure>`;
+      }
+      if (!leiaTambemInserted && related.length && paragraphs >= Math.max(3, Math.floor(totalParagraphs / 2)) && totalParagraphs >= 5) {
+        leiaTambemInserted = true;
+        const items = related.slice(0, 2).map((r) => `<li><a href="/article/${esc(r.slug)}">${esc(r.title)}</a></li>`).join('');
+        out += `<aside class="alb-leia-tambem" aria-label="Leia também"><strong>Leia também</strong><ul>${items}</ul></aside>`;
+      }
+    }
+  }
+  return out;
+}
+
+export function relatedPosts(post: Post, all: Post[], limit = 4): Post[] {
+  const now = Date.now();
+  return all
+    .filter((p) => p.id !== post.id && p.status === 'published' && (!p.publishedAt || new Date(p.publishedAt).getTime() <= now))
+    .map((p) => {
+      const sharedTags = (p.tags || []).filter((t) => (post.tags || []).includes(t)).length;
+      const score = sharedTags * 3 + (p.categoryId === post.categoryId ? 2 : 0) + Math.min(2, (p.views || 0) / 1000);
+      return { p, score };
+    })
+    .sort((a, b) => b.score - a.score || new Date(b.p.publishedAt || b.p.createdAt).getTime() - new Date(a.p.publishedAt || a.p.createdAt).getTime())
+    .slice(0, limit)
+    .map(({ p }) => withArticleImage(p));
+}
+
+export interface SeriesInfo { name: string; description: string; slugs: string[]; }
+export function seriesFor(post: Post): SeriesInfo | null {
+  const reveillon = ['st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027', 'st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027', 'trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa'];
+  if (reveillon.includes(post.slug)) return { name: 'Réveillon dos bilionários', description: 'Onde o dinheiro grande vira o ano, quanto custa entrar e o que nem ele consegue comprar.', slugs: reveillon };
+  const luxo = ['gucci-60-milhoes-ano-nome-equipe-formula-1-2027', 'mercedes-classe-g-nasce-austria-trem-europa-cadeia-luxo', 'papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes', 'arvore-natal-joias-taj-palace-recorde-mundial'];
+  if (luxo.includes(post.slug)) return { name: 'A cadeia do luxo', description: 'Quem ganha em cada etapa quando um ícone do luxo se move pelo mundo.', slugs: luxo };
+  return null;
+}

@@ -23,6 +23,8 @@ import {
 import { Post, Comment, User, Category } from '../types';
 import ArticleAudioPlayer from './ArticleAudioPlayer';
 import InstagramEmbed from './InstagramEmbed';
+import { ReadingProgress, RetentionBox, MostReadAndSeries } from './Retention';
+import { resolveArticleImage, enrichArticleHtml, relatedPosts } from '../lib/articleMedia';
 import { 
   getUserById, 
   getCategoryById, 
@@ -114,11 +116,10 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
     );
   }
 
-  // Get related articles (same category, excluding current)
   const allPosts = getPosts();
-  const related = allPosts
-    .filter(p => p.categoryId === post.categoryId && p.id !== post.id && p.status === 'published')
-    .slice(0, 3);
+  const related = relatedPosts(post, allPosts, 4);
+  const heroImage = resolveArticleImage(post);
+  const enrichedContent = enrichArticleHtml(post, related);
 
   // Format date helper
   const formatDateStr = (dateStr: string) => {
@@ -132,7 +133,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
   };
 
   return (
-    <article id={`article-${post.id}`} className="min-h-screen bg-luxury-gray-50 py-6 sm:py-8 lg:py-16 px-4 md:px-8 overflow-x-hidden font-sans selection:bg-gold-500 selection:text-black">
+    <><ReadingProgress /><article id={`article-${post.id}`} className="min-h-screen bg-luxury-gray-50 py-6 sm:py-8 lg:py-16 px-4 md:px-8 overflow-x-hidden font-sans selection:bg-gold-500 selection:text-black">
       <div className="max-w-4xl mx-auto">
         
         {/* BREADCRUMB */}
@@ -186,7 +187,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                 )
               )}
               <div>
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider">{author?.name || 'Redação'}</h3>
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider">{author?.name || 'Allan Lucas'}</h3>
                 <div className="flex items-center gap-2 text-[11px] text-luxury-gray-400 font-medium font-mono mt-0.5">
                   <span className="flex items-center gap-1"><Calendar size={12} className="text-gold-400" /> {formatDateStr(post.publishedAt || post.createdAt)}</span>
                   <span>•</span>
@@ -223,16 +224,17 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
         {/* IMAGE COVER CONTAINER */}
         <div className="w-full relative overflow-hidden rounded-xl border border-luxury-gray-200 shadow-md mb-10 bg-luxury-gray-150">
           <img
-            src={post.imageUrl}
-            alt={post.title}
-            className="w-full h-auto max-h-[320px] sm:max-h-[500px] object-cover hover:scale-101 transition-transform duration-700"
+            src={heroImage.src}
+            alt={heroImage.alt}
+            width={1280}
+            height={720}
+            fetchPriority="high"
+            className="aspect-[16/9] w-full object-cover"
             referrerPolicy="no-referrer"
             onError={handleImageError}
           />
-          <div className="absolute top-4 left-4 flex gap-1.5 bg-luxury-gray-950/80 backdrop-blur-sm px-3 py-1.5 rounded text-[10px] text-luxury-gray-400 font-mono">
-            <span>© Autor Além do Bilhão</span>
-          </div>
         </div>
+        <p className="-mt-7 mb-10 text-xs leading-relaxed text-luxury-gray-400">{heroImage.caption}</p>
 
         {/* DOUBLE COLUMN LAYOUT: SIDEBAR ACTIONS + RICH WEB CONTENT */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">
@@ -293,7 +295,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
             {/* Post Rich HTML body from DB */}
             <div 
               className="article-content prose prose-stone prose-invert max-w-none text-luxury-gray-300 leading-relaxed font-sans select-text"
-              dangerouslySetInnerHTML={{ __html: post.content }}
+              dangerouslySetInnerHTML={{ __html: enrichedContent }}
             />
 
             {/* TAGS CLOUD ROW */}
@@ -309,6 +311,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
               ))}
             </div>
 
+            <RetentionBox post={post} />
             {/* AUTHOR BIO EXPANSION BAR */}
             {author && (
               <div className="bg-luxury-gray-100/40 rounded-xl border border-luxury-gray-200 p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 mt-12">
@@ -375,11 +378,12 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
 
         </div>
 
+        <MostReadAndSeries post={post} allPosts={allPosts} onNavigate={onNavigate} />
         {/* RELATED ARTICLES ROW (Forbes Style bento cards) */}
         {related.length > 0 && (
           <div className="border-t border-luxury-gray-200 pt-12 pb-8">
-            <h3 className="font-serif font-black text-xl text-white mb-6 uppercase tracking-tight">Leituras Recomendadas</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <h3 className="font-serif font-black text-xl text-white mb-6 uppercase tracking-tight">Leia também</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {related.map(p => (
                 <div 
                   key={p.id}
@@ -520,6 +524,6 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           <span className="text-xs font-medium font-serif tracking-tight text-white">{shareFeedback}</span>
         </div>
       )}
-    </article>
+    </article></>
   );
 }

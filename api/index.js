@@ -599,6 +599,213 @@ async function handleTts(req, res) {
   return res.status(502).json({ error: "Narração indisponível" });
 }
 
+
+// ---------------------------------------------------------------------------
+// SEO / GEO prerender (Allan, 24 Dec 2026): crawlers and AI systems used to
+// receive only the empty SPA shell ("Além do Bilhão" + "Carregando a
+// matéria…"). Article and category URLs now return the same shell with the
+// real title, meta description, canonical, Open Graph, NewsArticle JSON-LD
+// and the article body already in the HTML; React then boots over it for
+// readers, keeping the audio player, Instagram embed and AdSense intact.
+// Also: sitemap.xml (with images), news-sitemap.xml and feed.xml, all
+// generated from Supabase and excluding future-dated posts.
+const SITE = "https://alemdobilhao.com";
+const SEO_IMAGE_FALLBACKS = {
+  "gucci-60-milhoes-ano-nome-equipe-formula-1-2027": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/2024_Alpine_A524_Show_car.jpg/1280px-2024_Alpine_A524_Show_car.jpg",
+  "conghonhas-shopping-luxo-chefs-55-milhoes-comida": "https://commons.wikimedia.org/wiki/Special:FilePath/Aeroporto%20de%20Congonhas%20-%20Aeronaves.jpg?width=1280",
+  "mercedes-classe-g-nasce-austria-trem-europa-cadeia-luxo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Car_train_and_ICE_side_by_side.jpeg/1280px-Car_train_and_ICE_side_by_side.jpeg",
+  "consulado-nova-york-vaga-27-mil-quem-ja-pode-trabalhar-eua": "https://commons.wikimedia.org/wiki/Special:FilePath/Above_Gotham.jpg?width=1280",
+  "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/2021_Ferrari_Monza_SP2.jpg/1280px-2021_Ferrari_Monza_SP2.jpg",
+  "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Trancoso%2C_Porto_Seguro%2C_Bahia_Brazil.jpg",
+  "festa-tesla-austin-polvo-fogo-robo-papai-noel": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Gigafactory_Texas_Building_1_June_2022.jpg/1280px-Gigafactory_Texas_Building_1_June_2022.jpg",
+  "banco-nacional-quebrado-lucrou-62-bilhoes-btg": "https://commons.wikimedia.org/wiki/Special:FilePath/Andre_Esteves.jpg?width=1280",
+};
+const escHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const stripTags = (s) => String(s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+const postImage = (p) => p.image_url || SEO_IMAGE_FALLBACKS[p.slug] || `${SITE}/images/logo_alb.jpg`;
+const isLive = (p) => p.status === "published" && (!p.published_at || new Date(p.published_at).getTime() <= Date.now());
+
+async function fetchSeoData() {
+  if (!supabase) return { posts: [], categories: [] };
+  const [{ data: posts }, { data: categories }] = await Promise.all([
+    supabase.from("posts").select("*").eq("status", "published").order("published_at", { ascending: false }),
+    supabase.from("categories").select("*"),
+  ]);
+  return { posts: posts || [], categories: categories || [] };
+}
+
+async function fetchShell(req) {
+  const host = req.headers?.["x-forwarded-host"] || req.headers?.host || "alemdobilhao.com";
+  try {
+    const r = await fetch(`https://${host}/`, { headers: { "User-Agent": "ALB-SEO-Prerender" } });
+    if (r.ok) return await r.text();
+  } catch {}
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Além do Bilhão</title><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2001472258206932" crossorigin="anonymous"></script></head><body><div id="root"></div></body></html>`;
+}
+
+function injectSeo(shell, { title, description, canonical, image, type = "website", jsonLd = [], bodyHtml = "", noindex = false, publishedAt = "", modifiedAt = "", section = "", tags = [] }) {
+  const meta = [
+    `<meta name="description" content="${escHtml(description)}" />`,
+    `<meta name="robots" content="${noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}" />`,
+    `<link rel="canonical" href="${escHtml(canonical)}" />`,
+    `<meta property="og:site_name" content="Além do Bilhão" />`,
+    `<meta property="og:type" content="${type}" />`,
+    `<meta property="og:locale" content="pt_BR" />`,
+    `<meta property="og:title" content="${escHtml(title)}" />`,
+    `<meta property="og:description" content="${escHtml(description)}" />`,
+    `<meta property="og:url" content="${escHtml(canonical)}" />`,
+    `<meta property="og:image" content="${escHtml(image)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escHtml(title)}" />`,
+    `<meta name="twitter:description" content="${escHtml(description)}" />`,
+    `<meta name="twitter:image" content="${escHtml(image)}" />`,
+    publishedAt ? `<meta property="article:published_time" content="${escHtml(publishedAt)}" />` : "",
+    modifiedAt ? `<meta property="article:modified_time" content="${escHtml(modifiedAt)}" />` : "",
+    section ? `<meta property="article:section" content="${escHtml(section)}" />` : "",
+    ...tags.map((t) => `<meta property="article:tag" content="${escHtml(t)}" />`),
+    image ? `<link rel="preload" as="image" href="${escHtml(image)}" fetchpriority="high" />` : "",
+    ...jsonLd.map((obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`),
+  ].filter(Boolean).join("\n    ");
+  let html = shell
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtml(title)}</title>`)
+    .replace(/<meta name="description"[^>]*>/, "")
+    .replace(/<meta name="robots"[^>]*>/, "")
+    .replace(/<link rel="canonical"[^>]*>/, "")
+    .replace(/<meta property="og:[^>]*>/g, "")
+    .replace(/<meta name="twitter:[^>]*>/g, "");
+  html = html.replace("</head>", `    ${meta}\n  </head>`);
+  if (bodyHtml) {
+    html = html.replace(/<div id="root">[\s\S]*?<\/div>\s*<noscript>/, `<div id="root">${bodyHtml}</div>\n    <noscript>`);
+    if (!html.includes(bodyHtml)) html = html.replace('<div id="root">', `<div id="root">${bodyHtml}`);
+  }
+  return html;
+}
+
+const orgLd = {
+  "@type": "Organization", name: "Além do Bilhão", url: SITE,
+  logo: { "@type": "ImageObject", url: `${SITE}/images/logo_alb.jpg` },
+  sameAs: ["https://www.instagram.com/alemdobilhao/", "https://www.threads.com/@alemdobilhao"],
+};
+
+async function handleSeoArticle(req, res, slug) {
+  const { posts, categories } = await fetchSeoData();
+  const post = posts.find((p) => p.slug === slug);
+  const shell = await fetchShell(req);
+  if (!post) {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.status(404).send(injectSeo(shell, {
+      title: "Matéria não encontrada | Além do Bilhão",
+      description: "Esta matéria não existe ou ainda não foi publicada no Além do Bilhão.",
+      canonical: `${SITE}/article/${slug}`, image: `${SITE}/images/logo_alb.jpg`, noindex: true,
+      bodyHtml: `<main style="max-width:760px;margin:0 auto;padding:48px 20px"><h1>Matéria não encontrada</h1><p><a href="/">Voltar ao Além do Bilhão</a></p></main>`,
+    }));
+  }
+  const category = categories.find((c) => c.id === post.category_id);
+  const canonical = `${SITE}/article/${post.slug}`;
+  const image = postImage(post);
+  const description = (post.summary || stripTags(post.content)).slice(0, 300);
+  const related = posts.filter((p) => p.slug !== post.slug && isLive(p)).slice(0, 4);
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">
+    <nav aria-label="breadcrumb"><a href="/">Início</a>${category ? ` · <a href="/category/${escHtml(category.slug)}">${escHtml(category.name)}</a>` : ""}</nav>
+    <article>
+      <h1>${escHtml(post.title)}</h1>
+      <p>${escHtml(post.summary || "")}</p>
+      <p>Por <strong>Allan Lucas</strong>${post.published_at ? ` · <time datetime="${escHtml(post.published_at)}">${escHtml(new Date(post.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }))}</time>` : ""} · ${post.reading_time || 3} min de leitura</p>
+      <figure><img src="${escHtml(image)}" alt="${escHtml(post.title)}" width="1280" height="720" style="width:100%;height:auto" /></figure>
+      ${post.content || ""}
+      <aside><h2>Leia também</h2><ul>${related.map((r) => `<li><a href="/article/${escHtml(r.slug)}">${escHtml(r.title)}</a></li>`).join("")}</ul></aside>
+    </article>
+  </main>`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org", "@type": "NewsArticle",
+      headline: post.title, description, image: [image],
+      datePublished: post.published_at || post.created_at,
+      dateModified: post.published_at || post.created_at,
+      author: { "@type": "Person", name: "Allan Lucas" },
+      publisher: orgLd, mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+      articleSection: category?.name || "Editorial",
+      keywords: (post.tags || []).join(", "),
+      about: (post.tags || []).map((t) => ({ "@type": "Thing", name: t })),
+      inLanguage: "pt-BR", isAccessibleForFree: true,
+    },
+    {
+      "@context": "https://schema.org", "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Início", item: SITE },
+        ...(category ? [{ "@type": "ListItem", position: 2, name: category.name, item: `${SITE}/category/${category.slug}` }] : []),
+        { "@type": "ListItem", position: category ? 3 : 2, name: post.title, item: canonical },
+      ],
+    },
+  ];
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  return res.status(200).send(injectSeo(shell, {
+    title: `${post.title} | Além do Bilhão`, description, canonical, image,
+    type: "article", jsonLd, bodyHtml, noindex: !isLive(post),
+    publishedAt: post.published_at || "", modifiedAt: post.published_at || "",
+    section: category?.name || "", tags: post.tags || [],
+  }));
+}
+
+async function handleSeoCategory(req, res, slug) {
+  const { posts, categories } = await fetchSeoData();
+  const category = categories.find((c) => c.slug === slug);
+  const shell = await fetchShell(req);
+  const list = posts.filter((p) => isLive(p) && (!category || p.category_id === category.id));
+  const name = category?.name || "Matérias";
+  const canonical = `${SITE}/category/${slug}`;
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px"><h1>${escHtml(name)}</h1><p>${escHtml(category?.description || "")}</p><ul>${list.map((p) => `<li><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a> — ${escHtml(p.summary || "")}</li>`).join("")}</ul></main>`;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  return res.status(category ? 200 : 404).send(injectSeo(shell, {
+    title: `${name} | Além do Bilhão`,
+    description: category?.description || `Matérias de ${name} no Além do Bilhão: leitura fria do jogo do capital.`,
+    canonical, image: list[0] ? postImage(list[0]) : `${SITE}/images/logo_alb.jpg`,
+    noindex: !category, bodyHtml,
+    jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name, url: canonical, publisher: orgLd, inLanguage: "pt-BR" }],
+  }));
+}
+
+async function handleSitemap(res, newsOnly = false) {
+  const { posts, categories } = await fetchSeoData();
+  const live = posts.filter(isLive);
+  const selected = newsOnly ? live.filter((p) => Date.now() - new Date(p.published_at).getTime() < 48 * 3600 * 1000) : live;
+  const urls = newsOnly ? [] : [
+    `  <url><loc>${SITE}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
+    ...categories.map((c) => `  <url><loc>${SITE}/category/${escHtml(c.slug)}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`),
+  ];
+  for (const p of selected) {
+    const category = categories.find((c) => c.id === p.category_id);
+    urls.push(`  <url>
+    <loc>${SITE}/article/${escHtml(p.slug)}</loc>
+    <lastmod>${escHtml(p.published_at || p.created_at)}</lastmod>
+    <changefreq>daily</changefreq><priority>0.9</priority>
+    <image:image><image:loc>${escHtml(postImage(p))}</image:loc><image:title>${escHtml(p.title)}</image:title></image:image>${newsOnly ? `
+    <news:news><news:publication><news:name>Além do Bilhão</news:name><news:language>pt</news:language></news:publication><news:publication_date>${escHtml(p.published_at)}</news:publication_date><news:title>${escHtml(p.title)}</news:title>${category ? `<news:genres>${escHtml(category.name)}</news:genres>` : ""}</news:news>` : ""}
+  </url>`);
+  }
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join("\n")}\n</urlset>`);
+}
+
+async function handleFeed(res) {
+  const { posts } = await fetchSeoData();
+  const items = posts.filter(isLive).slice(0, 30).map((p) => `    <item>
+      <title>${escHtml(p.title)}</title>
+      <link>${SITE}/article/${escHtml(p.slug)}</link>
+      <guid isPermaLink="true">${SITE}/article/${escHtml(p.slug)}</guid>
+      <description>${escHtml(p.summary || stripTags(p.content).slice(0, 300))}</description>
+      <pubDate>${new Date(p.published_at || p.created_at).toUTCString()}</pubDate>
+      <author>contatoalemdobilhao@gmail.com (Allan Lucas)</author>
+      <enclosure url="${escHtml(postImage(p))}" type="image/jpeg" />
+    </item>`).join("\n");
+  res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n    <title>Além do Bilhão</title>\n    <link>${SITE}</link>\n    <description>Leitura fria do jogo do capital: poder, geopolítica e bilionários.</description>\n    <language>pt-BR</language>\n${items}\n  </channel></rss>`);
+}
+
 export default async function handler(req, res) {
   const segments = Array.isArray(req.query.path)
     ? req.query.path
@@ -606,6 +813,11 @@ export default async function handler(req, res) {
   const route = segments.join("/");
   const method = req.method;
 
+  if (method === "GET" && route === "sitemap.xml") return handleSitemap(res, false);
+  if (method === "GET" && route === "news-sitemap.xml") return handleSitemap(res, true);
+  if (method === "GET" && route === "feed.xml") return handleFeed(res);
+  if (method === "GET" && segments[0] === "seo" && segments[1] === "article" && segments[2]) return handleSeoArticle(req, res, decodeURIComponent(segments[2]));
+  if (method === "GET" && segments[0] === "seo" && segments[1] === "category" && segments[2]) return handleSeoCategory(req, res, decodeURIComponent(segments[2]));
   if (method === "GET" && route === "supabase/status") return handleStatus(res);
   if (method === "GET" && route === "supabase/sync") return handleSync(res);
   if (method === "POST" && route === "supabase/posts") return handleUpsertPost(req, res);
