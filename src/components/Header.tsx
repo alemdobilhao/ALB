@@ -227,12 +227,12 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
         {/* LOGO: ALÉM DO BILHÃO (Image replacing text with seamless design) */}
         <div 
           onClick={() => { onNavigate('home'); onSearch(''); }}
-          className="flex items-center justify-start cursor-pointer select-none ml-2 mr-auto lg:ml-0 lg:mr-0 h-16 md:h-24 lg:h-28"
+          className="flex items-center justify-start cursor-pointer select-none ml-2 mr-auto lg:ml-0 lg:mr-0 h-12 md:h-16 lg:h-20"
         >
           <img 
-            src="/images/logo_alb.jpg" 
+            src="/images/logo_alb_preto.jpg" 
             alt="Além do Bilhão" 
-            className="h-full w-auto object-contain bg-black rounded-md transition-all duration-300 hover:scale-[1.03]"
+            className="h-full w-auto object-contain transition-all duration-300 hover:scale-[1.03]"
             referrerPolicy="no-referrer"
           />
         </div>

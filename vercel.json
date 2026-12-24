@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/images/logo_alb_preto.jpg",
+      "destination": "/api/index?path=images/logo_alb_preto.jpg"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/index?path=sitemap.xml"
     },

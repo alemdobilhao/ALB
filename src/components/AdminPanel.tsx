@@ -602,9 +602,9 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
           <div className="text-center mb-8 flex flex-col items-center">
             <div className="flex items-center justify-center select-none h-11 mb-2">
               <img 
-                src="/images/logo_alb.jpg" 
+                src="/images/logo_alb_preto.jpg" 
                 alt="Além do Bilhão" 
-                className="h-full w-auto object-contain scale-[1.1]"
+                className="h-full w-auto object-contain bg-white rounded-md px-2 py-1"
                 referrerPolicy="no-referrer"
               />
             </div>

@@ -33,11 +33,11 @@ export default function Footer({ onNavigate }: FooterProps) {
       {/* 1. NEWSLETTER BRIEF AND LOGO HERO SECTION */}
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 border-b border-luxury-gray-900">
         <div className="lg:col-span-5 flex flex-col gap-4">
-          <div className="flex items-center select-none h-20 md:h-24">
+          <div className="flex items-center select-none h-16 md:h-20">
             <img 
-              src="/images/logo_alb.jpg" 
+              src="/images/logo_alb_preto.jpg" 
               alt="Além do Bilhão" 
-              className="h-full w-auto object-contain scale-[1.2] origin-left"
+              className="h-full w-auto object-contain bg-white rounded-md px-3 py-2"
               referrerPolicy="no-referrer"
             />
           </div>
