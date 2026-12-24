@@ -249,3 +249,14 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 .article-content a { overflow-wrap: anywhere; }
+
+
+/* Portal article enhancements: inline photos, Leia também, retention */
+.alb-inline-figure { margin: 2rem 0; }
+.alb-inline-figure img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 0.75rem; }
+.alb-inline-figure figcaption { margin-top: 0.5rem; font-size: 0.78rem; line-height: 1.5; color: #a3a3a3; }
+.alb-leia-tambem { margin: 2rem 0; padding: 1rem 1.25rem; border-left: 3px solid #D4AF37; background: rgba(212,175,55,0.06); border-radius: 0 0.75rem 0.75rem 0; }
+.alb-leia-tambem strong { display:block; font-family: var(--font-mono, monospace); font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: #D4AF37; }
+.alb-leia-tambem ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+.alb-leia-tambem li { margin: 0.35rem 0; font-size: 0.98rem; line-height: 1.45; }
+@media (max-width: 640px) { .alb-inline-figure { margin: 1.5rem -0.25rem; } }

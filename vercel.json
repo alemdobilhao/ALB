@@ -1,6 +1,32 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/index?path=:path*" },
-    { "source": "/((?!api/|ads\\.txt$).*)", "destination": "/index.html" }
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/index?path=sitemap.xml"
+    },
+    {
+      "source": "/news-sitemap.xml",
+      "destination": "/api/index?path=news-sitemap.xml"
+    },
+    {
+      "source": "/feed.xml",
+      "destination": "/api/index?path=feed.xml"
+    },
+    {
+      "source": "/article/:slug",
+      "destination": "/api/index?path=seo/article/:slug"
+    },
+    {
+      "source": "/category/:slug",
+      "destination": "/api/index?path=seo/category/:slug"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?path=:path*"
+    },
+    {
+      "source": "/((?!api/|ads\\.txt$|robots\\.txt$|llms\\.txt$).*)",
+      "destination": "/index.html"
+    }
   ]
 }

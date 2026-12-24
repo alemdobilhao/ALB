@@ -4,6 +4,7 @@
  */
 
 import { Post, Category, Tag, User, MediaFile, Comment, DailyAnalytics, InstagramReel } from '../types';
+import { withArticleImage } from '../lib/articleMedia';
 import {
   INITIAL_POSTS,
   INITIAL_CATEGORIES,
@@ -232,7 +233,9 @@ export function calculateReadingTime(text: string): number {
 
 // === POSTS ===
 export function getPosts(): Post[] {
-  return getTable<Post>(KEYS.POSTS).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return getTable<Post>(KEYS.POSTS)
+    .map(withArticleImage)
+    .sort((a, b) => new Date(b.publishedAt || b.createdAt).getTime() - new Date(a.publishedAt || a.createdAt).getTime());
 }
 
 export function getPostBySlug(slug: string): Post | undefined {
@@ -682,9 +685,8 @@ export function handleImageError(e: any) {
   if (target.dataset.fallbackTriggered) return;
   target.dataset.fallbackTriggered = "true";
   
-  // Fall back to a highly reliable, high-resolution themed Picsum Photo immediately
-  const randomId = Math.floor(Math.random() * 80) + 1000;
-  target.src = `https://picsum.photos/id/${randomId}/800/500`;
+  // Deterministic branded fallback: never a random unrelated photo.
+  target.src = '/images/logo_alb.jpg';
   
   // Remove referrerpolicy attribute to bypass any restrictions
   target.removeAttribute('referrerpolicy');

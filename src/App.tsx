@@ -33,6 +33,7 @@ import {
   Clock
 } from 'lucide-react';
 
+let categoryNameCache: Record<string,string> = {};
 export default function App() {
   // Navigation states: 'home' | 'category' | 'article' | 'admin-login' | 'admin-dashboard'
   const [view, setView] = useState<string>(() =>
@@ -122,7 +123,9 @@ export default function App() {
 
   const reloadDatasets = () => {
     setPosts(getPosts());
-    setCategories(getCategories());
+    const cats = getCategories();
+    categoryNameCache = Object.fromEntries(cats.map(c => [c.id, c.name]));
+    setCategories(cats);
   };
 
   const handleNavigate = (newView: string, param?: string) => {
@@ -170,7 +173,7 @@ export default function App() {
   };
 
   // Published, sorted posts for public views
-  const publishedPosts = posts.filter(p => p.status === 'published');
+  const publishedPosts = posts.filter(p => p.status === 'published' && (!p.publishedAt || new Date(p.publishedAt).getTime() <= Date.now()));
 
   // Filter listings based on search query or categories
   const searchedPosts = searchQuery.trim() === '' 
@@ -318,7 +321,7 @@ export default function App() {
                   <div className="border-t border-luxury-gray-200 pt-4 mt-6 flex items-center justify-between text-xs font-mono text-luxury-gray-400">
                     <div className="flex items-center gap-1">
                       <Award size={13} className="text-gold-400" />
-                      <span className="font-sans font-bold text-luxury-gray-300 text-[11px] uppercase">Redação Corp</span>
+                      <span className="font-sans font-bold text-luxury-gray-300 text-[11px] uppercase">Allan Lucas</span>
                     </div>
                     <span className="flex items-center gap-1">
                       <Clock size={12} className="text-luxury-gray-400" />
@@ -765,5 +768,5 @@ function getPostCategoryName(catId: string) {
     cat_5: 'Startups',
     cat_6: 'Liderança'
   };
-  return cats[catId] || 'Editorial';
+  return categoryNameCache[catId] || cats[catId] || 'Editorial';
 }
