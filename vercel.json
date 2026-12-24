@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/images/allan-lucas.webp",
+      "destination": "/api/index?path=images/allan-lucas.webp"
+    },
+    {
+      "source": "/images/jose-lins.webp",
+      "destination": "/api/index?path=images/jose-lins.webp"
+    },
+    {
       "source": "/images/logo_alb_preto.jpg",
       "destination": "/api/index?path=images/logo_alb_preto.jpg"
     },
