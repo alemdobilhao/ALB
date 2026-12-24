@@ -12,6 +12,8 @@ interface InstagramEmbedProps {
   /** Kept for call-site compatibility; no cover facade is shown. */
   coverUrl?: string;
   title?: string;
+  /** Carousel card: full card width, no secondary link under the video. */
+  compact?: boolean;
 }
 
 /**
@@ -42,7 +44,7 @@ export function instagramShortcode(url: string): { kind: string; code: string } 
  * Non-Instagram URLs keep the generic iframe behaviour, and a
  * broken/short Instagram URL falls back to a plain link.
  */
-export default function InstagramEmbed({ url, title }: InstagramEmbedProps) {
+export default function InstagramEmbed({ url, title, compact }: InstagramEmbedProps) {
   const ig = instagramShortcode(url);
   const cleanUrl = url.trim();
 
@@ -70,7 +72,7 @@ export default function InstagramEmbed({ url, title }: InstagramEmbedProps) {
     : '';
 
   return (
-    <div className="mx-auto w-full max-w-[420px]">
+    <div className={compact ? 'w-full' : 'mx-auto w-full max-w-[420px]'}>
       <div className="relative w-full overflow-hidden rounded-xl border border-luxury-gray-200 bg-black shadow-xl aspect-[9/16] max-h-[720px]">
         {ig ? (
           <iframe
@@ -79,6 +81,7 @@ export default function InstagramEmbed({ url, title }: InstagramEmbedProps) {
             className="absolute inset-0 h-full w-full border-0"
             allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
             allowFullScreen
+            loading="lazy"
             scrolling="no"
           />
         ) : (
@@ -92,17 +95,19 @@ export default function InstagramEmbed({ url, title }: InstagramEmbedProps) {
           </a>
         )}
       </div>
-      <div className="mt-3 text-center">
-        <a
-          href={permalink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-luxury-gray-300 transition hover:text-gold-400"
-        >
-          Ver no Instagram
-          <ExternalLink size={12} />
-        </a>
-      </div>
+      {!compact && (
+        <div className="mt-3 text-center">
+          <a
+            href={permalink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-luxury-gray-300 transition hover:text-gold-400"
+          >
+            Ver no Instagram
+            <ExternalLink size={12} />
+          </a>
+        </div>
+      )}
     </div>
   );
 }
