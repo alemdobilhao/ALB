@@ -13,6 +13,10 @@
       "destination": "/api/index?path=feed.xml"
     },
     {
+      "source": "/og/:slug",
+      "destination": "/api/index?path=og/:slug"
+    },
+    {
       "source": "/article/:slug",
       "destination": "/api/index?path=seo/article/:slug"
     },

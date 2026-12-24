@@ -23,6 +23,8 @@ import {
 import { Post, Comment, User, Category } from '../types';
 import ArticleAudioPlayer from './ArticleAudioPlayer';
 import InstagramEmbed from './InstagramEmbed';
+import ShareMenu from './ShareMenu';
+import { copyArticleLink, shareArticle, type SharePlatform } from '../lib/share';
 import { ReadingProgress, RetentionBox, MostReadAndSeries } from './Retention';
 import { resolveArticleImage, enrichArticleHtml, relatedPosts } from '../lib/articleMedia';
 import { 
@@ -56,11 +58,18 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
   const [likesCount, setLikesCount] = useState(Math.floor(Math.random() * 120) + 40);
   const [liked, setLiked] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
-  const handleShareSimulation = (platform: string) => {
-    navigator.clipboard.writeText(window.location.href);
-    setShareFeedback(`Link copiado! Compartilhe o relatório no seu ${platform}.`);
+  const showShareFeedback = (message: string) => {
+    setShareFeedback(message);
     setTimeout(() => setShareFeedback(null), 3500);
+  };
+
+  const handleDirectShare = async (platform: SharePlatform) => {
+    if (!post) return;
+    const result = await shareArticle(platform, { title: post.title, text: post.summary, slug: post.slug });
+    if (result === 'copied') showShareFeedback('Link copiado.');
+    if (result === 'failed') showShareFeedback('Não foi possível compartilhar agora.');
   };
 
   // Load contextual relative nodes
@@ -86,9 +95,11 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
     setCommentSubmitted(false);
   }, [post]);
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopiedLink(true);
+  const handleCopyLink = async () => {
+    if (!post) return;
+    const copied = await copyArticleLink(post.slug);
+    setCopiedLink(copied);
+    showShareFeedback(copied ? 'Link copiado.' : 'Não foi possível copiar o link.');
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
@@ -208,13 +219,14 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                 <span>{likesCount} Recomendar</span>
               </button>
 
-              <button 
-                onClick={handleCopyLink}
-                className="flex items-center gap-1.5 bg-luxury-gray-100 hover:bg-luxury-gray-150 border border-luxury-gray-200 px-3 py-1.5 rounded-full text-luxury-gray-300 transition"
-                title="Copiar Link"
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                className="flex min-h-11 items-center gap-2 rounded-full bg-neutral-100 px-5 py-2.5 text-neutral-950 transition hover:bg-neutral-200"
+                aria-haspopup="dialog"
               >
-                {copiedLink ? <Check size={13} className="text-emerald-400" /> : <Share2 size={13} />}
-                <span className="font-mono font-semibold text-xs">{copiedLink ? 'Copiado' : 'Compartilhar'}</span>
+                <Share2 size={17} />
+                <span className="text-sm font-bold">Compartilhar</span>
               </button>
             </div>
 
@@ -243,23 +255,31 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           <div className="lg:col-span-1 hidden lg:flex flex-col items-center gap-5 sticky top-28">
             <span className="text-[10px] font-mono font-bold text-luxury-gray-400 uppercase tracking-widest leading-none mb-1">Social</span>
             <button
-              onClick={() => handleShareSimulation('Facebook')}
+              type="button"
+              onClick={() => void handleDirectShare('whatsapp')}
+              className="w-9 h-9 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-emerald-600 hover:border-emerald-600 transition duration-300 transform hover:scale-110 shadow-sm"
+              aria-label="Compartilhar no WhatsApp"
+            >
+              <MessageSquare size={15} />
+            </button>
+            <button
+              onClick={() => void handleDirectShare('facebook')}
               className="w-8 h-8 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-sky-700 hover:border-sky-705 transition duration-300 transform hover:scale-110 shadow-sm"
-              aria-label="Facebook share"
+              aria-label="Compartilhar no Facebook"
             >
               <Facebook size={14} />
             </button>
             <button
-              onClick={() => handleShareSimulation('Twitter')}
+              onClick={() => void handleDirectShare('x')}
               className="w-8 h-8 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-neutral-800 hover:border-neutral-850 transition duration-300 transform hover:scale-110 shadow-sm"
-              aria-label="Twitter share"
+              aria-label="Compartilhar no X"
             >
               <Twitter size={14} />
             </button>
             <button
-              onClick={() => handleShareSimulation('LinkedIn')}
+              onClick={() => void handleDirectShare('linkedin')}
               className="w-8 h-8 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-blue-800 hover:border-blue-850 transition duration-300 transform hover:scale-110 shadow-sm"
-              aria-label="Linkedin share"
+              aria-label="Compartilhar no LinkedIn"
             >
               <Linkedin size={14} />
             </button>
@@ -345,21 +365,29 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
               <div className="flex items-center gap-4">
                 <button
                   type="button"
-                  onClick={() => handleShareSimulation('Facebook')}
+                  onClick={() => void handleDirectShare('whatsapp')}
+                  aria-label="Compartilhar no WhatsApp"
+                  className="w-11 h-11 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-emerald-600 transition"
+                >
+                  <MessageSquare size={17} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDirectShare('facebook')}
                   className="w-10 h-10 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-sky-700 transition"
                 >
                   <Facebook size={16} />
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleShareSimulation('Twitter')}
+                  onClick={() => void handleDirectShare('x')}
                   className="w-10 h-10 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-neutral-800 transition"
                 >
                   <Twitter size={16} />
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleShareSimulation('LinkedIn')}
+                  onClick={() => void handleDirectShare('linkedin')}
                   className="w-10 h-10 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-blue-800 transition"
                 >
                   <Linkedin size={16} />
@@ -517,6 +545,13 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
         </div>
 
       </div>
+
+      <ShareMenu
+        open={shareOpen}
+        data={{ title: post.title, text: post.summary, slug: post.slug }}
+        onClose={() => setShareOpen(false)}
+        onFeedback={showShareFeedback}
+      />
 
       {shareFeedback && (
         <div className="fixed bottom-6 right-6 z-50 bg-luxury-gray-950 border border-gold-500/20 text-neutral-900 rounded-xl px-5 py-3.5 shadow-2xl flex items-center gap-3 animate-pulse font-sans">

@@ -624,6 +624,44 @@ const escHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt
 const stripTags = (s) => String(s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 const postImage = (p) => p.image_url || SEO_IMAGE_FALLBACKS[p.slug] || `${SITE}/images/logo_alb.jpg`;
 const isLive = (p) => p.status === "published" && (!p.published_at || new Date(p.published_at).getTime() <= Date.now());
+// Social preview image (Allan, 24 Dec 2026): every shared article link must
+// open in WhatsApp/Facebook/X/LinkedIn like a big portal card, with the
+// article photo, title, standfirst and alemdobilhao.com. The og:image is
+// served from our own domain at exactly 1200x630 (cover-cropped, never
+// stretched) so crawlers do not guess dimensions from the source photo.
+const socialImageUrl = (slug) => `${SITE}/og/${slug}.jpg`;
+const socialImageSource = (source) =>
+  `https://images.weserv.nl/?url=${encodeURIComponent(String(source).replace(/^https?:\/\//, ""))}&w=1200&h=630&fit=cover&a=attention&output=jpg&q=85`;
+
+async function handleSocialImage(res, rawSlug) {
+  const slug = String(rawSlug || "").replace(/\.jpg$/i, "");
+  let source = `${SITE}/images/logo_alb.jpg`;
+  if (slug && slug !== "home") {
+    const { posts } = await fetchSeoData();
+    const post = posts.find((p) => p.slug === slug);
+    if (post) source = postImage(post);
+  }
+  const absoluteSource = source.startsWith("/") ? `${SITE}${source}` : source;
+  try {
+    const upstream = await fetch(socialImageSource(absoluteSource), {
+      headers: { "User-Agent": "ALB-Social-Preview" },
+    });
+    if (upstream.ok) {
+      const image = Buffer.from(await upstream.arrayBuffer());
+      if (image.length) {
+        res.setHeader("Content-Type", "image/jpeg");
+        res.setHeader("Content-Length", String(image.length));
+        res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
+        return res.status(200).send(image);
+      }
+    }
+  } catch (err) {
+    console.error("Social image crop failed:", err?.message || err);
+  }
+  // Never break the preview card: fall back to the original photo.
+  res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
+  return res.redirect(302, absoluteSource);
+}
 
 async function fetchSeoData() {
   if (!supabase) return { posts: [], categories: [] };
@@ -643,7 +681,7 @@ async function fetchShell(req) {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Além do Bilhão</title><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2001472258206932" crossorigin="anonymous"></script></head><body><div id="root"></div></body></html>`;
 }
 
-function injectSeo(shell, { title, description, canonical, image, type = "website", jsonLd = [], bodyHtml = "", noindex = false, publishedAt = "", modifiedAt = "", section = "", tags = [] }) {
+function injectSeo(shell, { title, description, canonical, image, imageAlt = "", preloadImage = "", author = "", type = "website", jsonLd = [], bodyHtml = "", noindex = false, publishedAt = "", modifiedAt = "", section = "", tags = [] }) {
   const meta = [
     `<meta name="description" content="${escHtml(description)}" />`,
     `<meta name="robots" content="${noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}" />`,
@@ -655,15 +693,23 @@ function injectSeo(shell, { title, description, canonical, image, type = "websit
     `<meta property="og:description" content="${escHtml(description)}" />`,
     `<meta property="og:url" content="${escHtml(canonical)}" />`,
     `<meta property="og:image" content="${escHtml(image)}" />`,
+    `<meta property="og:image:secure_url" content="${escHtml(image)}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${escHtml(imageAlt || title)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escHtml(title)}" />`,
     `<meta name="twitter:description" content="${escHtml(description)}" />`,
     `<meta name="twitter:image" content="${escHtml(image)}" />`,
+    `<meta name="twitter:image:alt" content="${escHtml(imageAlt || title)}" />`,
+    author ? `<meta name="author" content="${escHtml(author)}" />` : "",
+    author ? `<meta property="article:author" content="${escHtml(author)}" />` : "",
     publishedAt ? `<meta property="article:published_time" content="${escHtml(publishedAt)}" />` : "",
     modifiedAt ? `<meta property="article:modified_time" content="${escHtml(modifiedAt)}" />` : "",
     section ? `<meta property="article:section" content="${escHtml(section)}" />` : "",
     ...tags.map((t) => `<meta property="article:tag" content="${escHtml(t)}" />`),
-    image ? `<link rel="preload" as="image" href="${escHtml(image)}" fetchpriority="high" />` : "",
+    preloadImage ? `<link rel="preload" as="image" href="${escHtml(preloadImage)}" fetchpriority="high" />` : "",
     ...jsonLd.map((obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`),
   ].filter(Boolean).join("\n    ");
   let html = shell
@@ -696,13 +742,14 @@ async function handleSeoArticle(req, res, slug) {
     return res.status(404).send(injectSeo(shell, {
       title: "Matéria não encontrada | Além do Bilhão",
       description: "Esta matéria não existe ou ainda não foi publicada no Além do Bilhão.",
-      canonical: `${SITE}/article/${slug}`, image: `${SITE}/images/logo_alb.jpg`, noindex: true,
+      canonical: `${SITE}/article/${slug}`, image: socialImageUrl("home"), imageAlt: "Além do Bilhão", noindex: true,
       bodyHtml: `<main style="max-width:760px;margin:0 auto;padding:48px 20px"><h1>Matéria não encontrada</h1><p><a href="/">Voltar ao Além do Bilhão</a></p></main>`,
     }));
   }
   const category = categories.find((c) => c.id === post.category_id);
   const canonical = `${SITE}/article/${post.slug}`;
   const image = postImage(post);
+  const socialImage = socialImageUrl(post.slug);
   const description = (post.summary || stripTags(post.content)).slice(0, 300);
   const related = posts.filter((p) => p.slug !== post.slug && isLive(p)).slice(0, 4);
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">
@@ -719,7 +766,7 @@ async function handleSeoArticle(req, res, slug) {
   const jsonLd = [
     {
       "@context": "https://schema.org", "@type": "NewsArticle",
-      headline: post.title, description, image: [image],
+      headline: post.title, description, image: [{ "@type": "ImageObject", url: socialImage, width: 1200, height: 630 }],
       datePublished: post.published_at || post.created_at,
       dateModified: post.published_at || post.created_at,
       author: { "@type": "Person", name: "Allan Lucas" },
@@ -741,7 +788,8 @@ async function handleSeoArticle(req, res, slug) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
-    title: `${post.title} | Além do Bilhão`, description, canonical, image,
+    title: `${post.title} | Além do Bilhão`, description, canonical,
+    image: socialImage, imageAlt: post.title, preloadImage: image, author: "Allan Lucas",
     type: "article", jsonLd, bodyHtml, noindex: !isLive(post),
     publishedAt: post.published_at || "", modifiedAt: post.published_at || "",
     section: category?.name || "", tags: post.tags || [],
@@ -761,7 +809,8 @@ async function handleSeoCategory(req, res, slug) {
   return res.status(category ? 200 : 404).send(injectSeo(shell, {
     title: `${name} | Além do Bilhão`,
     description: category?.description || `Matérias de ${name} no Além do Bilhão: leitura fria do jogo do capital.`,
-    canonical, image: list[0] ? postImage(list[0]) : `${SITE}/images/logo_alb.jpg`,
+    canonical, image: socialImageUrl(list[0]?.slug || "home"),
+    imageAlt: list[0]?.title || "Além do Bilhão", preloadImage: list[0] ? postImage(list[0]) : "",
     noindex: !category, bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name, url: canonical, publisher: orgLd, inLanguage: "pt-BR" }],
   }));
@@ -816,6 +865,7 @@ export default async function handler(req, res) {
   if (method === "GET" && route === "sitemap.xml") return handleSitemap(res, false);
   if (method === "GET" && route === "news-sitemap.xml") return handleSitemap(res, true);
   if (method === "GET" && route === "feed.xml") return handleFeed(res);
+  if (method === "GET" && segments[0] === "og" && segments[1]) return handleSocialImage(res, decodeURIComponent(segments[1]));
   if (method === "GET" && segments[0] === "seo" && segments[1] === "article" && segments[2]) return handleSeoArticle(req, res, decodeURIComponent(segments[2]));
   if (method === "GET" && segments[0] === "seo" && segments[1] === "category" && segments[2]) return handleSeoCategory(req, res, decodeURIComponent(segments[2]));
   if (method === "GET" && route === "supabase/status") return handleStatus(res);
