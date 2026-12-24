@@ -50,7 +50,7 @@ export function resolveArticleImage(post: Post): ArticleImage {
     return { src: post.imageUrl, alt: entry?.cover?.alt || post.title, caption: entry?.cover?.caption || 'Foto ilustrativa.' };
   }
   if (entry?.cover) return entry.cover;
-  return { src: '/images/logo_alb.jpg', alt: post.title, caption: 'Além do Bilhão.' };
+  return { src: '/images/logo_alb_preto.jpg', alt: post.title, caption: 'Além do Bilhão.' };
 }
 
 export function withArticleImage(post: Post): Post {

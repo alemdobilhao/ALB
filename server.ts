@@ -527,7 +527,7 @@ async function startServer() {
 
   // Route /favicon.ico to the logo
   app.get('/favicon.ico', (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'public', 'images', 'logo_alb.jpg'));
+    res.sendFile(path.join(process.cwd(), 'public', 'images', 'logo_alb_preto.jpg'));
   });
 
   // Serve static assets or mount Vite middleware

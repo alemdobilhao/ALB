@@ -686,7 +686,7 @@ export function handleImageError(e: any) {
   target.dataset.fallbackTriggered = "true";
   
   // Deterministic branded fallback: never a random unrelated photo.
-  target.src = '/images/logo_alb.jpg';
+  target.src = '/images/logo_alb_preto.jpg';
   
   // Remove referrerpolicy attribute to bypass any restrictions
   target.removeAttribute('referrerpolicy');
