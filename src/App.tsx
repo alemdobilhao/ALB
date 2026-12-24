@@ -10,6 +10,7 @@ import ArticleView from './components/ArticleView';
 import AdminPanel from './components/AdminPanel';
 import BrandedContentPage from './components/BrandedContentPage';
 import { ColumnistsSection } from './components/ColumnistsSection';
+import ColumnistPage from './components/ColumnistPage';
 import { InstagramReelsSection } from './components/InstagramReelsSection';
 import { EditorialAttachedFeed } from './components/EditorialAttachedFeed';
 import { AfterReelsNewsList } from './components/AfterReelsNewsList';
@@ -39,12 +40,14 @@ export default function App() {
   const [view, setView] = useState<string>(() =>
     window.location.pathname.startsWith('/article/') ? 'article'
     : window.location.pathname.startsWith('/category/') ? 'category'
+    : window.location.pathname.startsWith('/colunas/') ? 'columnist'
     : 'home');
   const [viewParam, setViewParam] = useState<string>(() => {
-    const m = window.location.pathname.match(/^\/(?:article|category)\/(.+)$/);
+    const m = window.location.pathname.match(/^\/(?:article|category|colunas)\/(.+)$/);
     return m ? decodeURIComponent(m[1]) : '';
   }); // slug for categories, id or slug for articles
   const [syncDone, setSyncDone] = useState<boolean>(false);
+  const [syncConnected, setSyncConnected] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   
   // Storage lists
@@ -57,8 +60,9 @@ export default function App() {
     reloadDatasets();
 
     // Trigger asynchronous download sync from Supabase on start
-    syncFromSupabase().then(() => {
+    syncFromSupabase().then((result) => {
       reloadDatasets();
+      setSyncConnected(result?.status === 'connected');
       setSyncDone(true);
     }).catch(() => setSyncDone(true));
 
@@ -89,8 +93,17 @@ export default function App() {
         const slug = path.replace('/article/', '');
         setView('article');
         setViewParam(slug);
+      } else if (path.startsWith('/colunas/')) {
+        const slug = path.replace('/colunas/', '');
+        setView('columnist');
+        setViewParam(slug);
       } else {
         setView('home');
+        if (hStr === '#portal-columnists') {
+          setTimeout(() => {
+            document.getElementById('portal-columnists')?.scrollIntoView({ behavior: 'smooth' });
+          }, 300);
+        }
       }
     };
 
@@ -144,6 +157,8 @@ export default function App() {
       targetPath = `/category/${param}`;
     } else if (newView === 'article' && param) {
       targetPath = `/article/${param}`;
+    } else if (newView === 'columnist' && param) {
+      targetPath = `/colunas/${param}`;
     }
     
     if (window.location.pathname !== targetPath) {
@@ -712,6 +727,16 @@ export default function App() {
         {/* VIEW D: BRANDED CONTENT PAGE */}
         {view === 'branded-content' && (
           <BrandedContentPage onNavigate={handleNavigate} />
+        )}
+
+        {view === 'columnist' && (
+          <ColumnistPage
+            slug={viewParam}
+            posts={posts}
+            syncDone={syncConnected}
+            onNavigate={handleNavigate}
+            formatDateStr={formatDateStr}
+          />
         )}
 
         {/* VIEW C: FULL EDITORIAL ARTICLE DISCOVERY CONTAINER */}
