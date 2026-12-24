@@ -86,7 +86,7 @@ export default function InstagramEmbed({ url, title }: InstagramEmbedProps) {
             href={permalink}
             target="_blank"
             rel="noopener noreferrer"
-            className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm font-semibold text-white"
+            className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm font-semibold text-neutral-900"
           >
             Ver o Reels no Instagram
           </a>

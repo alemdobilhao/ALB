@@ -82,12 +82,12 @@ export default function Footer({ onNavigate }: FooterProps) {
                 placeholder="Insira seu e-mail executivo corporativo..."
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                className="flex-1 bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-white px-4 py-3 outline-none transition font-sans placeholder-luxury-gray-500"
+                className="flex-1 bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none transition font-sans placeholder-luxury-gray-500"
               />
               <button
                 id="btn-newsletter-submit"
                 type="submit"
-                className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-6 py-3 rounded text-xs uppercase tracking-wider transition duration-300 flex items-center justify-center gap-1.5 shrink-0"
+                className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-6 py-3 rounded text-xs uppercase tracking-wider transition duration-300 flex items-center justify-center gap-1.5 shrink-0"
               >
                 <span>Inscrever-se</span>
                 <ArrowRight size={13} />
@@ -104,10 +104,10 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div className="flex flex-col gap-3">
           <h4 className="text-gold-400 font-serif font-semibold tracking-wider uppercase text-[10px]">Portal de Notícias</h4>
           <ul className="flex flex-col gap-2 font-medium">
-            <li onClick={() => onNavigate('home')} className="hover:text-white cursor-pointer transition">Página Inicial</li>
-            <li onClick={() => onNavigate('category', 'negocios')} className="hover:text-white cursor-pointer transition">Negócios & M&A</li>
-            <li onClick={() => onNavigate('category', 'mercado')} className="hover:text-white cursor-pointer transition">Mercado Financeiro</li>
-            <li onClick={() => onNavigate('category', 'investimentos')} className="hover:text-white cursor-pointer transition">Portfólios de Investimento</li>
+            <li onClick={() => onNavigate('home')} className="hover:text-neutral-900 cursor-pointer transition">Página Inicial</li>
+            <li onClick={() => onNavigate('category', 'negocios')} className="hover:text-neutral-900 cursor-pointer transition">Negócios & M&A</li>
+            <li onClick={() => onNavigate('category', 'mercado')} className="hover:text-neutral-900 cursor-pointer transition">Mercado Financeiro</li>
+            <li onClick={() => onNavigate('category', 'investimentos')} className="hover:text-neutral-900 cursor-pointer transition">Portfólios de Investimento</li>
           </ul>
         </div>
 
@@ -115,9 +115,9 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div className="flex flex-col gap-3">
           <h4 className="text-gold-400 font-serif font-semibold tracking-wider uppercase text-[10px]">Inovação e Gestão</h4>
           <ul className="flex flex-col gap-2 font-medium">
-            <li onClick={() => onNavigate('category', 'tecnologia')} className="hover:text-white cursor-pointer transition">Tecnologia & IA</li>
-            <li onClick={() => onNavigate('category', 'startups')} className="hover:text-white cursor-pointer transition">Venture Capital & Startups</li>
-            <li onClick={() => onNavigate('category', 'lideranca')} className="hover:text-white cursor-pointer transition">Conselhos & Liderança</li>
+            <li onClick={() => onNavigate('category', 'tecnologia')} className="hover:text-neutral-900 cursor-pointer transition">Tecnologia & IA</li>
+            <li onClick={() => onNavigate('category', 'startups')} className="hover:text-neutral-900 cursor-pointer transition">Venture Capital & Startups</li>
+            <li onClick={() => onNavigate('category', 'lideranca')} className="hover:text-neutral-900 cursor-pointer transition">Conselhos & Liderança</li>
           </ul>
         </div>
 
@@ -127,13 +127,13 @@ export default function Footer({ onNavigate }: FooterProps) {
           <ul className="flex flex-col gap-2 font-medium font-mono text-[11px]">
             <li 
               onClick={() => setActiveInfo('sitemap')}
-              className="hover:text-white cursor-pointer transition flex items-center gap-1 filter grayscale active:grayscale-0"
+              className="hover:text-neutral-900 cursor-pointer transition flex items-center gap-1 filter grayscale active:grayscale-0"
             >
               <span>/sitemap.xml</span>
             </li>
             <li 
               onClick={() => setActiveInfo('robots')}
-              className="hover:text-white cursor-pointer transition flex items-center gap-1"
+              className="hover:text-neutral-900 cursor-pointer transition flex items-center gap-1"
             >
               <span>/robots.txt</span>
             </li>
@@ -176,12 +176,12 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in font-sans">
           <div className="bg-luxury-gray-900 border border-luxury-gray-850 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 text-left">
             <div className="flex items-center justify-between text-gold-400 font-serif font-semibold border-b border-luxury-gray-850 pb-3">
-              <span className="text-white text-sm font-bold tracking-tight uppercase">
+              <span className="text-neutral-900 text-sm font-bold tracking-tight uppercase">
                 {activeInfo === 'sitemap' ? 'Sitemap XML Automático' : 'Robots.txt Schema'}
               </span>
               <button 
                 onClick={() => setActiveInfo(null)}
-                className="text-luxury-gray-400 hover:text-white text-xs px-2.5 py-1.5 rounded bg-luxury-gray-950 transition font-mono border border-luxury-gray-800"
+                className="text-luxury-gray-400 hover:text-neutral-900 text-xs px-2.5 py-1.5 rounded bg-luxury-gray-950 transition font-mono border border-luxury-gray-800"
               >
                 Fechar
               </button>

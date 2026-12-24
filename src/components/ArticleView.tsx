@@ -110,7 +110,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
   if (!post) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <strong className="text-xl text-white">Além do Bilhão</strong>
+        <strong className="text-xl text-neutral-900">Além do Bilhão</strong>
         <span className="text-gold-400">Carregando a matéria…</span>
       </main>
     );
@@ -155,13 +155,13 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           {category && (
             <span 
               onClick={() => onNavigate('category', category.slug)}
-              className="inline-block bg-luxury-gray-950 text-gold-400 font-mono text-[10px] font-bold uppercase tracking-[0.2em] px-3.5 py-1.5 rounded mb-4 hover:bg-gold-500 hover:text-luxury-gray-950 cursor-pointer transition border border-gold-500/20"
+              className="inline-block bg-luxury-gray-950 text-gold-400 font-mono text-[10px] font-bold uppercase tracking-[0.2em] px-3.5 py-1.5 rounded mb-4 hover:bg-gold-500 hover:text-neutral-950 cursor-pointer transition border border-gold-500/20"
             >
               {category.name}
             </span>
           )}
 
-          <h1 className="font-serif font-black text-3xl md:text-4xl lg:text-5xl text-white leading-[1.125] tracking-tight mb-4">
+          <h1 className="font-serif font-black text-3xl md:text-4xl lg:text-5xl text-neutral-900 leading-[1.125] tracking-tight mb-4">
             {post.title}
           </h1>
 
@@ -187,7 +187,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                 )
               )}
               <div>
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider">{author?.name || 'Allan Lucas'}</h3>
+                <h3 className="text-xs font-bold text-neutral-900 uppercase tracking-wider">{author?.name || 'Allan Lucas'}</h3>
                 <div className="flex items-center gap-2 text-[11px] text-luxury-gray-400 font-medium font-mono mt-0.5">
                   <span className="flex items-center gap-1"><Calendar size={12} className="text-gold-400" /> {formatDateStr(post.publishedAt || post.createdAt)}</span>
                   <span>•</span>
@@ -265,7 +265,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
             </button>
             <button
               onClick={handleCopyLink}
-              className="w-8 h-8 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-gold-500 hover:border-gold-500 transition duration-300 transform hover:scale-110 shadow-sm"
+              className="w-8 h-8 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-neutral-900 hover:bg-gold-500 hover:border-gold-500 transition duration-300 transform hover:scale-110 shadow-sm"
               title="Copiar URL"
             >
               {copiedLink ? <Check size={14} className="text-emerald-500" /> : <Copy size={13} />}
@@ -328,7 +328,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                 )}
                 <div className="flex-1 text-center md:text-left">
                   <div className="flex items-center justify-center md:justify-start gap-1.5">
-                    <h4 className="font-serif font-black text-white text-base">{author.name}</h4>
+                    <h4 className="font-serif font-black text-neutral-900 text-base">{author.name}</h4>
                     <Award size={13} className="text-gold-4005" />
                   </div>
                   <span className="text-[10px] text-gold-400 uppercase tracking-widest font-mono font-bold block mt-0.5">{author.role}</span>
@@ -367,7 +367,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="w-10 h-10 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-white hover:bg-gold-500 transition"
+                  className="w-10 h-10 rounded-full bg-luxury-gray-100 border border-luxury-gray-200 flex items-center justify-center text-luxury-gray-300 hover:text-neutral-900 hover:bg-gold-500 transition"
                 >
                   {copiedLink ? <Check size={16} className="text-emerald-500" /> : <Copy size={15} />}
                 </button>
@@ -382,7 +382,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
         {/* RELATED ARTICLES ROW (Forbes Style bento cards) */}
         {related.length > 0 && (
           <div className="border-t border-luxury-gray-200 pt-12 pb-8">
-            <h3 className="font-serif font-black text-xl text-white mb-6 uppercase tracking-tight">Leia também</h3>
+            <h3 className="font-serif font-black text-xl text-neutral-900 mb-6 uppercase tracking-tight">Leia também</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {related.map(p => (
                 <div 
@@ -401,7 +401,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                   </div>
                   <div className="p-4 bg-luxury-gray-100">
                     <span className="text-[9px] font-mono font-bold text-gold-400 uppercase tracking-widest">Recomendação</span>
-                    <h4 className="font-serif font-bold text-xs md:text-sm text-white group-hover:text-gold-400 transition leading-snug tracking-tight mt-1 truncate-2-lines line-clamp-2">
+                    <h4 className="font-serif font-bold text-xs md:text-sm text-neutral-900 group-hover:text-gold-400 transition leading-snug tracking-tight mt-1 truncate-2-lines line-clamp-2">
                       {p.title}
                     </h4>
                   </div>
@@ -413,7 +413,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
 
         {/* INTERACTIVE COMMENTS SECTION AND REGISTRATION BOARD */}
         <div className="border-t border-luxury-gray-200 pt-12 mt-4">
-          <div className="flex items-center gap-2 font-serif font-black text-xl text-white mb-8 uppercase tracking-tight">
+          <div className="flex items-center gap-2 font-serif font-black text-xl text-neutral-900 mb-8 uppercase tracking-tight">
             <MessageSquare className="text-gold-400" size={20} />
             <span>Comentários ({comments.filter(c=>c.status==='approved').length})</span>
           </div>
@@ -435,7 +435,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                           {comment.authorName.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <h4 className="text-xs font-bold text-white font-sans">{comment.authorName}</h4>
+                          <h4 className="text-xs font-bold text-neutral-900 font-sans">{comment.authorName}</h4>
                           <span className="text-[10px] text-luxury-gray-400 font-mono">{formatDateStr(comment.createdAt)}</span>
                         </div>
                       </div>
@@ -450,7 +450,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           </div>
 
           {/* ADD COMMENT FORM */}
-          <div className="bg-luxury-gray-100 p-6 md:p-8 rounded-xl border border-luxury-gray-200 text-white shadow-lg">
+          <div className="bg-luxury-gray-100 p-6 md:p-8 rounded-xl border border-luxury-gray-200 text-neutral-900 shadow-lg">
             <h3 className="font-serif font-semibold text-lg text-gold-400 mb-2 font-serif">Comente sobre esta análise</h3>
             <p className="text-xs text-luxury-gray-400 mb-6 leading-relaxed">
               Sua opinião qualificada nutre debates construtivos de mercado. Todos os comentários enviados são submetidos à inteligência de filtragem e aprovação do painel de administração da redação.
@@ -477,7 +477,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                       placeholder="Ex: Dr. Roberto Alencar"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="bg-luxury-gray-950 border border-luxury-gray-200 focus:border-gold-500 rounded text-xs text-white px-4.5 py-3 outline-none transition"
+                      className="bg-luxury-gray-950 border border-luxury-gray-200 focus:border-gold-500 rounded text-xs text-neutral-900 px-4.5 py-3 outline-none transition"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -488,7 +488,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                       placeholder="Ex: roberto@holding.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="bg-luxury-gray-950 border border-luxury-gray-200 focus:border-gold-500 rounded text-xs text-white px-4.5 py-3 outline-none transition"
+                      className="bg-luxury-gray-950 border border-luxury-gray-200 focus:border-gold-500 rounded text-xs text-neutral-900 px-4.5 py-3 outline-none transition"
                     />
                   </div>
                 </div>
@@ -500,13 +500,13 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                     placeholder="Quais seus apontamentos estratégicos sobre este tema do Além do Bilhão corp?"
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
-                    className="bg-luxury-gray-950 border border-luxury-gray-200 focus:border-gold-500 rounded text-xs text-white px-4.5 py-3 outline-none transition resize-none font-sans"
+                    className="bg-luxury-gray-950 border border-luxury-gray-200 focus:border-gold-500 rounded text-xs text-neutral-900 px-4.5 py-3 outline-none transition resize-none font-sans"
                   />
                 </div>
                 <button
                   id="btn-comment-submit"
                   type="submit"
-                  className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold px-6 py-3 rounded text-xs uppercase tracking-wider transition duration-300 flex items-center justify-center gap-1.5 mt-2 shadow-lg shadow-gold-500/10"
+                  className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-6 py-3 rounded text-xs uppercase tracking-wider transition duration-300 flex items-center justify-center gap-1.5 mt-2 shadow-lg shadow-gold-500/10"
                 >
                   <span>Enviar Comentário</span>
                 </button>
@@ -519,9 +519,9 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
       </div>
 
       {shareFeedback && (
-        <div className="fixed bottom-6 right-6 z-50 bg-luxury-gray-950 border border-gold-500/20 text-white rounded-xl px-5 py-3.5 shadow-2xl flex items-center gap-3 animate-pulse font-sans">
+        <div className="fixed bottom-6 right-6 z-50 bg-luxury-gray-950 border border-gold-500/20 text-neutral-900 rounded-xl px-5 py-3.5 shadow-2xl flex items-center gap-3 animate-pulse font-sans">
           <Sparkles className="text-gold-400 shrink-0 animate-spin" size={16} />
-          <span className="text-xs font-medium font-serif tracking-tight text-white">{shareFeedback}</span>
+          <span className="text-xs font-medium font-serif tracking-tight text-neutral-900">{shareFeedback}</span>
         </div>
       )}
     </article></>

@@ -184,7 +184,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
                   className="flex items-center gap-2.5 text-[11px] shrink-0"
                 >
                   <span className="text-luxury-gray-400 font-bold uppercase">{item.label}:</span>
-                  <span className="text-white font-extrabold font-mono transition-all duration-300">{formatPrice(item)}</span>
+                  <span className="text-neutral-900 font-extrabold font-mono transition-all duration-300">{formatPrice(item)}</span>
                   {renderTrend(item.percentage)}
                   <span className="text-luxury-gray-800/80 ml-3 select-none font-sans">|</span>
                 </div>
@@ -196,7 +196,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
                   className="flex items-center gap-2.5 text-[11px] shrink-0"
                 >
                   <span className="text-luxury-gray-400 font-bold uppercase">{item.label}:</span>
-                  <span className="text-white font-extrabold font-mono transition-all duration-300">{formatPrice(item)}</span>
+                  <span className="text-neutral-900 font-extrabold font-mono transition-all duration-300">{formatPrice(item)}</span>
                   {renderTrend(item.percentage)}
                   <span className="text-luxury-gray-800/80 ml-3 select-none font-sans">|</span>
                 </div>
@@ -218,7 +218,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
         <button
           id="btn-mobile-menu"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-2 text-luxury-gray-300 hover:text-white rounded transition"
+          className="lg:hidden p-2 text-luxury-gray-300 hover:text-neutral-900 rounded transition"
           aria-label="Abrir menu"
         >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -232,7 +232,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
           <img 
             src="/images/logo_alb.jpg" 
             alt="Além do Bilhão" 
-            className="h-full w-auto object-contain transition-all duration-300 hover:scale-[1.03]"
+            className="h-full w-auto object-contain bg-black rounded-md transition-all duration-300 hover:scale-[1.03]"
             referrerPolicy="no-referrer"
           />
         </div>
@@ -248,13 +248,13 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
               placeholder="Pesquisar artigos e análises..."
               value={searchQuery}
               onChange={(e) => onSearch(e.target.value)}
-              className="w-full bg-luxury-gray-900 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-white pl-9 pr-4 py-2 outline-none transition font-sans placeholder-luxury-gray-500"
+              className="w-full bg-luxury-gray-900 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-neutral-900 pl-9 pr-4 py-2 outline-none transition font-sans placeholder-luxury-gray-500"
             />
             <Search size={14} className="absolute left-3 top-2.5 text-luxury-gray-500" />
             {searchQuery && (
               <button
                 onClick={() => onSearch('')}
-                className="absolute right-3 top-2 text-[10px] text-luxury-gray-400 hover:text-white"
+                className="absolute right-3 top-2 text-[10px] text-luxury-gray-400 hover:text-neutral-900"
               >
                 Limpar
               </button>
@@ -281,7 +281,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
               </div>
               <button
                 onClick={() => onNavigate('admin-dashboard')}
-                className="text-[10px] bg-luxury-gray-850 hover:bg-gold-500 hover:text-luxury-gray-950 text-luxury-gray-300 font-semibold px-2 py-1 rounded ml-1 transition"
+                className="text-[10px] bg-luxury-gray-850 hover:bg-gold-500 hover:text-neutral-950 text-luxury-gray-300 font-semibold px-2 py-1 rounded ml-1 transition"
               >
                 Painel
               </button>
@@ -356,7 +356,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
 
       {/* 4. MOBILE DRAWER NAVIGATION MENU */}
       {mobileMenuOpen && (
-        <div className="lg:hidden w-full bg-luxury-gray-950 border-t border-luxury-gray-800 px-4 py-6 text-white flex flex-col gap-6 animate-fadeIn transition-all">
+        <div className="lg:hidden w-full bg-luxury-gray-950 border-t border-luxury-gray-800 px-4 py-6 text-neutral-900 flex flex-col gap-6 animate-fadeIn transition-all">
           
           {/* Interactive Mobile Search */}
           <div className="relative">
@@ -366,7 +366,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
               placeholder="Pesquisar..."
               value={searchQuery}
               onChange={(e) => onSearch(e.target.value)}
-              className="w-full bg-luxury-gray-900 border border-luxury-gray-800 focus:border-gold-500 rounded text-sm text-white pl-10 pr-4 py-2.5 outline-none transition"
+              className="w-full bg-luxury-gray-900 border border-luxury-gray-800 focus:border-gold-500 rounded text-sm text-neutral-900 pl-10 pr-4 py-2.5 outline-none transition"
             />
             <Search size={16} className="absolute left-3.5 top-3 text-luxury-gray-500" />
           </div>
@@ -422,7 +422,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <button
                     onClick={() => { onNavigate('admin-dashboard'); setMobileMenuOpen(false); }}
-                    className="bg-gold-500 hover:bg-gold-600 text-luxury-gray-950 font-bold py-2 rounded text-xs transition text-center"
+                    className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold py-2 rounded text-xs transition text-center"
                   >
                     Painel CMS
                   </button>

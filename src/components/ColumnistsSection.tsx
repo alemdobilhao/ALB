@@ -157,7 +157,7 @@ export function ColumnistsSection() {
   return (
     <section 
       id="portal-columnists" 
-      className="bg-gold-500 text-luxury-gray-950 w-full py-7 px-4 md:px-8 rounded-2xl border border-gold-450/20 shadow-2xl relative overflow-hidden select-none"
+      className="bg-gold-500 text-neutral-950 w-full py-7 px-4 md:px-8 rounded-2xl border border-gold-450/20 shadow-2xl relative overflow-hidden select-none"
       onMouseEnter={pauseAutoPlay}
       onMouseLeave={resumeAutoPlay}
     >
@@ -262,7 +262,7 @@ export function ColumnistsSection() {
                     <span className="text-[10px] bg-gold-500/10 text-gold-400 font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded border border-gold-500/20">
                       Colunista Premium
                     </span>
-                    <h3 className="font-serif font-black text-xl text-white mt-1 uppercase tracking-tight">
+                    <h3 className="font-serif font-black text-xl text-neutral-900 mt-1 uppercase tracking-tight">
                       {activeCol.name}
                     </h3>
                     <p className="text-xs text-luxury-gray-400 font-mono tracking-wider">
@@ -273,7 +273,7 @@ export function ColumnistsSection() {
 
                 <button 
                   onClick={() => setActiveCol(null)}
-                  className="bg-luxury-gray-950 p-2.5 rounded-full text-luxury-gray-400 hover:text-white border border-luxury-gray-850 transition active:scale-95 self-start"
+                  className="bg-luxury-gray-950 p-2.5 rounded-full text-luxury-gray-400 hover:text-neutral-900 border border-luxury-gray-850 transition active:scale-95 self-start"
                 >
                   <X size={16} />
                 </button>
@@ -289,7 +289,7 @@ export function ColumnistsSection() {
                   <span className="uppercase">{activeCol.date}</span>
                 </div>
                 
-                <h4 className="font-serif font-bold text-lg md:text-xl text-white leading-normal">
+                <h4 className="font-serif font-bold text-lg md:text-xl text-neutral-900 leading-normal">
                   "{activeCol.title}"
                 </h4>
 

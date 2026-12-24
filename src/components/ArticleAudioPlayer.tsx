@@ -393,13 +393,13 @@ export default function ArticleAudioPlayer({ title, summary, contentHtml }: Arti
             onClick={handlePlayPause}
             disabled={isLoading || sourceChunks.length === 0}
             aria-label={isPlaying ? 'Pausar narração' : 'Ouvir narração da matéria'}
-            className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold-500 text-luxury-gray-950 shadow-lg shadow-gold-500/10 transition hover:bg-gold-600 disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold-500 text-neutral-950 shadow-lg shadow-gold-500/10 transition hover:bg-gold-600 disabled:cursor-wait disabled:opacity-60"
           >
             {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" className="ml-1" />}
           </button>
 
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-white" aria-live="polite">
+            <p className="text-sm font-semibold text-neutral-900" aria-live="polite">
               {isLoading ? 'Preparando a narração...' : STATUS_LABEL[status]}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-luxury-gray-300">
@@ -456,7 +456,7 @@ export default function ArticleAudioPlayer({ title, summary, contentHtml }: Arti
                 title={option.label}
                 className={`min-h-[44px] rounded-full border px-4 py-2 text-xs font-bold tracking-wider transition ${
                   language === option.value
-                    ? 'border-gold-500 bg-gold-500 text-luxury-gray-950'
+                    ? 'border-gold-500 bg-gold-500 text-neutral-950'
                     : 'border-luxury-gray-200 bg-luxury-gray-100 text-luxury-gray-300 hover:border-gold-500/50 hover:text-gold-400'
                 }`}
               >

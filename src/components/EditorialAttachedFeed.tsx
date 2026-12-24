@@ -182,7 +182,7 @@ export function EditorialAttachedFeed({
       <div className="lg:col-span-8 space-y-6">
         <div className="flex items-center gap-2 border-b border-luxury-gray-200 pb-3 mb-2">
           <Newspaper className="text-gold-400" size={18} />
-          <h2 className="font-serif font-black text-lg md:text-xl text-white uppercase tracking-wider">
+          <h2 className="font-serif font-black text-lg md:text-xl text-neutral-900 uppercase tracking-wider">
             Últimas do Portal • Destaques Além do Bilhão
           </h2>
         </div>
@@ -224,7 +224,7 @@ export function EditorialAttachedFeed({
                     {post.publishedAt ? formatDateStr(post.publishedAt) : 'Recente'}
                   </span>
                   
-                  <h3 className="font-serif font-black text-base md:text-lg text-white group-hover:text-gold-400 leading-snug transition duration-300">
+                  <h3 className="font-serif font-black text-base md:text-lg text-neutral-900 group-hover:text-gold-400 leading-snug transition duration-300">
                     {post.title}
                   </h3>
                   
@@ -255,7 +255,7 @@ export function EditorialAttachedFeed({
           <div className="bg-luxury-gray-950 border-l-4 border-gold-400 py-3.5 px-5 select-none transform -skew-x-6 flex items-center justify-between shadow-md">
             <div className="flex items-center gap-2 transform skew-x-6">
               <Flame size={15} className="text-gold-400 animate-bounce" />
-              <h3 className="font-serif font-black text-xs text-white uppercase tracking-widest">
+              <h3 className="font-serif font-black text-xs text-neutral-900 uppercase tracking-widest">
                 MAIS POPULARES
               </h3>
             </div>
@@ -298,7 +298,7 @@ export function EditorialAttachedFeed({
                   <span className="text-[8px] font-mono font-bold tracking-wider text-luxury-gray-500 uppercase">
                     {getPostCategoryName(popularHighlight.categoryId) || 'GERAL'}
                   </span>
-                  <p className="font-sans font-bold text-sm md:text-base text-white group-hover:text-gold-400 leading-snug transition duration-300 line-clamp-3">
+                  <p className="font-sans font-bold text-sm md:text-base text-neutral-900 group-hover:text-gold-400 leading-snug transition duration-300 line-clamp-3">
                     {popularHighlight.title}
                   </p>
                 </div>
@@ -321,7 +321,7 @@ export function EditorialAttachedFeed({
 
                 {/* Title */}
                 <div className="flex-1 space-y-1">
-                  <h4 className="font-sans font-bold text-xs md:text-sm text-white group-hover:text-gold-300 leading-snug transition line-clamp-3">
+                  <h4 className="font-sans font-bold text-xs md:text-sm text-neutral-900 group-hover:text-gold-300 leading-snug transition line-clamp-3">
                     {item.title}
                   </h4>
                   <span className="text-[8px] font-mono text-luxury-gray-400 block font-semibold">
@@ -359,7 +359,7 @@ export function EditorialAttachedFeed({
           <div className="absolute top-0 right-0 w-24 h-24 bg-gold-400/5 blur-2xl rounded-full"></div>
           <Award className="text-gold-400 mx-auto animate-pulse" size={20} />
           <span className="text-[9px] font-mono font-bold text-gold-400 uppercase tracking-[0.25em] block">Clube Além do Bilhão</span>
-          <h4 className="font-serif font-black text-xs text-white uppercase tracking-wider">
+          <h4 className="font-serif font-black text-xs text-neutral-900 uppercase tracking-wider">
             PREMIUM INTELLIGENCE HUB
           </h4>
           <p className="text-[10px] text-luxury-gray-400 leading-relaxed font-sans">
