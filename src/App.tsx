@@ -34,6 +34,7 @@ import {
   Clock
 } from 'lucide-react';
 import { trackPageView } from './lib/analytics';
+import { withArticleImage } from './lib/articleMedia';
 
 let categoryNameCache: Record<string,string> = {};
 export default function App() {
@@ -145,7 +146,7 @@ export default function App() {
   }, [view, viewParam]);
 
   const reloadDatasets = () => {
-    setPosts(getPosts());
+    setPosts(getPosts().map(withArticleImage));
     const cats = getCategories();
     categoryNameCache = Object.fromEntries(cats.map(c => [c.id, c.name]));
     setCategories(cats);

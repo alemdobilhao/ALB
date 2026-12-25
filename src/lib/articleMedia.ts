@@ -35,6 +35,10 @@ export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
     cover: { src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Gigafactory_Texas_Building_1_June_2022.jpg/1280px-Gigafactory_Texas_Building_1_June_2022.jpg', alt: 'Gigafactory Texas, fábrica da Tesla em Austin', caption: 'Gigafactory Texas, em Austin. Foto ilustrativa: Wikimedia Commons.' },
     internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Skyline_of_Austin%2C_Texas_%28cropped%29.jpg/1280px-Skyline_of_Austin%2C_Texas_%28cropped%29.jpg', alt: 'Horizonte de Austin, no Texas', caption: 'Moradores de Austin relataram o som da festa a quilômetros de distância. Foto ilustrativa: Wikimedia Commons.' }],
   },
+  'casas-bahia-perde-447-bilhoes-propoe-desconto-80-credores': {
+    cover: { src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fachada_de_uma_loja_Casas_Bahia_em_S%C3%A3o_Louren%C3%A7o,_Minas_Gerais.jpg?width=1280', alt: 'Fachada de loja das Casas Bahia', caption: 'Loja das Casas Bahia. Foto ilustrativa: ZeroTwoAndHiroWW2, Wikimedia Commons, CC BY-SA 4.0.' },
+    internal: [],
+  },
   'banco-nacional-quebrado-lucrou-62-bilhoes-btg': {
     cover: { src: wm('Andre Esteves.jpg'), alt: 'André Esteves, controlador do BTG Pactual', caption: 'André Esteves, do BTG Pactual. Foto: LSP Luiz Prado, Wikimedia Commons, CC BY-SA 2.0.' },
     internal: [{ src: wm('São Paulo city 03.jpg'), alt: 'Avenida Faria Lima, em São Paulo', caption: 'Avenida Faria Lima, centro financeiro de São Paulo. Foto ilustrativa: Wilfredo Rodríguez, Wikimedia Commons, CC0.' }],
