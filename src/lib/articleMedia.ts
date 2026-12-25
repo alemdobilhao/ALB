@@ -56,18 +56,26 @@ export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
   },
 };
 
-export function resolveArticleImage(post: Post): ArticleImage {
+const LOGO_PATH = '/images/logo_alb_preto.jpg';
+export function isValidCoverUrl(url?: string | null): boolean {
+  const u = String(url || '').trim();
+  return Boolean(u) && !u.includes(LOGO_PATH) && !/logo_alb/i.test(u);
+}
+
+export function resolveArticleImage(post: Post): ArticleImage | null {
   const entry = ARTICLE_MEDIA[post.slug];
   // Curated cover wins: a stored image_url can be broken (Palace 404 fell back to logo).
   if (entry?.cover) return entry.cover;
-  if (post.imageUrl && post.imageUrl.trim()) {
-    return { src: post.imageUrl, alt: post.title, caption: 'Foto ilustrativa.' };
+  if (isValidCoverUrl(post.imageUrl)) {
+    return { src: post.imageUrl.trim(), alt: post.title, caption: 'Foto ilustrativa.' };
   }
-  return { src: '/images/logo_alb_preto.jpg', alt: post.title, caption: 'Além do Bilhão.' };
+  // Guard (Allan, 25 Dec 2026): no valid cover means NO hero image.
+  // The brand logo must never render as the article photo again.
+  return null;
 }
 
 export function withArticleImage(post: Post): Post {
-  return { ...post, imageUrl: resolveArticleImage(post).src };
+  return { ...post, imageUrl: resolveArticleImage(post)?.src || '' };
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -76,7 +84,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export function enrichArticleHtml(post: Post, related: Post[]): string {
   const html = post.content || '';
   if (html.includes('alb-inline-figure')) return html;
-  const images = (ARTICLE_MEDIA[post.slug]?.internal || []).filter((i) => i.src !== resolveArticleImage(post).src || post.slug.startsWith('consulado'));
+  const images = (ARTICLE_MEDIA[post.slug]?.internal || []).filter((i) => i.src !== resolveArticleImage(post)?.src || post.slug.startsWith('consulado'));
   const parts = html.split(/(<\/p>)/i);
   // parts alterna texto e </p>; conta parágrafos fechados
   let paragraphs = 0;

@@ -201,7 +201,7 @@ export function AfterReelsNewsList({
                   {/* Left Column: Rectangular Image wrapper exactly as in mockup */}
                   <div className="md:col-span-4 relative aspect-[6/4] rounded-lg overflow-hidden bg-luxury-gray-950 border border-luxury-gray-900 shrink-0 select-none">
                     <img 
-                      src={post.imageUrl || 'https://picsum.photos/id/1070/600/400'} 
+                      src={post.imageUrl || undefined} 
                       alt="" 
                       className="w-full h-full object-cover transition duration-500 group-hover:scale-101 filter brightness-[0.85] group-hover:brightness-[1]"
                       referrerPolicy="no-referrer"

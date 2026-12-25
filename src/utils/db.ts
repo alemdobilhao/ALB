@@ -686,11 +686,10 @@ export function handleImageError(e: any) {
   if (target.dataset.fallbackTriggered) return;
   target.dataset.fallbackTriggered = "true";
   
-  // Deterministic branded fallback: never a random unrelated photo.
-  target.src = '/images/logo_alb_preto.jpg';
-  
-  // Remove referrerpolicy attribute to bypass any restrictions
-  target.removeAttribute('referrerpolicy');
+  // Guard (Allan, 25 Dec 2026): a broken cover disappears.
+  // Never swap in the brand logo or a random unrelated photo.
+  target.style.visibility = 'hidden';
+  target.removeAttribute('src');
 }
 
 // === BRANDED CONTENT LEADS ===

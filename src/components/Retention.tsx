@@ -99,7 +99,7 @@ export function MostReadAndSeries({ post, allPosts, onNavigate }: { post: Post; 
           <div className="mt-4 space-y-2">
             {seriesPosts.map((p) => (
               <button key={p.id} type="button" disabled={p.slug === post.slug} onClick={() => onNavigate('article', p.slug)} className="group flex w-full items-center gap-3 rounded-xl border border-luxury-gray-200 p-2 text-left transition enabled:hover:border-gold-400 disabled:opacity-70">
-                <img src={p.imageUrl} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
+                <img src={p.imageUrl || undefined} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-lg object-cover" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
                 <span className="min-w-0 flex-1 text-sm font-bold leading-snug text-neutral-900 group-hover:text-gold-400">{p.title}{p.slug === post.slug ? ' · você está aqui' : ''}</span>
                 <ChevronRight size={16} className="shrink-0 text-gold-400" />
               </button>

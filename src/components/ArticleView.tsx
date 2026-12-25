@@ -235,20 +235,24 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           </div>
         </div>
 
-        {/* IMAGE COVER CONTAINER */}
-        <div className="w-full relative overflow-hidden rounded-xl border border-luxury-gray-200 shadow-md mb-10 bg-luxury-gray-150">
-          <img
-            src={heroImage.src}
-            alt={heroImage.alt}
-            width={1280}
-            height={720}
-            fetchPriority="high"
-            className="aspect-[16/9] w-full object-cover"
-            referrerPolicy="no-referrer"
-            onError={handleImageError}
-          />
-        </div>
-        <p className="-mt-7 mb-10 text-xs leading-relaxed text-luxury-gray-400">{heroImage.caption}</p>
+        {/* IMAGE COVER CONTAINER: only with a real cover, never the logo */}
+        {heroImage && (
+          <>
+            <div className="w-full relative overflow-hidden rounded-xl border border-luxury-gray-200 shadow-md mb-10 bg-luxury-gray-150">
+              <img
+                src={heroImage.src}
+                alt={heroImage.alt}
+                width={1280}
+                height={720}
+                fetchPriority="high"
+                className="aspect-[16/9] w-full object-cover"
+                referrerPolicy="no-referrer"
+                onError={handleImageError}
+              />
+            </div>
+            <p className="-mt-7 mb-10 text-xs leading-relaxed text-luxury-gray-400">{heroImage.caption}</p>
+          </>
+        )}
 
         {/* DOUBLE COLUMN LAYOUT: SIDEBAR ACTIONS + RICH WEB CONTENT */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">

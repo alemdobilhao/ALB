@@ -322,6 +322,11 @@ export default function AdminPanel({ onNavigate, initialTab = 'dashboard' }: Adm
       return;
     }
 
+    if ((editingPost.status || 'draft') === 'published' && (!String(editingPost.imageUrl || '').trim() || /logo_alb/i.test(String(editingPost.imageUrl)))) {
+      alert('Matéria publicada precisa de foto de capa real. O logo não pode ser capa. Preencha a URL da imagem antes de publicar.');
+      return;
+    }
+
     if (!hasPostPermission(editingPost, editingPost.id ? 'edit' : 'create')) {
       alert('Seu nível administrativo (Autor) não permite publicar ou alterar este artigo.');
       return;

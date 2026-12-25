@@ -197,7 +197,7 @@ export function EditorialAttachedFeed({
               {/* Image thumbnail Column */}
               <div className="md:col-span-4 relative aspect-[4/3] rounded-lg overflow-hidden shrink-0 border border-luxury-gray-200/60">
                 <img 
-                  src={post.imageUrl || 'https://picsum.photos/id/1070/600/400'} 
+                  src={post.imageUrl || undefined} 
                   alt={post.title} 
                   className="w-full h-full object-cover group-hover:scale-102 transition duration-500"
                   referrerPolicy="no-referrer"
@@ -274,7 +274,7 @@ export function EditorialAttachedFeed({
             >
               <div className="aspect-[16/10] w-full relative overflow-hidden">
                 <img 
-                  src={popularHighlight.imageUrl || 'https://picsum.photos/id/1070/600/400'} 
+                  src={popularHighlight.imageUrl || undefined} 
                   alt="" 
                   className="w-full h-full object-cover group-hover:scale-101 transition duration-500"
                   referrerPolicy="no-referrer"

@@ -106,6 +106,12 @@ function validatePost(body) {
   if (body.status && !["draft", "published"].includes(body.status)) errors.push("status");
   if (body.tags && (!Array.isArray(body.tags) || body.tags.some((t) => typeof t !== "string"))) errors.push("tags");
   if (!isHttpUrl(body.imageUrl)) errors.push("imageUrl");
+  // Guard (Allan, 25 Dec 2026): published article must carry a real cover.
+  // Empty image_url or the brand logo as cover is rejected at write time.
+  if (body.status === "published") {
+    const cover = String(body.imageUrl || "").trim();
+    if (!cover || /logo_alb/i.test(cover)) errors.push("imageUrl_required_for_published");
+  }
   if (!isHttpUrl(body.videoUrl)) errors.push("videoUrl");
   return errors;
 }
@@ -2469,7 +2475,8 @@ function handleColumnistPhoto(res, route) {
 
 const escHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const stripTags = (s) => String(s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-const postImage = (p) => SEO_IMAGE_FALLBACKS[p.slug] || p.image_url || `${SITE}/images/logo_alb_preto.jpg`;
+const isValidCover = (u) => Boolean(String(u || "").trim()) && !/logo_alb/i.test(String(u));
+const postImage = (p) => SEO_IMAGE_FALLBACKS[p.slug] || (isValidCover(p.image_url) ? p.image_url : null);
 const isLive = (p) => p.status === "published" && (!p.published_at || new Date(p.published_at).getTime() <= Date.now());
 // Social preview image (Allan, 24 Dec 2026): every shared article link must
 // open in WhatsApp/Facebook/X/LinkedIn like a big portal card, with the
@@ -2486,7 +2493,7 @@ async function handleSocialImage(res, rawSlug) {
   if (slug && slug !== "home") {
     const { posts } = await fetchSeoData();
     const post = posts.find((p) => p.slug === slug);
-    if (post) source = postImage(post);
+    if (post) source = postImage(post) || source;
   }
   const absoluteSource = source.startsWith("/") ? `${SITE}${source}` : source;
   try {
@@ -2605,7 +2612,7 @@ async function handleSeoArticle(req, res, slug) {
       <h1>${escHtml(post.title)}</h1>
       <p>${escHtml(post.summary || "")}</p>
       <p>Por <strong>Allan Lucas</strong>${post.published_at ? ` · <time datetime="${escHtml(post.published_at)}">${escHtml(new Date(post.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }))}</time>` : ""} · ${post.reading_time || 3} min de leitura</p>
-      <figure><img src="${escHtml(image)}" alt="${escHtml(post.title)}" width="1280" height="720" style="width:100%;height:auto" /></figure>
+      ${image ? `<figure><img src="${escHtml(image)}" alt="${escHtml(post.title)}" width="1280" height="720" style="width:100%;height:auto" /></figure>` : ""}
       ${post.content || ""}
       <aside><h2>Leia também</h2><ul>${related.map((r) => `<li><a href="/article/${escHtml(r.slug)}">${escHtml(r.title)}</a></li>`).join("")}</ul></aside>
     </article>
@@ -2636,7 +2643,7 @@ async function handleSeoArticle(req, res, slug) {
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
     title: `${post.title} | Além do Bilhão`, description, canonical,
-    image: socialImage, imageAlt: post.title, preloadImage: image, author: "Allan Lucas",
+    image: socialImage, imageAlt: post.title, preloadImage: image || "", author: "Allan Lucas",
     type: "article", jsonLd, bodyHtml, noindex: !isLive(post),
     publishedAt: post.published_at || "", modifiedAt: post.published_at || "",
     section: category?.name || "", tags: post.tags || [],
@@ -2657,7 +2664,7 @@ async function handleSeoCategory(req, res, slug) {
     title: `${name} | Além do Bilhão`,
     description: category?.description || `Matérias de ${name} no Além do Bilhão: leitura fria do jogo do capital.`,
     canonical, image: socialImageUrl(list[0]?.slug || "home"),
-    imageAlt: list[0]?.title || "Além do Bilhão", preloadImage: list[0] ? postImage(list[0]) : "",
+    imageAlt: list[0]?.title || "Além do Bilhão", preloadImage: list[0] ? (postImage(list[0]) || "") : "",
     noindex: !category, bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name, url: canonical, publisher: orgLd, inLanguage: "pt-BR" }],
   }));
@@ -2677,7 +2684,7 @@ async function handleSitemap(res, newsOnly = false) {
     <loc>${SITE}/article/${escHtml(p.slug)}</loc>
     <lastmod>${escHtml(p.published_at || p.created_at)}</lastmod>
     <changefreq>daily</changefreq><priority>0.9</priority>
-    <image:image><image:loc>${escHtml(postImage(p))}</image:loc><image:title>${escHtml(p.title)}</image:title></image:image>${newsOnly ? `
+    ${postImage(p) ? `<image:image><image:loc>${escHtml(postImage(p))}</image:loc><image:title>${escHtml(p.title)}</image:title></image:image>` : ""}${newsOnly ? `
     <news:news><news:publication><news:name>Além do Bilhão</news:name><news:language>pt</news:language></news:publication><news:publication_date>${escHtml(p.published_at)}</news:publication_date><news:title>${escHtml(p.title)}</news:title>${category ? `<news:genres>${escHtml(category.name)}</news:genres>` : ""}</news:news>` : ""}
   </url>`);
   }
@@ -2695,7 +2702,7 @@ async function handleFeed(res) {
       <description>${escHtml(p.summary || stripTags(p.content).slice(0, 300))}</description>
       <pubDate>${new Date(p.published_at || p.created_at).toUTCString()}</pubDate>
       <author>contatoalemdobilhao@gmail.com (Allan Lucas)</author>
-      <enclosure url="${escHtml(postImage(p))}" type="image/jpeg" />
+      ${postImage(p) ? `<enclosure url="${escHtml(postImage(p))}" type="image/jpeg" />` : ""}
     </item>`).join("\n");
   res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
