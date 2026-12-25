@@ -11,7 +11,9 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "audit:covers": "node scripts/audit-covers.mjs",
-    "test:covers": "node scripts/audit-covers.mjs --self-test"
+    "test:covers": "node scripts/audit-covers.mjs --self-test",
+    "audit:og": "node scripts/audit-og.mjs",
+    "test:og": "node scripts/audit-og.mjs --self-test"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
