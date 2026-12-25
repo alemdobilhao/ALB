@@ -343,7 +343,8 @@ export function incrementPostViews(postId: string) {
   if (index !== -1) {
     posts[index].views += 1;
     saveTable(KEYS.POSTS, posts);
-    syncPostToSupabase(posts[index]);
+    // Sem syncPostToSupabase: escrita pública é bloqueada por RLS e o
+    // incremento real é do servidor em POST /api/analytics/view.
 
     // Also increment global daily charts
     incrementDailyAnalytics();

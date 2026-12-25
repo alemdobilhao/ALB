@@ -12,6 +12,7 @@
 // Writes require BLOG_ADMIN_TOKEN and use SUPABASE_SECRET_KEY server-side
 // only. The secret key bypasses RLS, so it must never reach the browser,
 // a VITE_ variable, the repository or chat. No generic SQL endpoint.
+//   POST   /api/analytics/view           pageview + posts.views (sem admin/bot)
 //   GET    /api/ticker
 import { createClient } from "@supabase/supabase-js";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
@@ -2698,6 +2699,43 @@ async function handleFeed(res) {
   return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n    <title>Além do Bilhão</title>\n    <link>${SITE}</link>\n    <description>Leitura fria do jogo do capital: poder, geopolítica e bilionários.</description>\n    <language>pt-BR</language>\n${items}\n  </channel></rss>`);
 }
 
+
+// --- ANALYTICS / VIEWS ---
+// Contagem no servidor: grava alb_pageviews e incrementa posts.views via
+// RPC security-definer log_pageview (sql/analytics-views.sql), que funciona
+// com a chave anon sem abrir escrita pública nas tabelas. Sem a RPC criada,
+// responde counted:false com o motivo, sem quebrar a leitura.
+const BOT_UA = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegram|discord|preview|headless|lighthouse|pingdom|uptimerobot/i;
+const viewRate = new Map(); // ip+slug -> timestamp, best-effort por instância
+
+async function handleAnalyticsView(req, res) {
+  const body = parseBody(req);
+  const path = String(body.path || "/").slice(0, 300);
+  const slug = body.slug ? String(body.slug).slice(0, 200) : null;
+  const referrer = body.referrer ? String(body.referrer).slice(0, 500) : null;
+  const ua = String(req.headers?.["user-agent"] || "");
+  if (path.startsWith("/admin")) return res.status(200).json({ counted: false, reason: "admin_route" });
+  if (!ua || BOT_UA.test(ua)) return res.status(200).json({ counted: false, reason: "bot" });
+  if (!supabase) return res.status(200).json({ counted: false, reason: "supabase_unconfigured" });
+
+  const ip = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
+  const rateKey = `${ip}|${slug || path}`;
+  const now = Date.now();
+  if (viewRate.has(rateKey) && now - viewRate.get(rateKey) < 60_000) {
+    return res.status(200).json({ counted: false, reason: "rate_limited" });
+  }
+  viewRate.set(rateKey, now);
+  if (viewRate.size > 5000) viewRate.clear();
+
+  const { data, error } = await supabase.rpc("log_pageview", {
+    p_path: path, p_slug: slug, p_referrer: referrer,
+  });
+  if (error) {
+    return res.status(200).json({ counted: false, reason: "rpc_missing_or_error", detail: error.message });
+  }
+  return res.status(200).json({ counted: true, views: data ?? null });
+}
+
 export default async function handler(req, res) {
   const segments = Array.isArray(req.query.path)
     ? req.query.path
@@ -2728,6 +2766,7 @@ export default async function handler(req, res) {
   if (method === "POST" && route === "instagram/import") return handleInstagramImport(req, res);
   if (method === "GET" && route === "ticker") return handleTicker(res);
   if (method === "POST" && route === "tts") return handleTts(req, res);
+  if (method === "POST" && route === "analytics/view") return handleAnalyticsView(req, res);
 
   return res.status(404).json({ error: `Rota não encontrada: ${method} /api/${route}` });
 }
