@@ -47,6 +47,10 @@ export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
     cover: { src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/R%C3%A8veillon_2013_%288333332944%29.jpg/1280px-R%C3%A8veillon_2013_%288333332944%29.jpg', alt: 'Fogos do Réveillon em Copacabana, no Rio de Janeiro', caption: 'Fogos do Réveillon em Copacabana. Foto: Leandro Neumann Ciuffo, CC BY 2.0, via Wikimedia Commons.' },
     internal: [],
   },
+  'esposa-bezos-barrada-3-quilos-voltou-pilotando': {
+    cover: { src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg?width=1280', alt: 'Lauren Sánchez ao lado de Jeff Bezos em evento público', caption: 'Lauren Sánchez e Jeff Bezos. Foto: Number 10, CC BY 2.0, via Wikimedia Commons.' },
+    internal: [],
+  },
   'inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta': {
     internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg/1280px-Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg', alt: 'Corredor de supermercado no Brasil', caption: 'Alimentação e bebidas puxaram a inflação de dezembro. Foto ilustrativa: Wikimedia Commons, CC BY-SA 4.0.' }],
   },

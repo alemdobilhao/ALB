@@ -621,6 +621,8 @@ const SEO_IMAGE_FALLBACKS = {
   "festa-tesla-austin-polvo-fogo-robo-papai-noel": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Gigafactory_Texas_Building_1_June_2022.jpg/1280px-Gigafactory_Texas_Building_1_June_2022.jpg",
   "banco-nacional-quebrado-lucrou-62-bilhoes-btg": "https://commons.wikimedia.org/wiki/Special:FilePath/Andre_Esteves.jpg?width=1280",
   "copacabana-palace-reveillon-5950-dormir-186-mil": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/R%C3%A8veillon_2013_%288333332944%29.jpg/1280px-R%C3%A8veillon_2013_%288333332944%29.jpg",
+  "casas-bahia-perde-447-bilhoes-propoe-desconto-80-credores": "https://commons.wikimedia.org/wiki/Special:FilePath/Fachada_de_uma_loja_Casas_Bahia_em_S%C3%A3o_Louren%C3%A7o,_Minas_Gerais.jpg?width=1280",
+  "esposa-bezos-barrada-3-quilos-voltou-pilotando": "https://commons.wikimedia.org/wiki/Special:FilePath/Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg?width=1280",
 };
 
 // Brand logo (Allan, 24 Dec 2026): black "Além do bilhão" on white, replacing
