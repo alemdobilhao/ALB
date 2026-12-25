@@ -13,6 +13,10 @@
       "destination": "/api/index?path=images/logo_alb_preto.jpg"
     },
     {
+      "source": "/images/alemdobilhao-chef-cobranca-925-undecilhoes-nik-boyle-capa.jpg",
+      "destination": "/api/index?path=images/alemdobilhao-chef-cobranca-925-undecilhoes-nik-boyle-capa.jpg"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/index?path=sitemap.xml"
     },

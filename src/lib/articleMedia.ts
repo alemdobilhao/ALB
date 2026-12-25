@@ -51,6 +51,10 @@ export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
     cover: { src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg?width=1280', alt: 'Lauren Sánchez ao lado de Jeff Bezos em evento público', caption: 'Lauren Sánchez e Jeff Bezos. Foto: Number 10, CC BY 2.0, via Wikimedia Commons.' },
     internal: [],
   },
+  'chef-cobranca-925-undecilhoes-sinal-menos-cornwall': {
+    cover: { src: 'https://alemdobilhao.com/images/alemdobilhao-chef-cobranca-925-undecilhoes-nik-boyle-capa.jpg', alt: 'Chef Nik Boyle segurando a notificação de cobrança do Cornwall Council', caption: 'Nik Boyle com a notificação de 925 undecilhões de libras. Foto: Cornwall Live.' },
+    internal: [{ src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lys_Kernow_2023.jpg?width=1280', alt: 'Sede do Cornwall Council, Lys Kernow, em Truro', caption: 'Lys Kernow, sede do Cornwall Council. Foto: NachoVy, Wikimedia Commons, CC BY-SA 4.0.' }],
+  },
   'inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta': {
     internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg/1280px-Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg', alt: 'Corredor de supermercado no Brasil', caption: 'Alimentação e bebidas puxaram a inflação de dezembro. Foto ilustrativa: Wikimedia Commons, CC BY-SA 4.0.' }],
   },
