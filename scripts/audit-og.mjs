@@ -42,11 +42,19 @@ export function judgeCard({ slug, headStatus, headType, getStatus, getType, byte
   return problems;
 }
 
+async function fetchRetry(url, opts) {
+  let lastErr;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try { return await fetch(url, opts); } catch (err) { lastErr = err; await new Promise((r) => setTimeout(r, 800 * (attempt + 1))); }
+  }
+  throw lastErr;
+}
+
 async function fetchCard(base, slug) {
   const url = `${base}/og/${slug}.jpg`;
   const headers = { 'User-Agent': 'WhatsApp/2.0 ALB-OG-Audit' };
-  const head = await fetch(url, { method: 'HEAD', headers });
-  const get = await fetch(url, { headers });
+  const head = await fetchRetry(url, { method: 'HEAD', headers });
+  const get = await fetchRetry(url, { headers });
   const buf = Buffer.from(await get.arrayBuffer());
   return {
     slug,
@@ -72,7 +80,7 @@ async function main() {
     return;
   }
   const base = arg.replace(/\/$/, '');
-  const sitemap = await (await fetch(`${base}/sitemap.xml`, { headers: { 'User-Agent': 'ALB-OG-Audit' } })).text();
+  const sitemap = await (await fetchRetry(`${base}/sitemap.xml`, { headers: { 'User-Agent': 'ALB-OG-Audit' } })).text();
   const slugs = [...sitemap.matchAll(/\/article\/([^<]+)<\/loc>/g)].map((m) => m[1]);
   const cards = [];
   for (const slug of [...slugs, 'home']) cards.push(await fetchCard(base, slug));
