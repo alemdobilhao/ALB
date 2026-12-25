@@ -620,6 +620,7 @@ const SEO_IMAGE_FALLBACKS = {
   "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Trancoso%2C_Porto_Seguro%2C_Bahia_Brazil.jpg",
   "festa-tesla-austin-polvo-fogo-robo-papai-noel": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Gigafactory_Texas_Building_1_June_2022.jpg/1280px-Gigafactory_Texas_Building_1_June_2022.jpg",
   "banco-nacional-quebrado-lucrou-62-bilhoes-btg": "https://commons.wikimedia.org/wiki/Special:FilePath/Andre_Esteves.jpg?width=1280",
+  "copacabana-palace-reveillon-5950-dormir-186-mil": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/R%C3%A8veillon_2013_%288333332944%29.jpg/1280px-R%C3%A8veillon_2013_%288333332944%29.jpg",
 };
 
 // Brand logo (Allan, 24 Dec 2026): black "Além do bilhão" on white, replacing
@@ -2466,7 +2467,7 @@ function handleColumnistPhoto(res, route) {
 
 const escHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const stripTags = (s) => String(s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-const postImage = (p) => p.image_url || SEO_IMAGE_FALLBACKS[p.slug] || `${SITE}/images/logo_alb_preto.jpg`;
+const postImage = (p) => SEO_IMAGE_FALLBACKS[p.slug] || p.image_url || `${SITE}/images/logo_alb_preto.jpg`;
 const isLive = (p) => p.status === "published" && (!p.published_at || new Date(p.published_at).getTime() <= Date.now());
 // Social preview image (Allan, 24 Dec 2026): every shared article link must
 // open in WhatsApp/Facebook/X/LinkedIn like a big portal card, with the

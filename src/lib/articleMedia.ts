@@ -43,6 +43,10 @@ export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
     cover: { src: wm('Andre Esteves.jpg'), alt: 'André Esteves, controlador do BTG Pactual', caption: 'André Esteves, do BTG Pactual. Foto: LSP Luiz Prado, Wikimedia Commons, CC BY-SA 2.0.' },
     internal: [{ src: wm('São Paulo city 03.jpg'), alt: 'Avenida Faria Lima, em São Paulo', caption: 'Avenida Faria Lima, centro financeiro de São Paulo. Foto ilustrativa: Wilfredo Rodríguez, Wikimedia Commons, CC0.' }],
   },
+  'copacabana-palace-reveillon-5950-dormir-186-mil': {
+    cover: { src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/R%C3%A8veillon_2013_%288333332944%29.jpg/1280px-R%C3%A8veillon_2013_%288333332944%29.jpg', alt: 'Fogos do Réveillon em Copacabana, no Rio de Janeiro', caption: 'Fogos do Réveillon em Copacabana. Foto: Leandro Neumann Ciuffo, CC BY 2.0, via Wikimedia Commons.' },
+    internal: [],
+  },
   'inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta': {
     internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg/1280px-Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg', alt: 'Corredor de supermercado no Brasil', caption: 'Alimentação e bebidas puxaram a inflação de dezembro. Foto ilustrativa: Wikimedia Commons, CC BY-SA 4.0.' }],
   },
@@ -50,15 +54,16 @@ export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
 
 export function resolveArticleImage(post: Post): ArticleImage {
   const entry = ARTICLE_MEDIA[post.slug];
-  if (post.imageUrl && post.imageUrl.trim()) {
-    return { src: post.imageUrl, alt: entry?.cover?.alt || post.title, caption: entry?.cover?.caption || 'Foto ilustrativa.' };
-  }
+  // Curated cover wins: a stored image_url can be broken (Palace 404 fell back to logo).
   if (entry?.cover) return entry.cover;
+  if (post.imageUrl && post.imageUrl.trim()) {
+    return { src: post.imageUrl, alt: post.title, caption: 'Foto ilustrativa.' };
+  }
   return { src: '/images/logo_alb_preto.jpg', alt: post.title, caption: 'Além do Bilhão.' };
 }
 
 export function withArticleImage(post: Post): Post {
-  return post.imageUrl && post.imageUrl.trim() ? post : { ...post, imageUrl: resolveArticleImage(post).src };
+  return { ...post, imageUrl: resolveArticleImage(post).src };
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
