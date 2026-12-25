@@ -1,6 +1,8 @@
 import {StrictMode, Component, ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import { Analytics } from '@vercel/analytics/react';
+import { analyticsBeforeSend, initAnalyticsExclusion } from './lib/analytics';
 import './index.css';
 
 class ErrorBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
@@ -30,11 +32,13 @@ class ErrorBoundary extends Component<{children: ReactNode}, {failed: boolean}> 
   }
 }
 
+initAnalyticsExclusion();
 const rootEl = document.getElementById('root')!;
 createRoot(rootEl).render(
   <StrictMode>
     <ErrorBoundary>
       <App />
+      <Analytics beforeSend={analyticsBeforeSend} />
     </ErrorBoundary>
   </StrictMode>,
 );

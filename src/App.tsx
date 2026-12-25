@@ -33,6 +33,7 @@ import {
   Calendar,
   Clock
 } from 'lucide-react';
+import { trackPageView } from './lib/analytics';
 
 let categoryNameCache: Record<string,string> = {};
 export default function App() {
@@ -133,6 +134,15 @@ export default function App() {
       window.removeEventListener('supabase-sync-completed', handleSyncComplete);
     };
   }, []);
+
+  // Pageview próprio (alb_pageviews); matéria conta no ArticleView com slug.
+  useEffect(() => {
+    if (view === 'article' || view.startsWith('admin')) return;
+    const path = view === 'category' && viewParam ? `/category/${viewParam}`
+      : view === 'columnist' && viewParam ? `/colunas/${viewParam}`
+      : view === 'branded-content' ? '/branded-content' : '/';
+    trackPageView(path);
+  }, [view, viewParam]);
 
   const reloadDatasets = () => {
     setPosts(getPosts());

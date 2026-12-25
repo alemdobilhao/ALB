@@ -25,6 +25,7 @@ import ArticleAudioPlayer from './ArticleAudioPlayer';
 import InstagramEmbed from './InstagramEmbed';
 import ShareMenu from './ShareMenu';
 import { copyArticleLink, shareArticle, type SharePlatform } from '../lib/share';
+import { trackPageView } from '../lib/analytics';
 import { ReadingProgress, RetentionBox, MostReadAndSeries } from './Retention';
 import { resolveArticleImage, enrichArticleHtml, relatedPosts } from '../lib/articleMedia';
 import { 
@@ -78,6 +79,7 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
     
     // Register reading event
     incrementPostViews(post.id);
+    trackPageView(`/article/${post.slug}`, post.slug);
     
     const loadedComments = getComments(post.id);
     setComments(loadedComments);
