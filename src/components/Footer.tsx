@@ -4,59 +4,32 @@
  */
 
 import React, { useState } from 'react';
-import { Mail, Globe, Shield, ArrowRight, CheckCircle } from 'lucide-react';
+import { Mail, Globe, Shield } from 'lucide-react';
+import ReachNewsletterForm from './ReachNewsletterForm';
 
 interface FooterProps {
   onNavigate: (view: string, param?: string) => void;
 }
 
 export default function Footer({ onNavigate }: FooterProps) {
-  const [emailInput, setEmailInput] = useState('');
-  const [success, setSuccess] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [activeInfo, setActiveInfo] = useState<string | null>(null);
-
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim()) return;
-    setNotice(null);
-    try {
-      const r = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailInput.trim(), source: 'footer' }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (r.ok && data.success) {
-        setSuccess(true);
-        setEmailInput('');
-      } else if (data.code === 'newsletter_not_configured') {
-        // Sem provedor ligado, não fingimos captura.
-        setNotice('As inscrições abrem em breve, com confirmação em duas etapas. Enquanto isso, acompanhe pelo RSS e pelos hubs.');
-      } else {
-        setNotice(data.error || 'Não foi possível registrar agora. Tente novamente.');
-      }
-    } catch {
-      setNotice('Não foi possível registrar agora. Tente novamente.');
-    }
-  };
 
   return (
     <footer id="main-footer" className="bg-luxury-gray-950 border-t border-luxury-gray-900 text-luxury-gray-400 font-sans mt-auto">
-      
+
       {/* 1. NEWSLETTER BRIEF AND LOGO HERO SECTION */}
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 border-b border-luxury-gray-900">
         <div className="lg:col-span-5 flex flex-col gap-4">
           <div className="flex items-center select-none h-16 md:h-20">
-            <img 
-              src="/images/logo_alb_preto.jpg" 
-              alt="Além do Bilhão" 
+            <img
+              src="/images/logo_alb_preto.jpg"
+              alt="Além do Bilhão"
               className="h-full w-auto object-contain bg-white rounded-md px-3 py-2"
               referrerPolicy="no-referrer"
             />
           </div>
           <p className="text-sm text-luxury-gray-400 font-sans leading-relaxed tracking-wide">
-            O principal veículo jornalístico focado no ecossistema de alta performance empresarial, 
+            O principal veículo jornalístico focado no ecossistema de alta performance empresarial,
             estratégias de investimentos institucionais, novas vertentes de tecnologia disruptiva, capital de risco e liderança executiva na América Latina.
           </p>
           <div className="flex items-center gap-4 text-xs font-mono text-gold-400 mt-2">
@@ -72,49 +45,25 @@ export default function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        {/* Dynamic Interactive Newsletter Forms */}
+        {/* Newsletter Hostinger Reach, com double opt-in do provedor */}
         <div className="lg:col-span-7 flex flex-col justify-center bg-luxury-gray-900/50 p-6 md:p-8 rounded-xl border border-luxury-gray-850">
           <div className="flex items-center gap-2 text-gold-400 font-serif font-medium text-lg mb-2">
             <Mail size={18} className="text-gold-500" />
             <span>Newsletter Exclusiva do Além do Bilhão</span>
           </div>
           <p className="text-xs text-luxury-gray-300 mb-6 leading-relaxed">
-            Receba diretamente em seu e-mail corporativo os principais relatórios estratégicos de mercado, as movimentações de M&A brasileiras e insights de investidores qualificados.
+            Receba diretamente em seu e-mail os principais relatórios estratégicos de mercado, as movimentações de M&amp;A brasileiras e insights de investidores qualificados.
           </p>
-
-          {success ? (
-            <div className="flex items-center gap-2.5 bg-gold-950/40 border border-gold-600/50 rounded-lg p-4 text-xs text-gold-200 animate-fadeIn">
-              <CheckCircle size={16} className="text-gold-500 shrink-0" />
-              <span>Inscrição registrada. Confirme no e-mail que enviamos para ativar.</span>
-            </div>
-          ) : (
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3">
-              <input
-                id="inp-newsletter-email"
-                type="email"
-                required
-                placeholder="Insira seu e-mail executivo corporativo..."
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                className="flex-1 bg-luxury-gray-950 border border-luxury-gray-800 focus:border-gold-500 rounded text-xs text-neutral-900 px-4 py-3 outline-none transition font-sans placeholder-luxury-gray-500"
-              />
-              <button
-                id="btn-newsletter-submit"
-                type="submit"
-                className="bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold px-6 py-3 rounded text-xs uppercase tracking-wider transition duration-300 flex items-center justify-center gap-1.5 shrink-0"
-              >
-                <span>Inscrever-se</span>
-                <ArrowRight size={13} />
-              </button>
-            </form>
-          )}
-          {notice && <p role="status" className="mt-3 text-xs leading-relaxed text-luxury-gray-300">{notice} <a href="/feed.xml" className="underline font-bold">RSS</a> · <a href="/hubs" className="underline font-bold">Hubs</a></p>}
+          <ReachNewsletterForm />
+          <p className="mt-3 text-xs leading-relaxed text-luxury-gray-300">
+            Inscrição com confirmação em duas etapas: depois de enviar, confirme no e-mail que você receber. Sem confirmação, você não entra na lista. Veja a <a href="/privacidade" className="underline font-bold">política de privacidade</a>.
+          </p>
         </div>
       </div>
 
       {/* 2. SITEMAP/ROBOTS DIRECT LINKS */}
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-[13px] md:text-sm border-b border-luxury-gray-900">
-        
+
         {/* Col 1: Editorial */}
         <div className="flex flex-col gap-3">
           <h4 className="text-gold-400 font-serif font-semibold tracking-wider uppercase text-[10px]">Portal de Notícias</h4>
@@ -142,20 +91,20 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div className="flex flex-col gap-3">
           <h4 className="text-gold-400 font-serif font-semibold tracking-wider uppercase text-[10px]">Mecanismos de busca (SEO)</h4>
           <ul className="flex flex-col gap-2 font-medium font-mono text-[11px]">
-            <li 
+            <li
               onClick={() => setActiveInfo('sitemap')}
               className="hover:text-neutral-900 cursor-pointer transition flex items-center gap-1 filter grayscale active:grayscale-0"
             >
               <span>/sitemap.xml</span>
             </li>
-            <li 
+            <li
               onClick={() => setActiveInfo('robots')}
               className="hover:text-neutral-900 cursor-pointer transition flex items-center gap-1"
             >
               <span>/robots.txt</span>
             </li>
             <li className="text-luxury-gray-500">Schema.org Article Integrado</li>
-            <li className="text-luxury-gray-500">OpenGraph & Social Metas</li>
+            <li className="text-luxury-gray-500">OpenGraph &amp; Social Metas</li>
           </ul>
         </div>
 
@@ -172,8 +121,8 @@ export default function Footer({ onNavigate }: FooterProps) {
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between text-[10px] text-luxury-gray-650 font-mono">
         <span>
           © 2026 Além do Bilhão. Todos os direitos reservados.
-          <span 
-            onClick={() => onNavigate('admin-login')} 
+          <span
+            onClick={() => onNavigate('admin-login')}
             className="ml-1.5 opacity-30 hover:opacity-100 text-luxury-gray-700 hover:text-gold-550 cursor-pointer transition duration-300 inline-block align-middle select-none text-[8px]"
             title="Sindicado"
           >
@@ -181,7 +130,7 @@ export default function Footer({ onNavigate }: FooterProps) {
           </span>
         </span>
         <div className="flex items-center gap-4 mt-2 md:mt-0">
-          <span className="hover:text-luxury-gray-400 cursor-pointer transition">Política de Privacidade</span>
+          <a href="/privacidade" className="hover:text-luxury-gray-400 transition">Política de Privacidade</a>
           <span>•</span>
           <span className="hover:text-luxury-gray-400 cursor-pointer transition">Termos de Uso Corporativo</span>
         </div>
@@ -194,21 +143,21 @@ export default function Footer({ onNavigate }: FooterProps) {
               <span className="text-neutral-900 text-sm font-bold tracking-tight uppercase">
                 {activeInfo === 'sitemap' ? 'Sitemap XML Automático' : 'Robots.txt Schema'}
               </span>
-              <button 
+              <button
                 onClick={() => setActiveInfo(null)}
                 className="text-luxury-gray-400 hover:text-neutral-900 text-xs px-2.5 py-1.5 rounded bg-luxury-gray-950 transition font-mono border border-luxury-gray-800"
               >
                 Fechar
               </button>
             </div>
-            
+
             <div className="text-xs text-emerald-400 font-mono leading-relaxed whitespace-pre bg-luxury-gray-950 p-4 rounded-lg overflow-x-auto border border-luxury-gray-850 max-h-[180px]">
-              {activeInfo === 'sitemap' 
+              {activeInfo === 'sitemap'
                 ? `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>https://alemdobilhao.com.br/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n  <!-- URLs corporativas indexadas em tempo real -->\n</urlset>`
                 : `User-agent: *\nDisallow: /admin\nAllow: /\n\n# Sitemap indexation rule\nSitemap: https://alemdobilhao.com.br/sitemap.xml`
               }
             </div>
-            
+
             <p className="text-[10px] text-luxury-gray-400 leading-normal">
               Este arquivo de configuração é gerado dinamicamente pela infraestrutura SEO consolidada do portal Além do Bilhão para maximizar o alcance editorial orgânico no Google Search Console.
             </p>

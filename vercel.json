@@ -118,7 +118,7 @@
     },
     {
       "source": "/newsletter",
-      "destination": "/api/index?path=seo/newsletter"
+      "destination": "/newsletter.html"
     },
     {
       "source": "/favicon-32.png",
@@ -215,7 +215,7 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://www.instagram.com https://*.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; frame-src https://www.instagram.com https://*.googlesyndication.com https://*.doubleclick.net https://googleads.g.doubleclick.net; connect-src 'self' https:; media-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+          "value": "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://www.instagram.com https://*.googlesyndication.com https://cdn-reach.hostinger.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; frame-src https://www.instagram.com https://*.googlesyndication.com https://*.doubleclick.net https://googleads.g.doubleclick.net https://reach-forms.hostingerusercontent.com; connect-src 'self' https:; media-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https://reach-forms.hostingerusercontent.com https://reach.hostinger.com"
         }
       ]
     }
