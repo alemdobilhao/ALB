@@ -37,13 +37,18 @@ for (const path of articleUrls.slice(0, 40)) {
 check("articles srcset", srcsetArticles > 0, `${srcsetArticles}/${Math.min(articleUrls.length, 40)}`);
 check("videoobject present", videoObjects > 0, `${videoObjects} matérias com VideoObject`);
 
-const slug = articleUrls[0]?.split("/article/")[1];
-if (slug) {
-  const img = await get(`/img/${slug}/800x450.webp`, { method: "HEAD" });
-  check("derivative webp", img.status === 200 && (img.headers.get("content-type") || "").includes("webp"));
-  const big = await get(`/img/${slug}/1200x675.jpg`, { method: "HEAD" });
-  check("derivative 1200x675 jpg", big.status === 200 && (big.headers.get("content-type") || "").includes("jpeg"));
+// Amostra 5 capas: a Wikimedia limita o resizer por arquivo (429), então
+// uma capa pode cair no redirect da foto original sem quebrar a leitura.
+let webpOk = 0, jpgOk = 0;
+for (const path of articleUrls.slice(0, 5)) {
+  const slug = path.split("/article/")[1];
+  const img = await fetch(`${base}/img/${slug}/800x450.webp`, { method: "HEAD", redirect: "manual" });
+  if (img.status === 200 && (img.headers.get("content-type") || "").startsWith("image/")) webpOk += 1;
+  const big = await fetch(`${base}/img/${slug}/1200x675.jpg`, { method: "HEAD", redirect: "manual" });
+  if (big.status === 200 && (big.headers.get("content-type") || "").startsWith("image/")) jpgOk += 1;
 }
+check("derivative webp (amostra 5)", webpOk >= 4, `${webpOk}/5 derivadas diretas`);
+check("derivative 1200x675 jpg (amostra 5)", jpgOk >= 4, `${jpgOk}/5 derivadas diretas`);
 const fav = await get("/favicon-192.png", { method: "HEAD" });
 check("favicon png", fav.status === 200);
 const manifest = await get("/manifest.webmanifest");

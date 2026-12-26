@@ -7113,6 +7113,24 @@ async function handleImageDerivative(req, res, slug, file) {
   res.setHeader("Cache-Control", versioned
     ? "public, max-age=31536000, s-maxage=31536000, immutable"
     : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
+  // Resize ourselves first (sharp): the external resizer gets 429 from
+  // Wikimedia on exactly the newest covers. Weserv stays as fallback.
+  try {
+    const sharp = (await import("sharp")).default;
+    const original = await fetch(absoluteSource, { headers: { "User-Agent": "ALB-Image-Derivative" } });
+    if (original.ok) {
+      const input = Buffer.from(await original.arrayBuffer());
+      let pipeline = sharp(input).rotate().resize(w, h, { fit: "cover", position: OG_TOP_CROP.has(slug) ? "top" : "attention" });
+      pipeline = m[2] === "webp" ? pipeline.webp({ quality: 80 }) : pipeline.jpeg({ quality: 80, mozjpeg: true });
+      const image = await pipeline.toBuffer();
+      res.setHeader("Content-Type", m[2] === "webp" ? "image/webp" : "image/jpeg");
+      res.setHeader("Content-Length", String(image.length));
+      if (req.method === "HEAD") return res.status(200).end();
+      return res.status(200).send(image);
+    }
+  } catch (err) {
+    console.error("Sharp derivative failed, falling back:", err?.message || err);
+  }
   // Wikimedia rate-limits the resizer intermittently (429): retry once
   // without the attention crop, then once as JPEG, before giving up to
   // the original photo redirect.
