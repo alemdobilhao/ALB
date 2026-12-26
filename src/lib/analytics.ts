@@ -41,7 +41,7 @@ const counted = new Set<string>();
 export function trackPageView(path: string, slug?: string) {
   initAnalyticsExclusion();
   initGa4();
-  window.gtag?.('event', 'page_view', { page_path: path });
+  if (!analyticsExcluded(path)) window.gtag?.('event', 'page_view', { page_path: path });
   if (analyticsExcluded(path)) return;
   const key = slug ? `article:${slug}` : `path:${path}`;
   if (counted.has(key)) return;
@@ -67,17 +67,43 @@ export function trackPageView(path: string, slug?: string) {
 }
 
 
-// GA4 preparado: ativa somente com VITE_GA4_MEASUREMENT_ID configurado na
-// Vercel (ID da propriedade oficial) e consentimento registrado pelo leitor
-// em localStorage 'alb_consent' = 'granted'. Sem ID ou sem consentimento,
-// nenhum script do Google é carregado.
+// GA4 da propriedade oficial (conta contatoalemdobilhao@gmail.com).
+// ID público: vem de VITE_GA4_MEASUREMENT_ID na Vercel, com fallback no
+// código para o build nunca ficar sem tag. A tag só carrega depois do
+// consentimento do leitor ('alb_consent' = 'granted' no banner de cookies)
+// e nunca no aparelho do Allan/admin (analyticsExcluded). Sem consentimento
+// ou com recusa, nenhum script do Google é carregado.
+const GA4_FALLBACK_ID = 'G-XHXGGKVP0R';
+export const CONSENT_KEY = 'alb_consent';
+
+export function consentState(): 'granted' | 'denied' | null {
+  try {
+    const value = window.localStorage.getItem(CONSENT_KEY);
+    return value === 'granted' || value === 'denied' ? value : null;
+  } catch { return null; }
+}
+
+/** Aceitar no banner: registra, carrega a tag e conta a página atual. */
+export function grantConsent() {
+  try { window.localStorage.setItem(CONSENT_KEY, 'granted'); } catch {}
+  initGa4();
+  if (!analyticsExcluded()) {
+    window.gtag?.('event', 'page_view', { page_path: window.location.pathname });
+  }
+}
+
+/** Recusar no banner: registra e a tag nunca carrega neste aparelho. */
+export function denyConsent() {
+  try { window.localStorage.setItem(CONSENT_KEY, 'denied'); } catch {}
+}
+
 declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
 let ga4Started = false;
 export function initGa4() {
   if (ga4Started || analyticsExcluded()) return;
-  const id = (import.meta as any).env?.VITE_GA4_MEASUREMENT_ID as string | undefined;
-  if (!id || !/^G-[A-Z0-9]+$/.test(id)) return;
-  try { if (window.localStorage.getItem('alb_consent') !== 'granted') return; } catch { return; }
+  const id = ((import.meta as any).env?.VITE_GA4_MEASUREMENT_ID as string | undefined) || GA4_FALLBACK_ID;
+  if (!/^G-[A-Z0-9]+$/.test(id)) return;
+  if (consentState() !== 'granted') return;
   ga4Started = true;
   const script = document.createElement('script');
   script.async = true;

@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { Analytics } from '@vercel/analytics/react';
 import { analyticsBeforeSend, initAnalyticsExclusion } from './lib/analytics';
+import CookieConsent from './components/CookieConsent';
 import './index.css';
 
 class ErrorBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
@@ -38,6 +39,7 @@ createRoot(rootEl).render(
   <StrictMode>
     <ErrorBoundary>
       <App />
+      <CookieConsent />
       <Analytics beforeSend={analyticsBeforeSend} />
     </ErrorBoundary>
   </StrictMode>,
