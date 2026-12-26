@@ -73,7 +73,7 @@
       "destination": "/api/index?path=seo/category/ultimas-noticias"
     },
     {
-      "source": "/((?!api/|ads\\.txt$|robots\\.txt$|llms\\.txt$).*)",
+      "source": "/((?!api/|ads\\.txt$|robots\\.txt$|llms\\.txt$|seed-categorias-26dez\\.sql$).*)",
       "destination": "/index.html"
     }
   ]
