@@ -210,10 +210,14 @@ export default function App() {
         p.content.toLowerCase().includes(searchQuery.toLowerCase())
       );
 
-  const displayedPosts = view === 'category' 
+  const displayedPosts = view === 'category'
     ? searchedPosts.filter(p => {
         const cat = categories.find(c => c.slug === viewParam);
-        return p.categoryId === cat?.id;
+        if (!cat) return false;
+        if (p.categoryId === cat.id) return true;
+        const norm = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        const wanted = new Set([norm(cat.slug), norm(cat.name)]);
+        return (p.tags || []).some(t => wanted.has(norm(t)));
       })
     : searchedPosts;
 
@@ -683,7 +687,7 @@ export default function App() {
             {displayedPosts.length === 0 ? (
               <div className="text-center py-16 bg-luxury-gray-100 rounded-xl border border-dashed border-luxury-gray-200">
                 <p className="text-sm text-luxury-gray-400 font-serif italic">
-                  Não existem artigos de negócios publicados nesta categoria no momento.
+                  Esta seção está em preparação editorial. Acompanhe as últimas notícias do Além do Bilhão enquanto as primeiras matérias próprias não saem.
                 </p>
                 <button 
                   onClick={() => handleNavigate('home')}

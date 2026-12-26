@@ -7738,25 +7738,60 @@ async function handleSeoArticle(req, res, slug) {
   }));
 }
 
+const CATEGORY_EDITORIAL = {
+  economia: ["A economia no Além do Bilhão é lida pelo rastro do dinheiro: quem paga, quem recebe, quem assume o risco e quem fica com o ativo quando o ciclo vira. Inflação, juros, varejo, bancos e empresas em recuperação entram aqui com os números da disputa e a consequência para quem investe, empreende ou depende de crédito.", "Cada matéria separa fato, proposta e confirmação, cita a fonte raiz e mostra a conta por trás da manchete. O objetivo não é repetir o indicador do dia, é entender o que ele muda na alocação de capital e no poder de barganha de empresas, governos e famílias."],
+  geopolitica: ["Geopolítica aqui é o mapa onde capital e força se encontram: rotas marítimas, sanções, energia, tecnologia sensível e decisões de governos que alteram preços e alianças. O Além do Bilhão acompanha o fato, o interesse declarado e o interesse real de cada lado.", "As matérias desta seção ligam o movimento militar ou diplomático à conta econômica que vem depois: comércio, defesa, commodities, chips e a segurança de quem opera entre blocos. Sem torcida e sem transformar rumor em operação confirmada."],
+  luxo: ["Luxo, nesta seção, não é vitrine. É um mercado de escassez, reputação e acesso, onde preço comunica posição e tempo vale mais que logotipo. Hotéis, destinos, marcas, perfumaria e experiências exclusivas são analisados pelo que revelam sobre desejo e poder.", "O Além do Bilhão mostra quanto custa, quem disputa, o que é raro de verdade e onde a ostentação vira estratégia. A leitura é fria: o objeto importa menos que a fila, a porta fechada e o sinal que ele envia para quem reconhece."],
+  gastronomia: ["Gastronomia no Além do Bilhão é cultura à mesa com conta aberta: restaurantes, chefs, ingredientes protegidos e rituais de serviço que transformam tempo e origem em valor. Um prato pode carregar denominação, território e décadas de reputação.", "As matérias explicam o que quase ninguém conta antes de julgar o preço: criação, técnica, escassez, sala, serviço e a história da casa. Comer bem, aqui, é também entender como o luxo se organiza quando ninguém está gritando."],
+  tecnologia: ["Tecnologia nesta seção é poder aplicado: inteligência artificial, plataformas, semicondutores, carros, robôs e a infraestrutura que decide quem captura margem na próxima década. O foco está menos no lançamento e mais em quem controla distribuição, dados e capital.", "Cada matéria pergunta quem ganha escala, quem vira dependente e qual número sustenta a promessa. Inovação sem modelo de negócio é espetáculo; aqui ela é tratada como disputa por mercado, regulação e soberania."],
+  lifestyle: ["Lifestyle no Além do Bilhão observa comportamento, consumo e os lugares onde a elite passa o tempo: Réveillon, hotéis, destinos, rituais sociais e escolhas que parecem gosto, mas funcionam como sinal de pertencimento.", "A seção reúne matérias em que estilo de vida cruza dinheiro e poder, do preço de uma casa de temporada ao perfume feito sob medida. Não é fofoca de consumo: é a leitura do que as pessoas compram para dizer quem são."],
+  entretenimento: ["Entretenimento aqui é indústria: mídia, esporte, cultura pop, celebridades e os ativos que transformam atenção em receita. Quem detém audiência detém uma forma de poder, e essa conta aparece em contratos, patrocínios e disputas por distribuição.", "As matérias desta seção seguem o dinheiro por trás do espetáculo e o comportamento que ele provoca. O palco interessa, mas o contrato, a fila e o dono da plataforma interessam mais."],
+};
+function normalizeTag(v) { return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+function postInCategory(post, category) {
+  if (!category) return false;
+  if (post.category_id === category.id) return true;
+  const wanted = new Set([normalizeTag(category.slug), normalizeTag(category.name)]);
+  return (post.tags || []).some((t) => wanted.has(normalizeTag(t)));
+}
+
 async function handleSeoCategory(req, res, slug) {
   const { posts, categories } = await fetchSeoData();
   const isLatest = slug === "ultimas-noticias";
   const category = categories.find((c) => c.slug === slug);
   const shell = await fetchShell(req);
-  const list = posts.filter((p) => isLive(p) && (isLatest || !category || p.category_id === category.id));
+  const list = posts.filter((p) => isLive(p) && (isLatest || postInCategory(p, category)));
   const name = isLatest ? "Últimas notícias" : (category?.name || "Matérias");
   const canonical = isLatest ? `${SITE}/ultimas-noticias` : `${SITE}/category/${slug}`;
+  const intro = isLatest
+    ? ["As matérias mais recentes do Além do Bilhão, em ordem de publicação: poder, geopolítica, bilionários, economia, luxo, gastronomia, tecnologia e comportamento, com números verificados e fontes citadas.", "Esta página reúne o que acabou de sair no portal para quem quer acompanhar o jogo do capital sem depender do feed. Cada título leva à matéria completa, com contexto, debate e a conta por trás da manchete."]
+    : (CATEGORY_EDITORIAL[slug] || [category?.description || `Matérias de ${name} no Além do Bilhão.`, "Leitura fria do jogo do capital, com fatos separados de hipóteses, números verificados e fontes primárias sempre que disponíveis."]);
+  const description = isLatest
+    ? "Últimas notícias do Além do Bilhão: poder, geopolítica, bilionários, economia e luxo, com números verificados."
+    : `${name} no Além do Bilhão: ${category?.description || intro[0]} Matérias com números, contexto e fontes.`.slice(0, 300);
   const navHtml = `<nav aria-label="Seções"><a href="/">Início</a> · <a href="/ultimas-noticias">Últimas notícias</a>${categories.map((c) => ` · <a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a>`).join("")} · <a href="/sobre">Sobre</a> · <a href="/contato">Contato</a></nav>`;
-  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${navHtml}<h1>${escHtml(name)}</h1><p>${escHtml(isLatest ? "As matérias mais recentes do Além do Bilhão sobre poder, geopolítica, bilionários, economia e luxo." : (category?.description || ""))}</p><ul>${list.map((p) => `<li><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a> — ${escHtml(p.summary || "")}</li>`).join("")}</ul></main>`;
+  const cards = list.map((p) => {
+    const img = postImage(p);
+    const date = p.published_at ? new Date(p.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }) : "";
+    return `<article>${img ? `<a href="/article/${escHtml(p.slug)}"><img src="${escHtml(img)}" alt="${escHtml(p.title)}" width="1280" height="720" loading="lazy" style="width:100%;height:auto" /></a>` : ""}<h2><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a></h2>${date ? `<p><time datetime="${escHtml(p.published_at)}">${escHtml(date)}</time> · ${p.reading_time || 3} min de leitura · Por Allan Lucas</p>` : ""}<p>${escHtml(p.summary || stripTags(p.content).slice(0, 280))}</p><p><a href="/article/${escHtml(p.slug)}">Ler a matéria completa</a></p></article>`;
+  }).join("\n");
+  const otherSections = categories.filter((c) => c.slug !== slug).map((c) => `<li><a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a> — ${escHtml(c.description || "")}</li>`).join("");
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${navHtml}<nav aria-label="breadcrumb"><a href="/">Início</a> · ${escHtml(name)}</nav><h1>${escHtml(name)}</h1>${intro.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria publicada" : "matérias publicadas"}</strong> nesta seção, da mais recente para a mais antiga.</p>${cards || "<p>Esta seção está em preparação editorial. Enquanto as primeiras matérias próprias não saem, acompanhe as <a href=\"/ultimas-noticias\">últimas notícias do Além do Bilhão</a>.</p>"}<aside><h2>Outras seções do Além do Bilhão</h2><ul>${otherSections}</ul><p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/sobre">Sobre o Além do Bilhão</a> · <a href="/politica-editorial">Política editorial</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(category || isLatest ? 200 : 404).send(injectSeo(shell, {
-    title: `${name} | Além do Bilhão`,
-    description: isLatest ? "Últimas notícias do Além do Bilhão: poder, geopolítica, bilionários, economia e luxo, com números verificados." : (category?.description || `Matérias de ${name} no Além do Bilhão: leitura fria do jogo do capital.`),
-    canonical, image: socialImageUrl(list[0]?.slug || "home", list[0] ? (postImage(list[0]) || "sem-capa") : ""),
+    title: `${name} | Além do Bilhão`, description, canonical,
+    image: socialImageUrl(list[0]?.slug || "home", list[0] ? (postImage(list[0]) || "sem-capa") : ""),
     imageAlt: list[0]?.title || "Além do Bilhão", preloadImage: list[0] ? (postImage(list[0]) || "") : "",
     noindex: !(category || isLatest), bodyHtml,
-    jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name, url: canonical, publisher: orgLd, inLanguage: "pt-BR" }],
+    jsonLd: [
+      { "@context": "https://schema.org", "@type": "CollectionPage", name, description, url: canonical, publisher: orgLd, inLanguage: "pt-BR",
+        mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/article/${p.slug}`, name: p.title })) } },
+      { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Início", item: SITE },
+        { "@type": "ListItem", position: 2, name, item: canonical },
+      ] },
+    ],
   }));
 }
 
@@ -7775,7 +7810,7 @@ async function handleSitemap(res, newsOnly = false) {
   const selected = newsOnly ? live.filter((p) => Date.now() - new Date(p.published_at).getTime() < 48 * 3600 * 1000) : live;
   const urls = newsOnly ? [] : [
     `  <url><loc>${SITE}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
-    ...categories.map((c) => `  <url><loc>${SITE}/category/${escHtml(c.slug)}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`),
+    ...categories.map((c) => { const latest = live.find((p) => postInCategory(p, c)); return `  <url><loc>${SITE}/category/${escHtml(c.slug)}</loc>${latest ? `<lastmod>${escHtml(latest.published_at || latest.created_at)}</lastmod>` : ""}<changefreq>daily</changefreq><priority>0.7</priority></url>`; }),
     `  <url><loc>${SITE}/ultimas-noticias</loc><changefreq>hourly</changefreq><priority>0.9</priority></url>`,
     `  <url><loc>${SITE}/sobre</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
     `  <url><loc>${SITE}/contato</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
@@ -7789,7 +7824,7 @@ async function handleSitemap(res, newsOnly = false) {
     <lastmod>${escHtml(p.published_at || p.created_at)}</lastmod>
     <changefreq>daily</changefreq><priority>0.9</priority>
     ${postImage(p) ? `<image:image><image:loc>${escHtml(postImage(p))}</image:loc><image:title>${escHtml(p.title)}</image:title></image:image>` : ""}${newsOnly ? `
-    <news:news><news:publication><news:name>Além do Bilhão</news:name><news:language>pt</news:language></news:publication><news:publication_date>${escHtml(p.published_at)}</news:publication_date><news:title>${escHtml(p.title)}</news:title>${category ? `<news:genres>${escHtml(category.name)}</news:genres>` : ""}</news:news>` : ""}
+    <news:news><news:publication><news:name>Além do Bilhão</news:name><news:language>pt</news:language></news:publication><news:publication_date>${escHtml(p.published_at)}</news:publication_date><news:title>${escHtml(p.title)}</news:title></news:news>` : ""}
   </url>`);
   }
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
