@@ -7113,15 +7113,24 @@ async function handleImageDerivative(req, res, slug, file) {
   res.setHeader("Cache-Control", versioned
     ? "public, max-age=31536000, s-maxage=31536000, immutable"
     : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
+  // Wikimedia rate-limits the resizer intermittently (429): retry once
+  // without the attention crop, then once as JPEG, before giving up to
+  // the original photo redirect.
+  const attempts = [
+    `&a=${OG_TOP_CROP.has(slug) ? "top" : "attention"}&output=${m[2]}`,
+    `&output=${m[2]}`,
+    ...(m[2] === "webp" ? ["&output=jpg"] : []),
+  ];
+  for (const attempt of attempts) {
   try {
     const upstream = await fetch(
-      `https://images.weserv.nl/?url=${encodeURIComponent(absoluteSource.replace(/^https?:\/\//, ""))}&w=${w}&h=${h}&fit=cover&a=${OG_TOP_CROP.has(slug) ? "top" : "attention"}&output=${m[2]}&q=80`,
+      `https://images.weserv.nl/?url=${encodeURIComponent(absoluteSource.replace(/^https?:\/\//, ""))}&w=${w}&h=${h}&fit=cover${attempt}&q=80`,
       { headers: { "User-Agent": "ALB-Image-Derivative" } }
     );
     if (upstream.ok) {
       const image = Buffer.from(await upstream.arrayBuffer());
       if (image.length) {
-        res.setHeader("Content-Type", m[2] === "webp" ? "image/webp" : "image/jpeg");
+        res.setHeader("Content-Type", attempt.includes("output=jpg") ? "image/jpeg" : "image/webp");
         res.setHeader("Content-Length", String(image.length));
         if (req.method === "HEAD") return res.status(200).end();
         return res.status(200).send(image);
@@ -7129,6 +7138,7 @@ async function handleImageDerivative(req, res, slug, file) {
     }
   } catch (err) {
     console.error("Image derivative failed:", err?.message || err);
+  }
   }
   res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
   return res.redirect(302, absoluteSource);
