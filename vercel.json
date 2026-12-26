@@ -73,8 +73,69 @@
       "destination": "/api/index?path=seo/category/ultimas-noticias"
     },
     {
-      "source": "/((?!api/|ads\\.txt$|robots\\.txt$|llms\\.txt$).*)",
+      "source": "/",
+      "destination": "/api/index?path=seo/home"
+    },
+    {
+      "source": "/colunas/:slug",
+      "destination": "/api/index?path=seo/author/:slug"
+    },
+    {
+      "source": "/correcoes",
+      "destination": "/correcoes.html"
+    },
+    {
+      "source": "/privacidade",
+      "destination": "/privacidade.html"
+    },
+    {
+      "source": "/publicidade",
+      "destination": "/publicidade.html"
+    },
+    {
+      "source": "/transparencia-ia",
+      "destination": "/transparencia-ia.html"
+    },
+    {
+      "source": "/admin",
       "destination": "/index.html"
+    },
+    {
+      "source": "/branded-content",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|images/|ads\\.txt$|robots\\.txt$|llms\\.txt$|favicon|.*\\.(?:js|css|png|jpe?g|webp|svg|ico|txt|xml|json|woff2?)$).*)",
+      "destination": "/api/index?path=seo/not-found"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.alemdobilhao.com"
+        }
+      ],
+      "destination": "https://alemdobilhao.com/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.alemdobilhao.com"
+        }
+      ],
+      "destination": "https://alemdobilhao.com/:path*",
+      "permanent": true
     }
   ]
 }

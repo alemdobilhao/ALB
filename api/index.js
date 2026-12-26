@@ -7614,7 +7614,7 @@ async function fetchSeoData() {
 async function fetchShell(req) {
   const host = req.headers?.["x-forwarded-host"] || req.headers?.host || "alemdobilhao.com";
   try {
-    const r = await fetch(`https://${host}/`, { headers: { "User-Agent": "ALB-SEO-Prerender" } });
+    const r = await fetch(`https://${host}/index.html`, { headers: { "User-Agent": "ALB-SEO-Prerender" } });
     if (r.ok) return await r.text();
   } catch {}
   return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Além do Bilhão</title><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2001472258206932" crossorigin="anonymous"></script></head><body><div id="root"></div></body></html>`;
@@ -7671,7 +7671,7 @@ const orgLd = {
   logo: { "@type": "ImageObject", url: `${SITE}/images/logo_alb_preto.jpg` },
   email: "contatoalemdobilhao@gmail.com", slogan: "Leitura fria do jogo do capital",
   founder: { "@type": "Person", name: "Allan Lucas", url: `${SITE}/colunas/allan-lucas` },
-  publishingPrinciples: `${SITE}/politica-editorial`, correctionsPolicy: `${SITE}/politica-editorial#correcoes`,
+  publishingPrinciples: `${SITE}/politica-editorial`, correctionsPolicy: `${SITE}/correcoes`, ethicsPolicy: `${SITE}/publicidade`, masthead: `${SITE}/sobre`,
   sameAs: ["https://www.instagram.com/alemdobilhao/", "https://www.threads.com/@alemdobilhao"],
 };
 
@@ -7796,6 +7796,60 @@ async function handleSeoCategory(req, res, slug) {
 }
 
 
+function postCards(list, limit = 30) {
+  return list.slice(0, limit).map((p) => {
+    const img = postImage(p);
+    const date = p.published_at ? new Date(p.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }) : "";
+    return `<article>${img ? `<a href="/article/${escHtml(p.slug)}"><img src="${escHtml(img)}" alt="${escHtml(p.title)}" width="1280" height="720" loading="lazy" style="width:100%;height:auto" /></a>` : ""}<h2><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a></h2>${date ? `<p><time datetime="${escHtml(p.published_at)}">${escHtml(date)}</time> · ${p.reading_time || 3} min de leitura · Por <a href="/colunas/allan-lucas">Allan Lucas</a></p>` : ""}<p>${escHtml(p.summary || stripTags(p.content).slice(0, 280))}</p><p><a href="/article/${escHtml(p.slug)}">Ler a matéria completa</a></p></article>`;
+  }).join("\n");
+}
+function sectionNav(categories) {
+  return `<nav aria-label="Seções"><a href="/">Início</a> · <a href="/ultimas-noticias">Últimas notícias</a>${categories.map((c) => ` · <a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a>`).join("")} · <a href="/sobre">Sobre</a> · <a href="/contato">Contato</a> · <a href="/politica-editorial">Política editorial</a></nav>`;
+}
+async function handleSeoHome(req, res) {
+  const { posts, categories } = await fetchSeoData();
+  const shell = await fetchShell(req);
+  const list = posts.filter(isLive);
+  const description = "Leitura fria do jogo do capital: poder, geopolítica, bilionários, economia, luxo e negócios, todos os dias, com números verificados e fonte raiz.";
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<h1>Além do Bilhão: poder, geopolítica e bilionários</h1><p>${description}</p><p>Mídia independente brasileira editada por <a href="/colunas/allan-lucas">Allan Lucas</a>. Não falamos sobre dinheiro. Falamos sobre visão.</p><h2>Matérias recentes</h2>${postCards(list, 30)}<aside><h2>Seções</h2><ul>${categories.map((c) => `<li><a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a></li>`).join("")}</ul><p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/sobre">Sobre</a> · <a href="/correcoes">Correções</a> · <a href="/privacidade">Privacidade</a></p></aside></main>`;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  return res.status(200).send(injectSeo(shell, {
+    title: "Além do Bilhão | Poder, geopolítica e bilionários", description, canonical: `${SITE}/`,
+    image: socialImageUrl("home"), imageAlt: "Além do Bilhão", bodyHtml,
+    jsonLd: [{ "@context": "https://schema.org", "@graph": [orgLd,
+      { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: "Além do Bilhão", inLanguage: "pt-BR", publisher: { "@id": `${SITE}/#organization` } },
+      { "@type": "CollectionPage", "@id": `${SITE}/#webpage`, url: `${SITE}/`, name: "Além do Bilhão", description, isPartOf: { "@id": `${SITE}/#website` }, publisher: orgLd,
+        mainEntity: { "@type": "ItemList", numberOfItems: Math.min(list.length, 30), itemListElement: list.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/article/${p.slug}`, name: p.title })) } },
+    ] }],
+  }));
+}
+async function handleSeoAuthor(req, res, slug) {
+  const { posts, categories } = await fetchSeoData();
+  const shell = await fetchShell(req);
+  if (slug !== "allan-lucas") {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.status(404).send(injectSeo(shell, { title: "Coluna não encontrada | Além do Bilhão", description: "Esta coluna não existe no Além do Bilhão.", canonical: `${SITE}/colunas/${slug}`, image: socialImageUrl("home"), noindex: true, bodyHtml: `<main style="max-width:760px;margin:0 auto;padding:48px 20px"><h1>Coluna não encontrada</h1><p><a href="/">Voltar ao Além do Bilhão</a></p></main>` }));
+  }
+  const list = posts.filter(isLive);
+  const canonical = `${SITE}/colunas/allan-lucas`;
+  const description = "Allan Lucas é empresário, fundador e editor-chefe do Além do Bilhão. Na coluna A Conta do Poder, acompanha como governos, plataformas e grandes empresas movem dinheiro e margem.";
+  const person = { "@type": "Person", "@id": `${canonical}#person`, name: "Allan Lucas", url: canonical, image: `${SITE}/images/allan-lucas.webp`, jobTitle: "Fundador e editor-chefe", worksFor: { "@id": `${SITE}/#organization` }, description, email: "contatoalemdobilhao@gmail.com", knowsAbout: ["poder", "geopolítica", "bilionários", "economia", "negócios", "luxo"] };
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · Colunas · Allan Lucas</nav><h1>Allan Lucas</h1><p><strong>Fundador e editor-chefe do Além do Bilhão · Coluna A Conta do Poder</strong></p><figure><img src="/images/allan-lucas.webp" alt="Allan Lucas" width="800" height="800" style="max-width:320px;width:100%;height:auto" /></figure><p>${description}</p><p>Allan investiga como decisões de governos e grandes empresas afetam quem empreende no Brasil. De uma tarifa de importação a uma mudança no feed, acompanha o caminho do dinheiro até a margem de quem vende.</p><p>Temas: poder, geopolítica, bilionários, economia, negócios e luxo. Correções e pautas: <a href="mailto:contatoalemdobilhao@gmail.com">contatoalemdobilhao@gmail.com</a>. Veja também a <a href="/politica-editorial">política editorial</a> e a <a href="/correcoes">política de correções</a>.</p><h2>Matérias de Allan Lucas</h2>${postCards(list, 30)}</main>`;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  return res.status(200).send(injectSeo(shell, { title: "Allan Lucas | Além do Bilhão", description, canonical, image: socialImageUrl("home"), imageAlt: "Allan Lucas", author: "Allan Lucas", type: "profile", bodyHtml,
+    jsonLd: [{ "@context": "https://schema.org", "@type": "ProfilePage", "@id": `${canonical}#profile`, url: canonical, name: "Allan Lucas", inLanguage: "pt-BR", mainEntity: person, publisher: orgLd },
+      { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Início", item: SITE }, { "@type": "ListItem", position: 2, name: "Allan Lucas", item: canonical }] }] }));
+}
+async function handleSeoNotFound(req, res) {
+  const shell = await fetchShell(req);
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("X-Robots-Tag", "noindex, follow");
+  return res.status(404).send(injectSeo(shell, { title: "Página não encontrada | Além do Bilhão", description: "Esta página não existe no Além do Bilhão.", canonical: `${SITE}/404`, image: socialImageUrl("home"), noindex: true,
+    bodyHtml: `<main style="max-width:760px;margin:0 auto;padding:48px 20px"><h1>Página não encontrada</h1><p>O endereço não existe ou foi removido.</p><p><a href="/">Início</a> · <a href="/ultimas-noticias">Últimas notícias</a></p></main>` }));
+}
+
 const INDEXNOW_KEY = "432f9fa10c20918049ac0a4245260e33";
 async function pingIndexNow(urls) {
   try {
@@ -7816,6 +7870,7 @@ async function handleSitemap(res, newsOnly = false) {
     `  <url><loc>${SITE}/contato</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
     `  <url><loc>${SITE}/politica-editorial</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
     `  <url><loc>${SITE}/colunas/allan-lucas</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`,
+    ...["correcoes","privacidade","publicidade","transparencia-ia"].map((p) => `  <url><loc>${SITE}/${p}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`),
   ];
   for (const p of selected) {
     const category = categories.find((c) => c.id === p.category_id);
@@ -7905,6 +7960,9 @@ export default async function handler(req, res) {
   if (isRead && segments[0] === "og" && segments[1]) return handleSocialImage(req, res, decodeURIComponent(segments[1]));
   if (isRead && segments[0] === "seo" && segments[1] === "article" && segments[2]) return handleSeoArticle(req, res, decodeURIComponent(segments[2]));
   if (isRead && segments[0] === "seo" && segments[1] === "category" && segments[2]) return handleSeoCategory(req, res, decodeURIComponent(segments[2]));
+  if (isRead && route === "seo/home") return handleSeoHome(req, res);
+  if (isRead && segments[0] === "seo" && segments[1] === "author" && segments[2]) return handleSeoAuthor(req, res, decodeURIComponent(segments[2]));
+  if (isRead && route === "seo/not-found") return handleSeoNotFound(req, res);
   if (isRead && route === "supabase/status") return handleStatus(res);
   if (isRead && route === "supabase/sync") return handleSync(res);
   if (method === "POST" && route === "supabase/posts") return handleUpsertPost(req, res);
