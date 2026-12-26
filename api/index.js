@@ -7716,6 +7716,24 @@ async function handleSocialImage(req, res, rawSlug) {
     return res.status(200).send(HOME_OG_JPEG);
   }
   const absoluteSource = source.startsWith("/") ? `${SITE}${source}` : source;
+  // Sharp first, same reason as derivatives: weserv gets 429 from
+  // Wikimedia and the card fell back to the full-size original photo.
+  try {
+    const sharp = (await import("sharp")).default;
+    const original = await fetch(absoluteSource, { headers: { "User-Agent": "ALB-Social-Preview" } });
+    if (original.ok) {
+      const input = Buffer.from(await original.arrayBuffer());
+      const image = await sharp(input).rotate()
+        .resize(1200, 630, { fit: "cover", position: OG_TOP_CROP.has(slug) ? "top" : "attention" })
+        .jpeg({ quality: 78, mozjpeg: true }).toBuffer();
+      res.setHeader("Content-Type", "image/jpeg");
+      res.setHeader("Content-Length", String(image.length));
+      if (req.method === "HEAD") return res.status(200).end();
+      return res.status(200).send(image);
+    }
+  } catch (err) {
+    console.error("Sharp social image failed, falling back:", err?.message || err);
+  }
   try {
     const upstream = await fetch(socialImageSource(absoluteSource, slug), {
       headers: { "User-Agent": "ALB-Social-Preview" },
