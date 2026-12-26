@@ -137,7 +137,11 @@
       "destination": "/api/index?path=favicon-512.png"
     },
     {
-      "source": "/((?!api/|assets/|images/|ads\\.txt$|robots\\.txt$|llms\\.txt$|favicon|.*\\.(?:js|css|png|jpe?g|webp|svg|ico|txt|xml|json|woff2?)$).*)",
+      "source": "/indice-reveillon",
+      "destination": "/indice-reveillon.html"
+    },
+    {
+      "source": "/((?!api/|assets/|images/|ads\\.txt$|robots\\.txt$|llms\\.txt$|favicon|.*\\.(?:js|css|png|jpe?g|webp|svg|ico|txt|xml|json|woff2?|csv)$).*)",
       "destination": "/api/index?path=seo/not-found"
     }
   ],
