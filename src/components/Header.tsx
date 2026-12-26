@@ -144,12 +144,13 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
   };
 
   const menuCategories = [
-    { name: 'Negócios', slug: 'negocios' },
-    { name: 'Mercado', slug: 'mercado' },
-    { name: 'Investimentos', slug: 'investimentos' },
+    { name: 'Economia', slug: 'economia' },
+    { name: 'Geopolítica', slug: 'geopolitica' },
+    { name: 'Luxo', slug: 'luxo' },
+    { name: 'Gastronomia', slug: 'gastronomia' },
     { name: 'Tecnologia', slug: 'tecnologia' },
-    { name: 'Startups', slug: 'startups' },
-    { name: 'Liderança', slug: 'lideranca' }
+    { name: 'Lifestyle', slug: 'lifestyle' },
+    { name: 'Entretenimento', slug: 'entretenimento' }
   ];
 
   const handleLogout = () => {
@@ -349,20 +350,25 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
 
           {/* Primary Mobile Links */}
           <div className="flex flex-col gap-4 text-base font-semibold uppercase tracking-wider">
-            <span 
-              onClick={() => { onNavigate('home'); setMobileMenuOpen(false); }}
+            <a
+              href="/"
+              onClick={(e) => { e.preventDefault(); onNavigate('home'); setMobileMenuOpen(false); }}
               className={`hover:text-gold-400 cursor-pointer ${activeView === 'home' && !activeCategorySlug ? 'text-gold-400' : 'text-luxury-gray-300'}`}
             >
               Início
-            </span>
+            </a>
+            <a href="/ultimas-noticias" className="hover:text-gold-400 cursor-pointer text-luxury-gray-300">
+              Últimas notícias
+            </a>
             {menuCategories.map((cat) => (
-              <span 
+              <a
                 key={cat.slug}
-                onClick={() => { onNavigate('category', cat.slug); setMobileMenuOpen(false); }}
+                href={`/category/${cat.slug}`}
+                onClick={(e) => { e.preventDefault(); onNavigate('category', cat.slug); setMobileMenuOpen(false); }}
                 className={`hover:text-gold-400 cursor-pointer ${activeCategorySlug === cat.slug ? 'text-gold-400' : 'text-luxury-gray-300'}`}
               >
                 {cat.name}
-              </span>
+              </a>
             ))}
             <span 
               onClick={() => { onNavigate('branded-content'); setMobileMenuOpen(false); }}
