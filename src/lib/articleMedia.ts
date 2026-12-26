@@ -175,7 +175,49 @@ const HUB_KEYWORDS: Array<HubInfo & { keywords: string[] }> = [
   { slug: 'geopolitica-do-capital', name: 'Geopolítica do capital', keywords: ['cuba', 'china', 'chips', 'ormuz', 'kiev', 'russia', 'trump'] },
   { slug: 'gastronomia-de-elite', name: 'Gastronomia de elite', keywords: ['poularde', 'michelin', 'moqueca', 'chef', 'conghonhas', 'congonhas'] },
 ];
+// Retroalimentacao curada (26 dez 2026), espelho do mapa em api/index.js:
+// materia revisada slug a slug; lista vazia = sem hub, de proposito.
+const POST_HUBS: Record<string, string[]> = {
+  "netflix-compra-natal-nfl-espera-audiencia-justificar-pacote-milionario": [],
+  "harry-potter-estreia-27-milhoes-reino-unido-aposta-2-bilhoes-hbo": [],
+  "cinema-fatura-279-milhoes-natal-volta-patamar-pre-pandemia": [],
+  "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites": ["gastronomia-de-elite", "reveillon-dos-bilionarios"],
+  "davide-scabin-perde-estrela-michelin-carignano-turim-500-euros": ["gastronomia-de-elite", "reveillon-dos-bilionarios"],
+  "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano": ["gastronomia-de-elite"],
+  "cohere-aleph-alpha-ia-soberana-canada-alemanha": ["geopolitica-do-capital"],
+  "renesas-atom-chips-robo-humanoide-1-milhao-2040": [],
+  "russia-bombardeia-kiev-fim-tregua-natal-3-mil-predios-sem-aquecimento": ["geopolitica-do-capital"],
+  "navio-atingido-oma-dois-desaparecidos-petroleo-ormuz-brent-9080": ["geopolitica-do-capital"],
+  "trump-diz-que-vai-assinar-lei-chips-ia-china-retaliacao": ["geopolitica-do-capital"],
+  "poularde-bresse-vapor-champanhe-cote-saint-jacques": ["gastronomia-de-elite", "quanto-custa-pertencer"],
+  "henry-jacques-perfume-9-mil-euros-sheiks-sultoes": ["quanto-custa-pertencer"],
+  "vivek-ramaswamy-65-milhoes-eleicao-ohio": [],
+  "navio-guerra-eua-12-km-cuba-temor-ataque": ["geopolitica-do-capital"],
+  "chef-cobranca-925-undecilhoes-sinal-menos-cornwall": [],
+  "esposa-bezos-barrada-3-quilos-voltou-pilotando": [],
+  "banco-nacional-quebrado-lucrou-62-bilhoes-btg": ["bilionarios-brasileiros-e-ativos"],
+  "casas-bahia-perde-447-bilhoes-propoe-desconto-80-credores": ["bilionarios-brasileiros-e-ativos"],
+  "copacabana-palace-reveillon-5950-dormir-186-mil": ["reveillon-dos-bilionarios", "quanto-custa-pertencer"],
+  "festa-tesla-austin-polvo-fogo-robo-papai-noel": [],
+  "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa": ["reveillon-dos-bilionarios", "quanto-custa-pertencer"],
+  "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes": ["quanto-custa-pertencer"],
+  "consulado-nova-york-vaga-27-mil-quem-ja-pode-trabalhar-eua": [],
+  "mercedes-classe-g-nasce-austria-trem-europa-cadeia-luxo": ["quanto-custa-pertencer"],
+  "conghonhas-shopping-luxo-chefs-55-milhoes-comida": ["gastronomia-de-elite", "bilionarios-brasileiros-e-ativos"],
+  "gucci-60-milhoes-ano-nome-equipe-formula-1-2027": ["quanto-custa-pertencer"],
+  "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027": ["reveillon-dos-bilionarios"],
+  "australia-sem-doadores-familias-desembolsam-11-mil-frasco-esperma": [],
+  "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027": ["reveillon-dos-bilionarios"],
+  "arvore-natal-joias-taj-palace-recorde-mundial": ["quanto-custa-pertencer"],
+  "inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta": ["bilionarios-brasileiros-e-ativos"],
+};
+const INDICE_SLUGS = new Set(["copacabana-palace-reveillon-5950-dormir-186-mil", "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa", "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027", "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027", "davide-scabin-perde-estrela-michelin-carignano-turim-500-euros", "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites", "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano", "poularde-bresse-vapor-champanhe-cote-saint-jacques", "henry-jacques-perfume-9-mil-euros-sheiks-sultoes", "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes", "gucci-60-milhoes-ano-nome-equipe-formula-1-2027", "arvore-natal-joias-taj-palace-recorde-mundial"]);
+export function indiceForPost(post: Post): boolean { return INDICE_SLUGS.has(post.slug); }
 export function hubsForPost(post: Post): HubInfo[] {
+  if (Object.prototype.hasOwnProperty.call(POST_HUBS, post.slug)) {
+    return HUB_KEYWORDS.filter((h) => POST_HUBS[post.slug].includes(h.slug))
+      .map(({ slug, name }) => ({ slug, name }));
+  }
   const hay = `${post.slug} ${post.title} ${(post.tags || []).join(' ')}`.toLowerCase();
   return HUB_KEYWORDS.filter((h) => h.keywords.some((k) => hay.includes(k)))
     .map(({ slug, name }) => ({ slug, name }));

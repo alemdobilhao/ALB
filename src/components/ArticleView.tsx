@@ -27,7 +27,7 @@ import ShareMenu from './ShareMenu';
 import { copyArticleLink, shareArticle, type SharePlatform } from '../lib/share';
 import { trackPageView } from '../lib/analytics';
 import { ReadingProgress, RetentionBox, MostReadAndSeries } from './Retention';
-import { resolveArticleImage, enrichArticleHtml, relatedPosts, coverSrcSet, coverDerivative, hubsForPost } from '../lib/articleMedia';
+import { resolveArticleImage, enrichArticleHtml, relatedPosts, coverSrcSet, coverDerivative, hubsForPost, indiceForPost } from '../lib/articleMedia';
 import { 
   getUserById, 
   getCategoryById, 
@@ -460,9 +460,12 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
           </div>
         )}
 
-        {hubsForPost(post).length > 0 && (
+        {(hubsForPost(post).length > 0 || indiceForPost(post)) && (
           <nav aria-label="Hub relacionado" className="border-t border-luxury-gray-200 pt-8 pb-4">
             <h3 className="font-serif font-black text-xl text-neutral-900 mb-4 uppercase tracking-tight">Hub relacionado</h3>
+            {indiceForPost(post) && (
+              <p className="mb-4 text-neutral-800">Este dado faz parte do <a href="/indice-reveillon" className="font-bold underline">Índice Além do Bilhão — Preços da Escassez</a>, a série comparável de quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada registro e <a href="/dados/indice-precos-escassez.csv" className="font-bold underline">CSV aberto</a>.</p>
+            )}
             <ul className="flex flex-wrap gap-3">
               {hubsForPost(post).map((h) => (
                 <li key={h.slug}><a href={`/hub/${h.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-luxury-gray-200 px-5 py-2 text-sm font-bold text-neutral-900 hover:border-gold-400">{h.name}</a></li>

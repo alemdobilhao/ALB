@@ -7183,8 +7183,47 @@ const HUBS = [
     thesis: ["À mesa, o luxo se organiza em silêncio: denominação de origem, estrela Michelin, chef que perde o posto e jantar que dura sete noites. O prato carrega território, tempo e reputação antes de chegar à sala.", "As matérias deste hub explicam o que quase ninguém conta antes de julgar o preço: criação, técnica, escassez e serviço. Comer bem, aqui, é entender como o valor é construído."],
     keywords: ["poularde", "michelin", "moqueca", "chef", "conghonhas", "congonhas"], categories: ["gastronomia"] },
 ];
+// Retroalimentacao curada (26 dez 2026): cada materia existente foi revisada
+// slug a slug. Lista vazia = revisada e sem hub, de proposito (sem forcar).
+// Materia nova fora do mapa cai no fallback por palavra-chave, nunca por
+// categoria inteira, para nao jogar economia pura em hub de bilionario.
+const POST_HUBS = {
+  "netflix-compra-natal-nfl-espera-audiencia-justificar-pacote-milionario": [],
+  "harry-potter-estreia-27-milhoes-reino-unido-aposta-2-bilhoes-hbo": [],
+  "cinema-fatura-279-milhoes-natal-volta-patamar-pre-pandemia": [],
+  "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites": ["gastronomia-de-elite", "reveillon-dos-bilionarios"],
+  "davide-scabin-perde-estrela-michelin-carignano-turim-500-euros": ["gastronomia-de-elite", "reveillon-dos-bilionarios"],
+  "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano": ["gastronomia-de-elite"],
+  "cohere-aleph-alpha-ia-soberana-canada-alemanha": ["geopolitica-do-capital"],
+  "renesas-atom-chips-robo-humanoide-1-milhao-2040": [],
+  "russia-bombardeia-kiev-fim-tregua-natal-3-mil-predios-sem-aquecimento": ["geopolitica-do-capital"],
+  "navio-atingido-oma-dois-desaparecidos-petroleo-ormuz-brent-9080": ["geopolitica-do-capital"],
+  "trump-diz-que-vai-assinar-lei-chips-ia-china-retaliacao": ["geopolitica-do-capital"],
+  "poularde-bresse-vapor-champanhe-cote-saint-jacques": ["gastronomia-de-elite", "quanto-custa-pertencer"],
+  "henry-jacques-perfume-9-mil-euros-sheiks-sultoes": ["quanto-custa-pertencer"],
+  "vivek-ramaswamy-65-milhoes-eleicao-ohio": [],
+  "navio-guerra-eua-12-km-cuba-temor-ataque": ["geopolitica-do-capital"],
+  "chef-cobranca-925-undecilhoes-sinal-menos-cornwall": [],
+  "esposa-bezos-barrada-3-quilos-voltou-pilotando": [],
+  "banco-nacional-quebrado-lucrou-62-bilhoes-btg": ["bilionarios-brasileiros-e-ativos"],
+  "casas-bahia-perde-447-bilhoes-propoe-desconto-80-credores": ["bilionarios-brasileiros-e-ativos"],
+  "copacabana-palace-reveillon-5950-dormir-186-mil": ["reveillon-dos-bilionarios", "quanto-custa-pertencer"],
+  "festa-tesla-austin-polvo-fogo-robo-papai-noel": [],
+  "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa": ["reveillon-dos-bilionarios", "quanto-custa-pertencer"],
+  "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes": ["quanto-custa-pertencer"],
+  "consulado-nova-york-vaga-27-mil-quem-ja-pode-trabalhar-eua": [],
+  "mercedes-classe-g-nasce-austria-trem-europa-cadeia-luxo": ["quanto-custa-pertencer"],
+  "conghonhas-shopping-luxo-chefs-55-milhoes-comida": ["gastronomia-de-elite", "bilionarios-brasileiros-e-ativos"],
+  "gucci-60-milhoes-ano-nome-equipe-formula-1-2027": ["quanto-custa-pertencer"],
+  "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027": ["reveillon-dos-bilionarios"],
+  "australia-sem-doadores-familias-desembolsam-11-mil-frasco-esperma": [],
+  "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027": ["reveillon-dos-bilionarios"],
+  "arvore-natal-joias-taj-palace-recorde-mundial": ["quanto-custa-pertencer"],
+  "inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta": ["bilionarios-brasileiros-e-ativos"],
+};
+const INDICE_SLUGS = new Set(["copacabana-palace-reveillon-5950-dormir-186-mil", "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa", "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027", "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027", "davide-scabin-perde-estrela-michelin-carignano-turim-500-euros", "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites", "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano", "poularde-bresse-vapor-champanhe-cote-saint-jacques", "henry-jacques-perfume-9-mil-euros-sheiks-sultoes", "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes", "gucci-60-milhoes-ano-nome-equipe-formula-1-2027", "arvore-natal-joias-taj-palace-recorde-mundial"]);
 function hubMatches(post, category, hub) {
-  if (category && hub.categories.includes(category.slug)) return true;
+  if (Object.prototype.hasOwnProperty.call(POST_HUBS, post.slug)) return POST_HUBS[post.slug].includes(hub.slug);
   const hay = normalizeTag(`${post.slug} ${post.title} ${(post.tags || []).join(" ")}`);
   return hub.keywords.some((k) => hay.includes(normalizeTag(k)));
 }
@@ -7856,7 +7895,7 @@ async function handleSeoArticle(req, res, slug) {
       <p>Por <strong>Allan Lucas</strong>${post.published_at ? ` · <time datetime="${escHtml(post.published_at)}">${escHtml(new Date(post.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }))}</time>` : ""} · ${post.reading_time || 3} min de leitura</p>
       ${image ? `<figure>${pictureTag(post, { eager: true })}</figure>` : ""}
       ${post.content || ""}
-      <aside><h2>Leia também</h2><ul>${related.map((r) => `<li><a href="/article/${escHtml(r.slug)}">${escHtml(r.title)}</a></li>`).join("")}</ul>${postHubs.length ? `<h2>Hub relacionado</h2><ul>${postHubs.map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul>` : ""}${["copacabana-palace-reveillon-5950-dormir-186-mil","trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa"].includes(post.slug) ? `<p>Este preço faz parte do <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, a série comparável do Réveillon dos bilionários com fonte e data em cada registro.</p>` : ""}<p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/hubs">Hubs do Além do Bilhão</a> · <a href="/newsletter">Newsletter</a></p></aside>
+      <aside><h2>Leia também</h2><ul>${related.map((r) => `<li><a href="/article/${escHtml(r.slug)}">${escHtml(r.title)}</a></li>`).join("")}</ul>${postHubs.length ? `<h2>Hub relacionado</h2><ul>${postHubs.map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul>` : ""}${INDICE_SLUGS.has(post.slug) ? `<p>Este dado faz parte do <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, a série comparável de quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada registro e <a href="/dados/indice-precos-escassez.csv">CSV aberto</a>.</p>` : ""}<p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/hubs">Hubs do Além do Bilhão</a> · <a href="/newsletter">Newsletter</a></p></aside>
     </article>
   </main>`;
   const jsonLd = [
@@ -8023,7 +8062,7 @@ async function handleSeoHub(req, res, slug) {
     const date = p.published_at ? new Date(p.published_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "";
     return `<tr><td><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a></td><td>${escHtml(cat?.name || "Editorial")}</td><td>${escHtml(date)}</td></tr>`;
   }).join("");
-  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · <a href="/hubs">Hubs</a> · ${escHtml(hub.name)}</nav><h1>${escHtml(hub.name)}</h1>${hub.thesis.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria reunida" : "matérias reunidas"}</strong>${revised ? ` · revisão mais recente em ${escHtml(revised)}` : ""}. Preços e números valem na data de cada matéria, com a fonte citada nela.</p><h2>Comparativo das matérias do hub</h2><table><thead><tr><th>Matéria (com os números da disputa)</th><th>Seção</th><th>Publicada em</th></tr></thead><tbody>${tableRows}</tbody></table><h2>Matérias do hub</h2>${postCards(list, list.length, true)}${hub.slug === "reveillon-dos-bilionarios" ? `<aside><h2>Índice do Réveillon</h2><p>Quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada preço: <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a>.</p></aside>` : ""}<aside><h2>Outros hubs</h2><ul>${HUBS.filter((h) => h.slug !== hub.slug).map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul><p><a href="/newsletter">Newsletter</a> · <a href="/feed.xml">RSS</a></p></aside></main>`;
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · <a href="/hubs">Hubs</a> · ${escHtml(hub.name)}</nav><h1>${escHtml(hub.name)}</h1>${hub.thesis.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria reunida" : "matérias reunidas"}</strong>${revised ? ` · revisão mais recente em ${escHtml(revised)}` : ""}. Preços e números valem na data de cada matéria, com a fonte citada nela.</p><h2>Comparativo das matérias do hub</h2><table><thead><tr><th>Matéria (com os números da disputa)</th><th>Seção</th><th>Publicada em</th></tr></thead><tbody>${tableRows}</tbody></table><h2>Matérias do hub</h2>${postCards(list, list.length, true)}${["reveillon-dos-bilionarios","quanto-custa-pertencer","gastronomia-de-elite"].includes(hub.slug) ? `<aside><h2>Índice de Preços da Escassez</h2><p>Quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada preço: <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a>.</p></aside>` : ""}<aside><h2>Outros hubs</h2><ul>${HUBS.filter((h) => h.slug !== hub.slug).map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul><p><a href="/newsletter">Newsletter</a> · <a href="/feed.xml">RSS</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
