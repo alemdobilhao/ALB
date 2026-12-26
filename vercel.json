@@ -105,6 +105,22 @@
       "destination": "/index.html"
     },
     {
+      "source": "/img/:slug/:file",
+      "destination": "/api/index?path=img/:slug/:file"
+    },
+    {
+      "source": "/hubs",
+      "destination": "/api/index?path=seo/hubs"
+    },
+    {
+      "source": "/hub/:slug",
+      "destination": "/api/index?path=seo/hub/:slug"
+    },
+    {
+      "source": "/newsletter",
+      "destination": "/api/index?path=seo/newsletter"
+    },
+    {
       "source": "/((?!api/|assets/|images/|ads\\.txt$|robots\\.txt$|llms\\.txt$|favicon|.*\\.(?:js|css|png|jpe?g|webp|svg|ico|txt|xml|json|woff2?)$).*)",
       "destination": "/api/index?path=seo/not-found"
     }
@@ -136,6 +152,56 @@
       ],
       "destination": "https://alemdobilhao.com/:path*",
       "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, s-maxage=300, stale-while-revalidate=600"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://www.instagram.com https://*.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; frame-src https://www.instagram.com https://*.googlesyndication.com https://*.doubleclick.net https://googleads.g.doubleclick.net; connect-src 'self' https:; media-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+        }
+      ]
     }
   ]
 }

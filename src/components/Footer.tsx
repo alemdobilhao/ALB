@@ -13,18 +13,32 @@ interface FooterProps {
 export default function Footer({ onNavigate }: FooterProps) {
   const [emailInput, setEmailInput] = useState('');
   const [success, setSuccess] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [activeInfo, setActiveInfo] = useState<string | null>(null);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailInput.trim()) return;
-
-    // Simulate newsletter subscription in analytics tables
-    setSuccess(true);
-    setEmailInput('');
-    setTimeout(() => {
-      setSuccess(false);
-    }, 4000);
+    setNotice(null);
+    try {
+      const r = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailInput.trim(), source: 'footer' }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.success) {
+        setSuccess(true);
+        setEmailInput('');
+      } else if (data.code === 'newsletter_not_configured') {
+        // Sem provedor ligado, não fingimos captura.
+        setNotice('As inscrições abrem em breve, com confirmação em duas etapas. Enquanto isso, acompanhe pelo RSS e pelos hubs.');
+      } else {
+        setNotice(data.error || 'Não foi possível registrar agora. Tente novamente.');
+      }
+    } catch {
+      setNotice('Não foi possível registrar agora. Tente novamente.');
+    }
   };
 
   return (
@@ -71,7 +85,7 @@ export default function Footer({ onNavigate }: FooterProps) {
           {success ? (
             <div className="flex items-center gap-2.5 bg-gold-950/40 border border-gold-600/50 rounded-lg p-4 text-xs text-gold-200 animate-fadeIn">
               <CheckCircle size={16} className="text-gold-500 shrink-0" />
-              <span>Inscrição realizada! Seu acesso prioritário aos informativos matinais foi ativado com sucesso.</span>
+              <span>Inscrição registrada. Confirme no e-mail que enviamos para ativar.</span>
             </div>
           ) : (
             <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3">
@@ -94,6 +108,7 @@ export default function Footer({ onNavigate }: FooterProps) {
               </button>
             </form>
           )}
+          {notice && <p role="status" className="mt-3 text-xs leading-relaxed text-luxury-gray-300">{notice} <a href="/feed.xml" className="underline font-bold">RSS</a> · <a href="/hubs" className="underline font-bold">Hubs</a></p>}
         </div>
       </div>
 
@@ -118,6 +133,8 @@ export default function Footer({ onNavigate }: FooterProps) {
             <li><a href="/category/tecnologia" className="hover:text-neutral-900 transition">Tecnologia</a></li>
             <li><a href="/category/lifestyle" className="hover:text-neutral-900 transition">Lifestyle</a></li>
             <li><a href="/category/entretenimento" className="hover:text-neutral-900 transition">Entretenimento</a></li><li><a href="/colunas/allan-lucas" className="hover:text-neutral-900 transition">Coluna de Allan Lucas</a></li>
+            <li><a href="/hubs" className="hover:text-neutral-900 transition">Hubs evergreen</a></li>
+            <li><a href="/newsletter" className="hover:text-neutral-900 transition">Newsletter</a></li>
           </ul>
         </div>
 

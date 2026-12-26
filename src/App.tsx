@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ArticleView from './components/ArticleView';
-import AdminPanel from './components/AdminPanel';
-import BrandedContentPage from './components/BrandedContentPage';
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
+const BrandedContentPage = lazy(() => import('./components/BrandedContentPage'));
 import { ColumnistsSection } from './components/ColumnistsSection';
 import ColumnistPage from './components/ColumnistPage';
-import { InstagramReelsSection } from './components/InstagramReelsSection';
+const InstagramReelsSection = lazy(() => import('./components/InstagramReelsSection').then((m) => ({ default: m.InstagramReelsSection })));
 import { EditorialAttachedFeed } from './components/EditorialAttachedFeed';
 import { AfterReelsNewsList } from './components/AfterReelsNewsList';
 import { Post, Category } from './types';
@@ -269,15 +269,18 @@ export default function App() {
   // ADMIN CMS SYSTEM (Replaces primary layout when viewing Dashboard/Logs)
   if (view === 'admin-dashboard' || view === 'admin-login') {
     return (
+      <Suspense fallback={<main style={{padding:48,textAlign:'center'}}>Carregando painel…</main>}>
       <AdminPanel 
         onNavigate={handleNavigate} 
         initialTab={view === 'admin-login' ? 'login' : 'dashboard'} 
       />
+      </Suspense>
     );
   }
 
   return (
     <div className="min-h-screen bg-luxury-gray-50 flex flex-col justify-between font-sans selection:bg-gold-500 selection:text-black">
+      <a href="#conteudo" className="alb-skip-link">Pular para o conteúdo</a>
       
       {/* 1. PUBLIC GENERAL HEADER */}
       <Header 
@@ -289,7 +292,7 @@ export default function App() {
       />
 
       {/* 2. MAIN BLOG STAGE AREA */}
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
 
         {/* SEARCH OVERLAY NOTIFIER HEADER */}
         {searchQuery && (
@@ -550,7 +553,7 @@ export default function App() {
             <ColumnistsSection />
 
             {/* INSTAGRAM REELS SECTION (As requested by the user, mimicking YouTube Shorts attachment style) */}
-            <InstagramReelsSection />
+            <Suspense fallback={<div className="alb-reserved-slot" aria-hidden="true" />}><InstagramReelsSection /></Suspense>
 
             {/* DYNAMIC ATTACHED SCREENSHOT-REPLICATING NEWS LIST */}
             <AfterReelsNewsList 
@@ -741,7 +744,7 @@ export default function App() {
 
         {/* VIEW D: BRANDED CONTENT PAGE */}
         {view === 'branded-content' && (
-          <BrandedContentPage onNavigate={handleNavigate} />
+          <Suspense fallback={<div className="alb-reserved-slot" aria-hidden="true" />}><BrandedContentPage onNavigate={handleNavigate} /></Suspense>
         )}
 
         {view === 'columnist' && (

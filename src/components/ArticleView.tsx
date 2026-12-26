@@ -27,7 +27,7 @@ import ShareMenu from './ShareMenu';
 import { copyArticleLink, shareArticle, type SharePlatform } from '../lib/share';
 import { trackPageView } from '../lib/analytics';
 import { ReadingProgress, RetentionBox, MostReadAndSeries } from './Retention';
-import { resolveArticleImage, enrichArticleHtml, relatedPosts } from '../lib/articleMedia';
+import { resolveArticleImage, enrichArticleHtml, relatedPosts, coverSrcSet, coverDerivative, hubsForPost } from '../lib/articleMedia';
 import { 
   getUserById, 
   getCategoryById, 
@@ -239,16 +239,22 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
         {heroImage && (
           <>
             <div className="w-full relative overflow-hidden rounded-xl border border-luxury-gray-200 shadow-md mb-10 bg-luxury-gray-150">
-              <img
-                src={heroImage.src}
-                alt={heroImage.alt}
-                width={1280}
-                height={720}
-                fetchPriority="high"
-                className="aspect-[16/9] w-full object-cover"
-                referrerPolicy="no-referrer"
-                onError={handleImageError}
-              />
+              <picture>
+                <source type="image/webp" srcSet={coverSrcSet(post, 'webp')} sizes="(max-width: 820px) 100vw, 820px" />
+                <img
+                  src={coverDerivative(post, '800x450', 'jpg')}
+                  srcSet={coverSrcSet(post, 'jpg')}
+                  sizes="(max-width: 820px) 100vw, 820px"
+                  alt={heroImage.alt}
+                  width={1200}
+                  height={675}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="aspect-[16/9] w-full object-cover"
+                  referrerPolicy="no-referrer"
+                  onError={handleImageError}
+                />
+              </picture>
             </div>
             <p className="-mt-7 mb-10 text-xs leading-relaxed text-luxury-gray-400">{heroImage.caption}</p>
           </>
@@ -425,13 +431,22 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
                   className="group bg-luxury-gray-100 rounded-lg overflow-hidden border border-luxury-gray-200 hover:border-gold-400/50 hover:shadow-md transition cursor-pointer"
                 >
                   <div className="aspect-video w-full overflow-hidden relative bg-luxury-gray-150">
-                    <img 
-                      src={p.imageUrl} 
-                      alt={p.title} 
-                      className="w-full h-full object-cover group-hover:scale-101 transition duration-500"
-                      referrerPolicy="no-referrer"
-                      onError={handleImageError}
-                    />
+                    <picture>
+                      <source type="image/webp" srcSet={coverSrcSet(p, 'webp')} sizes="(max-width: 640px) 100vw, 400px" />
+                      <img
+                        src={coverDerivative(p, '400x225', 'jpg')}
+                        srcSet={coverSrcSet(p, 'jpg')}
+                        sizes="(max-width: 640px) 100vw, 400px"
+                        alt={p.title}
+                        width={400}
+                        height={225}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-101 transition duration-500"
+                        referrerPolicy="no-referrer"
+                        onError={handleImageError}
+                      />
+                    </picture>
                   </div>
                   <div className="p-4 bg-luxury-gray-100">
                     <span className="text-[9px] font-mono font-bold text-gold-400 uppercase tracking-widest">Recomendação</span>
@@ -443,6 +458,18 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
               ))}
             </div>
           </div>
+        )}
+
+        {hubsForPost(post).length > 0 && (
+          <nav aria-label="Hub relacionado" className="border-t border-luxury-gray-200 pt-8 pb-4">
+            <h3 className="font-serif font-black text-xl text-neutral-900 mb-4 uppercase tracking-tight">Hub relacionado</h3>
+            <ul className="flex flex-wrap gap-3">
+              {hubsForPost(post).map((h) => (
+                <li key={h.slug}><a href={`/hub/${h.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-luxury-gray-200 px-5 py-2 text-sm font-bold text-neutral-900 hover:border-gold-400">{h.name}</a></li>
+              ))}
+              <li><a href="/newsletter" className="inline-flex min-h-11 items-center rounded-full border border-luxury-gray-200 px-5 py-2 text-sm font-bold text-neutral-900 hover:border-gold-400">Newsletter</a></li>
+            </ul>
+          </nav>
         )}
 
         {/* INTERACTIVE COMMENTS SECTION AND REGISTRATION BOARD */}

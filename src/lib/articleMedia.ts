@@ -137,7 +137,11 @@ export function relatedPosts(post: Post, all: Post[], limit = 4): Post[] {
     .filter((p) => p.id !== post.id && p.status === 'published' && (!p.publishedAt || new Date(p.publishedAt).getTime() <= now))
     .map((p) => {
       const sharedTags = (p.tags || []).filter((t) => (post.tags || []).includes(t)).length;
-      const score = sharedTags * 3 + (p.categoryId === post.categoryId ? 2 : 0) + Math.min(2, (p.views || 0) / 1000);
+      const stop = new Set(['para','com','sem','dos','das','que','por','uma','anos','milhoes','bilhoes','sobre','depois','antes','entre','como','mais']);
+      const tokens = (t: string) => new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !stop.has(w)));
+      const mine = tokens(post.title);
+      const sharedWords = [...tokens(p.title)].filter((w) => mine.has(w)).length;
+      const score = sharedTags * 4 + (p.categoryId === post.categoryId ? 3 : 0) + sharedWords * 2 + Math.min(1, (p.views || 0) / 5000);
       return { p, score };
     })
     .sort((a, b) => b.score - a.score || new Date(b.p.publishedAt || b.p.createdAt).getTime() - new Date(a.p.publishedAt || a.p.createdAt).getTime())
@@ -152,4 +156,27 @@ export function seriesFor(post: Post): SeriesInfo | null {
   const luxo = ['gucci-60-milhoes-ano-nome-equipe-formula-1-2027', 'mercedes-classe-g-nasce-austria-trem-europa-cadeia-luxo', 'papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes', 'arvore-natal-joias-taj-palace-recorde-mundial'];
   if (luxo.includes(post.slug)) return { name: 'A cadeia do luxo', description: 'Quem ganha em cada etapa quando um ícone do luxo se move pelo mundo.', slugs: luxo };
   return null;
+}
+
+/** Derivadas no domínio próprio (/img/<slug>/<WxH>.webp), geradas da capa. */
+export function coverDerivative(post: Post, size: '400x225' | '800x450' | '1200x675' | '1600x900' = '800x450', format: 'webp' | 'jpg' = 'webp'): string {
+  return `/img/${post.slug}/${size}.${format}`;
+}
+export function coverSrcSet(post: Post, format: 'webp' | 'jpg' = 'webp'): string {
+  return (['400x225', '800x450', '1200x675'] as const)
+    .map((z) => `${coverDerivative(post, z, format)} ${z.split('x')[0]}w`).join(', ');
+}
+
+export interface HubInfo { slug: string; name: string; }
+const HUB_KEYWORDS: Array<HubInfo & { keywords: string[] }> = [
+  { slug: 'reveillon-dos-bilionarios', name: 'Réveillon dos bilionários', keywords: ['reveillon', 'st-moritz', 'st-barths', 'trancoso', 'copacabana'] },
+  { slug: 'quanto-custa-pertencer', name: 'Quanto custa pertencer', keywords: ['perfume', 'gucci', 'ferrari', 'mercedes', 'palace', 'joias', 'poularde'] },
+  { slug: 'bilionarios-brasileiros-e-ativos', name: 'Bilionários brasileiros e ativos', keywords: ['casas-bahia', 'banco-nacional', 'btg', 'inflacao', 'conghonhas', 'congonhas', 'trancoso', 'copacabana'] },
+  { slug: 'geopolitica-do-capital', name: 'Geopolítica do capital', keywords: ['cuba', 'china', 'chips', 'ormuz', 'kiev', 'russia', 'trump'] },
+  { slug: 'gastronomia-de-elite', name: 'Gastronomia de elite', keywords: ['poularde', 'michelin', 'moqueca', 'chef', 'conghonhas', 'congonhas'] },
+];
+export function hubsForPost(post: Post): HubInfo[] {
+  const hay = `${post.slug} ${post.title} ${(post.tags || []).join(' ')}`.toLowerCase();
+  return HUB_KEYWORDS.filter((h) => h.keywords.some((k) => hay.includes(k)))
+    .map(({ slug, name }) => ({ slug, name }));
 }

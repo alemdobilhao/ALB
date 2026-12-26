@@ -13,7 +13,9 @@
     "audit:covers": "node scripts/audit-covers.mjs",
     "test:covers": "node scripts/audit-covers.mjs --self-test",
     "audit:og": "node scripts/audit-og.mjs",
-    "test:og": "node scripts/audit-og.mjs --self-test"
+    "test:og": "node scripts/audit-og.mjs --self-test",
+    "audit:orphans": "node scripts/audit-orphans.mjs",
+    "audit:p1": "node scripts/audit-p1.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

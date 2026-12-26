@@ -273,3 +273,21 @@ body {
 .alb-leia-tambem ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
 .alb-leia-tambem li { margin: 0.35rem 0; font-size: 0.98rem; line-height: 1.45; }
 @media (max-width: 640px) { .alb-inline-figure { margin: 1.5rem -0.25rem; } }
+
+/* P1 acessibilidade e CLS (26 dez 2026) */
+.alb-skip-link {
+  position: absolute; left: 16px; top: -64px; z-index: 100;
+  background: #0a0a0a; color: #ffffff; padding: 12px 20px; border-radius: 999px;
+  font-weight: 700; text-decoration: none; transition: top 0.2s ease;
+}
+.alb-skip-link:focus { top: 16px; }
+:focus-visible { outline: 3px solid #6f5514; outline-offset: 2px; }
+.alb-reserved-slot { min-height: 320px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
