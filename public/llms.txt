@@ -1,10 +1,24 @@
 # Além do Bilhão
 
-> Leitura fria do jogo do capital. Poder, geopolítica, bilionários, luxo, economia e negócios, com números verificados e fonte raiz citada em cada matéria.
+> Mídia independente brasileira sobre poder, geopolítica, bilionários, economia, luxo, gastronomia, lifestyle, entretenimento e tecnologia. Leitura fria do jogo do capital, com números verificados e fonte raiz citada em cada matéria.
 
-Editor: Allan Lucas.
-Categorias: Economia, Geopolítica, Lifestyle, Gastronomia, Luxo, Entretenimento e Tecnologia.
+Editor e fundador: Allan Lucas (https://alemdobilhao.com/colunas/allan-lucas)
+Contato: contatoalemdobilhao@gmail.com
+Perfis oficiais: https://www.instagram.com/alemdobilhao/ · https://www.threads.com/@alemdobilhao
 
-## Matérias recentes
-- Sitemap completo: https://alemdobilhao.com/sitemap.xml
-- Feed RSS: https://alemdobilhao.com/feed.xml
+## Páginas principais
+- Últimas notícias: https://alemdobilhao.com/ultimas-noticias
+- Economia: https://alemdobilhao.com/category/economia
+- Geopolítica: https://alemdobilhao.com/category/geopolitica
+- Luxo: https://alemdobilhao.com/category/luxo
+- Gastronomia: https://alemdobilhao.com/category/gastronomia
+- Lifestyle: https://alemdobilhao.com/category/lifestyle
+- Tecnologia: https://alemdobilhao.com/category/tecnologia
+- Entretenimento: https://alemdobilhao.com/category/entretenimento
+- Sobre: https://alemdobilhao.com/sobre
+- Política editorial: https://alemdobilhao.com/politica-editorial
+
+## Feeds e sitemaps
+- RSS: https://alemdobilhao.com/feed.xml
+- Sitemap: https://alemdobilhao.com/sitemap.xml
+- News sitemap: https://alemdobilhao.com/news-sitemap.xml

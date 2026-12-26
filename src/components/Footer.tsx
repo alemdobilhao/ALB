@@ -104,10 +104,10 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div className="flex flex-col gap-3">
           <h4 className="text-gold-400 font-serif font-semibold tracking-wider uppercase text-[10px]">Portal de Notícias</h4>
           <ul className="flex flex-col gap-2 font-medium">
-            <li onClick={() => onNavigate('home')} className="hover:text-neutral-900 cursor-pointer transition">Página Inicial</li>
-            <li onClick={() => onNavigate('category', 'negocios')} className="hover:text-neutral-900 cursor-pointer transition">Negócios & M&A</li>
-            <li onClick={() => onNavigate('category', 'mercado')} className="hover:text-neutral-900 cursor-pointer transition">Mercado Financeiro</li>
-            <li onClick={() => onNavigate('category', 'investimentos')} className="hover:text-neutral-900 cursor-pointer transition">Portfólios de Investimento</li>
+            <li><a href="/" className="hover:text-neutral-900 transition">Página Inicial</a></li><li><a href="/ultimas-noticias" className="hover:text-neutral-900 transition">Últimas notícias</a></li>
+            <li><a href="/category/economia" className="hover:text-neutral-900 transition">Economia</a></li>
+            <li><a href="/category/geopolitica" className="hover:text-neutral-900 transition">Geopolítica</a></li>
+            <li><a href="/category/luxo" className="hover:text-neutral-900 transition">Luxo</a></li><li><a href="/category/gastronomia" className="hover:text-neutral-900 transition">Gastronomia</a></li>
           </ul>
         </div>
 
@@ -115,9 +115,9 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div className="flex flex-col gap-3">
           <h4 className="text-gold-400 font-serif font-semibold tracking-wider uppercase text-[10px]">Inovação e Gestão</h4>
           <ul className="flex flex-col gap-2 font-medium">
-            <li onClick={() => onNavigate('category', 'tecnologia')} className="hover:text-neutral-900 cursor-pointer transition">Tecnologia & IA</li>
-            <li onClick={() => onNavigate('category', 'startups')} className="hover:text-neutral-900 cursor-pointer transition">Venture Capital & Startups</li>
-            <li onClick={() => onNavigate('category', 'lideranca')} className="hover:text-neutral-900 cursor-pointer transition">Conselhos & Liderança</li>
+            <li><a href="/category/tecnologia" className="hover:text-neutral-900 transition">Tecnologia</a></li>
+            <li><a href="/category/lifestyle" className="hover:text-neutral-900 transition">Lifestyle</a></li>
+            <li><a href="/category/entretenimento" className="hover:text-neutral-900 transition">Entretenimento</a></li><li><a href="/colunas/allan-lucas" className="hover:text-neutral-900 transition">Coluna de Allan Lucas</a></li>
           </ul>
         </div>
 
@@ -144,11 +144,9 @@ export default function Footer({ onNavigate }: FooterProps) {
 
         {/* Col 4: Corporate Contacts */}
         <div className="flex flex-col gap-3">
-          <h4 className="text-gold-400 font-serif font-semibold tracking-wider uppercase text-[10px]">Além do Bilhão SA</h4>
+          <h4 className="text-gold-400 font-serif font-semibold tracking-wider uppercase text-[10px]">Além do Bilhão</h4>
           <p className="text-[11px] leading-relaxed text-luxury-gray-500">
-            Avenida Faria Lima, 3500 - Itaim Bibi, São Paulo - SP<br />
-            Redação: redacao@alemdobilhao.com.br<br />
-            Suporte: contato@alemdobilhao.com
+            <a href="/sobre" className="hover:text-neutral-900 transition">Sobre o Além do Bilhão</a><br /><a href="/politica-editorial" className="hover:text-neutral-900 transition">Política editorial e correções</a><br /><a href="/contato" className="hover:text-neutral-900 transition">Contato</a><br />contatoalemdobilhao@gmail.com
           </p>
         </div>
       </div>
@@ -156,7 +154,7 @@ export default function Footer({ onNavigate }: FooterProps) {
       {/* 3. MOCK CREDITS */}
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between text-[10px] text-luxury-gray-650 font-mono">
         <span>
-          © 2026 Além do Bilhão S.A. Todos os direitos reservados. CNPJ 12.345.678/0001-90.
+          © 2026 Além do Bilhão. Todos os direitos reservados.
           <span 
             onClick={() => onNavigate('admin-login')} 
             className="ml-1.5 opacity-30 hover:opacity-100 text-luxury-gray-700 hover:text-gold-550 cursor-pointer transition duration-300 inline-block align-middle select-none text-[8px]"

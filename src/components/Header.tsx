@@ -310,40 +310,16 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
       <nav className="w-full bg-luxury-gray-950 border-t border-luxury-gray-900 hidden lg:block">
         <div className="max-w-7xl mx-auto px-8">
           <ul className="flex flex-wrap items-center justify-center lg:justify-between gap-x-4 gap-y-2 lg:gap-x-0 text-xs font-semibold text-luxury-gray-300 tracking-wider uppercase font-sans py-3 text-center">
-            <li 
-              onClick={() => { onNavigate('home'); onSearch(''); }}
-              className={`hover:text-gold-400 transition cursor-pointer py-1 ${activeView === 'home' && !activeCategorySlug ? 'text-gold-400 border-b-2 border-gold-500' : ''}`}
-            >
-              Início
-            </li>
+            <li><a href="/" onClick={(e) => { e.preventDefault(); onNavigate('home'); onSearch(''); }} className={`hover:text-gold-400 transition cursor-pointer py-1 ${activeView === 'home' && !activeCategorySlug ? 'text-gold-400 border-b-2 border-gold-500' : ''}`}>Início</a></li>
+            <li><a href="/ultimas-noticias" className="hover:text-gold-400 transition cursor-pointer py-1">Últimas notícias</a></li>
             {menuCategories.map((cat) => (
-              <li 
-                key={cat.slug}
-                onClick={() => { onSearch(''); onNavigate('category', cat.slug); }}
-                className={`hover:text-gold-400 transition cursor-pointer py-1 ${activeCategorySlug === cat.slug ? 'text-gold-400 border-b-2 border-gold-500' : ''}`}
-              >
-                {cat.name}
-              </li>
+              <li key={cat.slug}><a href={`/category/${cat.slug}`} onClick={(e) => { e.preventDefault(); onSearch(''); onNavigate('category', cat.slug); }} className={`hover:text-gold-400 transition cursor-pointer py-1 ${activeCategorySlug === cat.slug ? 'text-gold-400 border-b-2 border-gold-500' : ''}`}>{cat.name}</a></li>
             ))}
             {/* Standard hardcoded luxury links requested in prompt */}
-            <li 
-              onClick={() => onNavigate('category', 'negocios')}
-              className="text-luxury-gray-500 hover:text-gold-400 transition cursor-pointer py-1"
-            >
-              Empresas
-            </li>
-            <li 
-              onClick={() => onNavigate('category', 'mercado')}
-              className="text-luxury-gray-500 hover:text-gold-400 transition cursor-pointer py-1"
-            >
-              Finanças
-            </li>
-            <li 
-              onClick={() => onNavigate('category', 'lideranca')}
-              className="text-luxury-gray-500 hover:text-gold-400 transition cursor-pointer py-1"
-            >
-              Opinião
-            </li>
+            
+            
+            
+            <li><a href="/sobre" className="hover:text-gold-400 transition cursor-pointer py-1">Sobre</a></li>
             <li 
               onClick={() => onNavigate('branded-content')}
               className={`hover:text-gold-400 text-gold-400 font-bold transition cursor-pointer py-1 ${activeView === 'branded-content' ? 'border-b-2 border-gold-500' : ''}`}

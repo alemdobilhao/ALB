@@ -302,6 +302,9 @@ async function handleUpsertPost(req, res) {
     }
     const { data, error } = await supabaseAdmin.from("posts").upsert(mapped).select("*").single();
     if (error) throw error;
+    if (data.status === "published" && data.slug) {
+      await pingIndexNow([`${SITE}/article/${data.slug}`, `${SITE}/ultimas-noticias`, `${SITE}/sitemap.xml`, `${SITE}/news-sitemap.xml`]);
+    }
     return res.status(200).json({ success: true, post: mapPostFromDb(data) });
   } catch (error) {
     return sendError(res, error, "upserting post to Supabase");
@@ -7664,8 +7667,11 @@ function injectSeo(shell, { title, description, canonical, image, imageAlt = "",
 }
 
 const orgLd = {
-  "@type": "Organization", name: "Além do Bilhão", url: SITE,
+  "@type": "NewsMediaOrganization", "@id": `${SITE}/#organization`, name: "Além do Bilhão", alternateName: "alemdobilhao", url: SITE,
   logo: { "@type": "ImageObject", url: `${SITE}/images/logo_alb_preto.jpg` },
+  email: "contatoalemdobilhao@gmail.com", slogan: "Leitura fria do jogo do capital",
+  founder: { "@type": "Person", name: "Allan Lucas", url: `${SITE}/colunas/allan-lucas` },
+  publishingPrinciples: `${SITE}/politica-editorial`, correctionsPolicy: `${SITE}/politica-editorial#correcoes`,
   sameAs: ["https://www.instagram.com/alemdobilhao/", "https://www.threads.com/@alemdobilhao"],
 };
 
@@ -7705,7 +7711,7 @@ async function handleSeoArticle(req, res, slug) {
       headline: post.title, description, image: [{ "@type": "ImageObject", url: socialImage, width: 1200, height: 630 }],
       datePublished: post.published_at || post.created_at,
       dateModified: post.published_at || post.created_at,
-      author: { "@type": "Person", name: "Allan Lucas" },
+      author: { "@type": "Person", name: "Allan Lucas", url: `${SITE}/colunas/allan-lucas` },
       publisher: orgLd, mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
       articleSection: category?.name || "Editorial",
       keywords: (post.tags || []).join(", "),
@@ -7734,22 +7740,33 @@ async function handleSeoArticle(req, res, slug) {
 
 async function handleSeoCategory(req, res, slug) {
   const { posts, categories } = await fetchSeoData();
+  const isLatest = slug === "ultimas-noticias";
   const category = categories.find((c) => c.slug === slug);
   const shell = await fetchShell(req);
-  const list = posts.filter((p) => isLive(p) && (!category || p.category_id === category.id));
-  const name = category?.name || "Matérias";
-  const canonical = `${SITE}/category/${slug}`;
-  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px"><h1>${escHtml(name)}</h1><p>${escHtml(category?.description || "")}</p><ul>${list.map((p) => `<li><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a> — ${escHtml(p.summary || "")}</li>`).join("")}</ul></main>`;
+  const list = posts.filter((p) => isLive(p) && (isLatest || !category || p.category_id === category.id));
+  const name = isLatest ? "Últimas notícias" : (category?.name || "Matérias");
+  const canonical = isLatest ? `${SITE}/ultimas-noticias` : `${SITE}/category/${slug}`;
+  const navHtml = `<nav aria-label="Seções"><a href="/">Início</a> · <a href="/ultimas-noticias">Últimas notícias</a>${categories.map((c) => ` · <a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a>`).join("")} · <a href="/sobre">Sobre</a> · <a href="/contato">Contato</a></nav>`;
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${navHtml}<h1>${escHtml(name)}</h1><p>${escHtml(isLatest ? "As matérias mais recentes do Além do Bilhão sobre poder, geopolítica, bilionários, economia e luxo." : (category?.description || ""))}</p><ul>${list.map((p) => `<li><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a> — ${escHtml(p.summary || "")}</li>`).join("")}</ul></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
-  return res.status(category ? 200 : 404).send(injectSeo(shell, {
+  return res.status(category || isLatest ? 200 : 404).send(injectSeo(shell, {
     title: `${name} | Além do Bilhão`,
-    description: category?.description || `Matérias de ${name} no Além do Bilhão: leitura fria do jogo do capital.`,
+    description: isLatest ? "Últimas notícias do Além do Bilhão: poder, geopolítica, bilionários, economia e luxo, com números verificados." : (category?.description || `Matérias de ${name} no Além do Bilhão: leitura fria do jogo do capital.`),
     canonical, image: socialImageUrl(list[0]?.slug || "home", list[0] ? (postImage(list[0]) || "sem-capa") : ""),
     imageAlt: list[0]?.title || "Além do Bilhão", preloadImage: list[0] ? (postImage(list[0]) || "") : "",
-    noindex: !category, bodyHtml,
+    noindex: !(category || isLatest), bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name, url: canonical, publisher: orgLd, inLanguage: "pt-BR" }],
   }));
+}
+
+
+const INDEXNOW_KEY = "432f9fa10c20918049ac0a4245260e33";
+async function pingIndexNow(urls) {
+  try {
+    await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ host: "alemdobilhao.com", key: INDEXNOW_KEY, keyLocation: `${SITE}/${INDEXNOW_KEY}.txt`, urlList: urls }) });
+  } catch {}
 }
 
 async function handleSitemap(res, newsOnly = false) {
@@ -7759,6 +7776,11 @@ async function handleSitemap(res, newsOnly = false) {
   const urls = newsOnly ? [] : [
     `  <url><loc>${SITE}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
     ...categories.map((c) => `  <url><loc>${SITE}/category/${escHtml(c.slug)}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`),
+    `  <url><loc>${SITE}/ultimas-noticias</loc><changefreq>hourly</changefreq><priority>0.9</priority></url>`,
+    `  <url><loc>${SITE}/sobre</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
+    `  <url><loc>${SITE}/contato</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
+    `  <url><loc>${SITE}/politica-editorial</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
+    `  <url><loc>${SITE}/colunas/allan-lucas</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`,
   ];
   for (const p of selected) {
     const category = categories.find((c) => c.id === p.category_id);
@@ -7788,7 +7810,7 @@ async function handleFeed(res) {
     </item>`).join("\n");
   res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
-  return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n    <title>Além do Bilhão</title>\n    <link>${SITE}</link>\n    <description>Leitura fria do jogo do capital: poder, geopolítica e bilionários.</description>\n    <language>pt-BR</language>\n${items}\n  </channel></rss>`);
+  return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" /><atom:link href="https://alemdobilhao.com/feed.xml" rel="self" type="application/rss+xml" />\n    <title>Além do Bilhão</title>\n    <link>${SITE}</link>\n    <description>Leitura fria do jogo do capital: poder, geopolítica e bilionários.</description>\n    <language>pt-BR</language>\n${items}\n  </channel></rss>`);
 }
 
 

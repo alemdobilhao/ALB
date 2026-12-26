@@ -57,6 +57,22 @@
       "destination": "/api/index?path=:path*"
     },
     {
+      "source": "/sobre",
+      "destination": "/sobre.html"
+    },
+    {
+      "source": "/contato",
+      "destination": "/contato.html"
+    },
+    {
+      "source": "/politica-editorial",
+      "destination": "/politica-editorial.html"
+    },
+    {
+      "source": "/ultimas-noticias",
+      "destination": "/api/index?path=seo/category/ultimas-noticias"
+    },
+    {
       "source": "/((?!api/|ads\\.txt$|robots\\.txt$|llms\\.txt$).*)",
       "destination": "/index.html"
     }
