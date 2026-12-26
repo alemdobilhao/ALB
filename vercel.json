@@ -17,6 +17,10 @@
       "destination": "/api/index?path=images/alemdobilhao-chef-cobranca-925-undecilhoes-nik-boyle-capa.jpg"
     },
     {
+      "source": "/images/alemdobilhao-navio-eua-cuba-uss-woody-williams-capa.jpg",
+      "destination": "/api/index?path=images/alemdobilhao-navio-eua-cuba-uss-woody-williams-capa.jpg"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/index?path=sitemap.xml"
     },
