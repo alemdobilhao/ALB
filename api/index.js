@@ -630,6 +630,7 @@ const SEO_IMAGE_FALLBACKS = {
   "casas-bahia-perde-447-bilhoes-propoe-desconto-80-credores": "https://commons.wikimedia.org/wiki/Special:FilePath/Fachada_de_uma_loja_Casas_Bahia_em_S%C3%A3o_Louren%C3%A7o,_Minas_Gerais.jpg?width=1280",
   "chef-cobranca-925-undecilhoes-sinal-menos-cornwall": "https://alemdobilhao.com/images/alemdobilhao-chef-cobranca-925-undecilhoes-nik-boyle-capa.jpg",
   "esposa-bezos-barrada-3-quilos-voltou-pilotando": "https://commons.wikimedia.org/wiki/Special:FilePath/Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg?width=1280",
+  "vivek-ramaswamy-65-milhoes-eleicao-ohio": "https://commons.wikimedia.org/wiki/Special:FilePath/Vivek_Ramaswamy_by_Gage_Skidmore.jpg?width=1280",
   "navio-guerra-eua-12-km-cuba-temor-ataque": "https://alemdobilhao.com/images/alemdobilhao-navio-eua-cuba-uss-woody-williams-capa.jpg",
 };
 

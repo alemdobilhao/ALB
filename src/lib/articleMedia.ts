@@ -55,6 +55,10 @@ export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
     cover: { src: 'https://alemdobilhao.com/images/alemdobilhao-chef-cobranca-925-undecilhoes-nik-boyle-capa.jpg', alt: 'Chef Nik Boyle segurando a notificação de cobrança do Cornwall Council', caption: 'Nik Boyle com a notificação de 925 undecilhões de libras. Foto: Cornwall Live.' },
     internal: [{ src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lys_Kernow_2023.jpg?width=1280', alt: 'Sede do Cornwall Council, Lys Kernow, em Truro', caption: 'Lys Kernow, sede do Cornwall Council. Foto: NachoVy, Wikimedia Commons, CC BY-SA 4.0.' }],
   },
+  'vivek-ramaswamy-65-milhoes-eleicao-ohio': {
+    cover: { src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vivek_Ramaswamy_by_Gage_Skidmore.jpg?width=1280', alt: 'Vivek Ramaswamy falando ao microfone durante evento político nos Estados Unidos', caption: 'Vivek Ramaswamy em evento político. Foto: Gage Skidmore, Wikimedia Commons, CC BY-SA 3.0.' },
+    internal: [],
+  },
   'navio-guerra-eua-12-km-cuba-temor-ataque': {
     cover: { src: 'https://alemdobilhao.com/images/alemdobilhao-navio-eua-cuba-uss-woody-williams-capa.jpg', alt: 'Navio militar americano USS Hershel Woody Williams navegando perto da costa de Cuba, visto de um navio de cruzeiro', caption: 'USS Hershel Woody Williams filmado de um cruzeiro perto de Cuba. Foto: Scott Sanfilippo.' },
     internal: [],
