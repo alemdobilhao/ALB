@@ -8047,6 +8047,32 @@ async function handleSeoNewsletter(req, res) {
   return res.status(200).send(injectSeo(shell, { title: "Newsletter | Além do Bilhão", description, canonical, image: socialImageUrl("home"), imageAlt: "Além do Bilhão", bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Newsletter do Além do Bilhão", description, url: canonical, publisher: orgLd, inLanguage: "pt-BR" }] }));
 }
+
+// Favicon PNG sizes from the official black logo (P1): 32/180/192/512,
+// letterboxed on white, cached hard. Binary files cannot ride the
+// text-only push path, so they are served like the embedded covers.
+async function handleFavicon(req, res, file) {
+  const sizes = { "favicon-32.png": 32, "apple-touch-icon.png": 180, "favicon-192.png": 192, "favicon-512.png": 512 };
+  const size = sizes[file];
+  if (!size) return res.status(404).json({ error: "Favicon não encontrado" });
+  res.setHeader("Cache-Control", "public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400");
+  try {
+    const upstream = await fetch(
+      `https://images.weserv.nl/?url=${encodeURIComponent("alemdobilhao.com/images/logo_alb_preto.jpg")}&w=${size}&h=${size}&fit=contain&bg=white&output=png`,
+      { headers: { "User-Agent": "ALB-Favicon" } }
+    );
+    if (upstream.ok) {
+      const image = Buffer.from(await upstream.arrayBuffer());
+      if (image.length) {
+        res.setHeader("Content-Type", "image/png");
+        res.setHeader("Content-Length", String(image.length));
+        if (req.method === "HEAD") return res.status(200).end();
+        return res.status(200).send(image);
+      }
+    }
+  } catch (err) { console.error("Favicon failed:", err?.message || err); }
+  return res.redirect(302, `${SITE}/images/logo_alb_preto.jpg`);
+}
 async function handleSeoNotFound(req, res) {
   const shell = await fetchShell(req);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -8176,6 +8202,7 @@ export default async function handler(req, res) {
   if (isRead && route === "seo/hubs") return handleSeoHubs(req, res);
   if (isRead && route === "seo/newsletter") return handleSeoNewsletter(req, res);
   if (method === "POST" && route === "newsletter") return handleNewsletterSignup(req, res);
+  if (isRead && ["favicon-32.png","apple-touch-icon.png","favicon-192.png","favicon-512.png"].includes(route)) return handleFavicon(req, res, route);
   if (isRead && route === "supabase/status") return handleStatus(res);
   if (isRead && route === "supabase/sync") return handleSync(res);
   if (method === "POST" && route === "supabase/posts") return handleUpsertPost(req, res);

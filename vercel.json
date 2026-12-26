@@ -121,6 +121,22 @@
       "destination": "/api/index?path=seo/newsletter"
     },
     {
+      "source": "/favicon-32.png",
+      "destination": "/api/index?path=favicon-32.png"
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "/api/index?path=apple-touch-icon.png"
+    },
+    {
+      "source": "/favicon-192.png",
+      "destination": "/api/index?path=favicon-192.png"
+    },
+    {
+      "source": "/favicon-512.png",
+      "destination": "/api/index?path=favicon-512.png"
+    },
+    {
       "source": "/((?!api/|assets/|images/|ads\\.txt$|robots\\.txt$|llms\\.txt$|favicon|.*\\.(?:js|css|png|jpe?g|webp|svg|ico|txt|xml|json|woff2?)$).*)",
       "destination": "/api/index?path=seo/not-found"
     }
