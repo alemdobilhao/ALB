@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/images/alemdobilhao-poularde-bresse-cote-saint-jacques-materia.jpg",
+      "destination": "/api/index?path=images/alemdobilhao-poularde-bresse-cote-saint-jacques-materia.jpg"
+    },
+    {
       "source": "/images/alemdobilhao-henry-jacques-mr-h-perfume-materia.jpg",
       "destination": "/api/index?path=images/alemdobilhao-henry-jacques-mr-h-perfume-materia.jpg"
     },
