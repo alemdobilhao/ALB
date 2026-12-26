@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/images/alemdobilhao-henry-jacques-mr-h-perfume-materia.jpg",
+      "destination": "/api/index?path=images/alemdobilhao-henry-jacques-mr-h-perfume-materia.jpg"
+    },
+    {
       "source": "/images/allan-lucas.webp",
       "destination": "/api/index?path=images/allan-lucas.webp"
     },

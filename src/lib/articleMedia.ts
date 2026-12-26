@@ -63,6 +63,10 @@ export const ARTICLE_MEDIA: Record<string, MediaEntry> = {
     cover: { src: 'https://alemdobilhao.com/images/alemdobilhao-navio-eua-cuba-uss-woody-williams-capa.jpg', alt: 'Navio militar americano USS Hershel Woody Williams navegando perto da costa de Cuba, visto de um navio de cruzeiro', caption: 'USS Hershel Woody Williams filmado de um cruzeiro perto de Cuba. Foto: Scott Sanfilippo.' },
     internal: [],
   },
+  'henry-jacques-perfume-9-mil-euros-sheiks-sultoes': {
+    cover: { src: 'https://alemdobilhao.com/images/alemdobilhao-henry-jacques-mr-h-perfume-materia.jpg', alt: 'Frasco de cristal do perfume Mr. H, da Henry Jacques, sendo retirado da caixa preta', caption: 'Mr. H, da Henry Jacques. Frame do vídeo de @silardsillage.' },
+    internal: [],
+  },
   'inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta': {
     internal: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg/1280px-Supermarket_in_recife%2C_Pernambuco%2C_Brazil_2.jpg', alt: 'Corredor de supermercado no Brasil', caption: 'Alimentação e bebidas puxaram a inflação de dezembro. Foto ilustrativa: Wikimedia Commons, CC BY-SA 4.0.' }],
   },
