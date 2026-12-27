@@ -10,6 +10,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Headphones, Pause, Play, RotateCcw, Square, Volume2 } from 'lucide-react';
+import { trackGa4Event } from '../lib/analytics';
 
 type NarrationLanguage = 'pt-BR' | 'en-US' | 'es-ES';
 type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'finished' | 'error';
@@ -347,11 +348,13 @@ export default function ArticleAudioPlayer({ title, summary, contentHtml }: Arti
       return;
     }
     if (status === 'paused') {
+      trackGa4Event('audio_play', { language, page_path: window.location.pathname, resumed: true });
       setPlayerStatus('playing');
       if (fallbackRef.current) window.speechSynthesis.resume();
       else void audioRef.current?.play().catch(() => setPlayerStatus('paused'));
       return;
     }
+    trackGa4Event('audio_play', { language, page_path: window.location.pathname, resumed: false });
     void startNarration(0);
   };
 

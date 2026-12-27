@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Bookmark, Check, ChevronRight, Flame, Instagram, Mail } from 'lucide-react';
 import type { Post } from '../types';
 import { seriesFor, withArticleImage } from '../lib/articleMedia';
+import { trackGa4Event } from '../lib/analytics';
 
 export function ReadingProgress() {
   const [progress, setProgress] = useState(0);
@@ -40,6 +41,8 @@ export function RetentionBox({ post }: { post: Post }) {
 
   const subscribe = (e: React.FormEvent) => {
     e.preventDefault();
+    // Abre o cliente de e-mail: intenção de assinatura, não confirmação.
+    trackGa4Event('newsletter_signup', { method: 'mailto', form_location: window.location.pathname });
     const subject = encodeURIComponent('Quero receber o Resumo do Além do Bilhão');
     const body = encodeURIComponent(`Olá, quero receber o Resumo diário do Além do Bilhão neste e-mail: ${email}`);
     window.location.href = `mailto:contatoalemdobilhao@gmail.com?subject=${subject}&body=${body}`;

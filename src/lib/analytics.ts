@@ -119,10 +119,39 @@ export function initGa4() {
     const url = new URL(link.href, window.location.origin);
     if (url.hostname.includes('instagram.com') || url.hostname.includes('threads.')) {
       trackGa4Event('outbound_social_click', { destination: url.hostname });
+    } else if (url.protocol === 'mailto:' || url.protocol === 'tel:') {
+      trackGa4Event('outbound_click', { destination: url.protocol.replace(':', '') });
+    } else if ((url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== window.location.hostname) {
+      // Só o host, nunca a URL completa (query pode carregar dado pessoal).
+      trackGa4Event('outbound_click', { destination: url.hostname });
     }
   }, { passive: true });
 }
 export function trackGa4Event(name: string, params: Record<string, unknown> = {}) {
+  if (analyticsExcluded()) return;
   initGa4();
   window.gtag?.('event', name, params);
+}
+
+/**
+ * Padrão UTM do Além do Bilhão (detalhe e exemplos em docs/utm-e-eventos-ga4.md).
+ * Regras: tudo minúsculo, sem acento nem espaço; utm_campaign = slug da matéria
+ * (ou tema fixo: perfil, newsletter, hub-<nome>). Nunca usar UTM em link
+ * interno, canonical ou sitemap — só em link que sai do site e volta
+ * (story, Threads, bio) e nos links de compartilhamento gerados aqui.
+ *   Story:   ?utm_source=instagram&utm_medium=story&utm_campaign=<slug>
+ *   Threads: ?utm_source=threads&utm_medium=social&utm_campaign=<slug>
+ *   Bio IG:  ?utm_source=instagram&utm_medium=bio&utm_campaign=perfil
+ *   Bio TH:  ?utm_source=threads&utm_medium=bio&utm_campaign=perfil
+ */
+export function withUtm(url: string, source: string, medium: string, campaign: string): string {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('utm_source', source);
+    parsed.searchParams.set('utm_medium', medium);
+    parsed.searchParams.set('utm_campaign', campaign);
+    return parsed.toString();
+  } catch {
+    return url;
+  }
 }
