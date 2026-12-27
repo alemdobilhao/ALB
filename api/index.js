@@ -7870,7 +7870,7 @@ async function fetchShell(req) {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Além do Bilhão</title><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2001472258206932" crossorigin="anonymous"></script></head><body><div id="root"></div></body></html>`;
 }
 
-function injectSeo(shell, { title, description, canonical, image, imageAlt = "", preloadImage = "", preloadSrcset = "", author = "", type = "website", jsonLd = [], bodyHtml = "", noindex = false, publishedAt = "", modifiedAt = "", section = "", tags = [] }) {
+function injectSeo(shell, { title, description, canonical, image, imageAlt = "", preloadImage = "", preloadSrcset = "", preloadSizes = "(max-width: 820px) 100vw, 820px", author = "", type = "website", jsonLd = [], bodyHtml = "", noindex = false, publishedAt = "", modifiedAt = "", section = "", tags = [] }) {
   const meta = [
     `<meta name="description" content="${escHtml(description)}" />`,
     `<meta name="robots" content="${noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}" />`,
@@ -7898,7 +7898,7 @@ function injectSeo(shell, { title, description, canonical, image, imageAlt = "",
     modifiedAt ? `<meta property="article:modified_time" content="${escHtml(modifiedAt)}" />` : "",
     section ? `<meta property="article:section" content="${escHtml(section)}" />` : "",
     ...tags.map((t) => `<meta property="article:tag" content="${escHtml(t)}" />`),
-    preloadImage ? `<link rel="preload" as="image" href="${escHtml(preloadImage)}"${preloadSrcset ? ` imagesrcset="${escHtml(preloadSrcset)}" imagesizes="(max-width: 820px) 100vw, 820px"` : ""} fetchpriority="high" />` : "",
+    preloadImage ? `<link rel="preload" as="image" href="${escHtml(preloadImage)}"${preloadSrcset ? ` imagesrcset="${escHtml(preloadSrcset)}" imagesizes="${escHtml(preloadSizes)}"` : ""} fetchpriority="high" />` : "",
     ...jsonLd.map((obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`),
   ].filter(Boolean).join("\n    ");
   let html = shell
@@ -8003,7 +8003,7 @@ async function handleSeoArticle(req, res, slug) {
     });
   }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
     title: `${post.title} | Além do Bilhão`, description, canonical,
     image: socialImage, imageAlt: post.title, preloadImage: image ? derivativeUrl(post, "1200x675", "webp") : "", preloadSrcset: image ? ["400x225","800x450","1200x675"].map((z) => `${derivativeUrl(post, z, "webp")} ${z.split("x")[0]}w`).join(", ") : "", author: "Allan Lucas",
@@ -8049,11 +8049,13 @@ async function handleSeoCategory(req, res, slug) {
   const otherSections = categories.filter((c) => c.slug !== slug).map((c) => `<li><a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a> — ${escHtml(c.description || "")}</li>`).join("");
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${navHtml}<nav aria-label="breadcrumb"><a href="/">Início</a> · ${escHtml(name)}</nav><h1>${escHtml(name)}</h1>${intro.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria publicada" : "matérias publicadas"}</strong> nesta seção, da mais recente para a mais antiga.</p>${cards || "<p>Esta seção está em preparação editorial. Enquanto as primeiras matérias próprias não saem, acompanhe as <a href=\"/ultimas-noticias\">últimas notícias do Além do Bilhão</a>.</p>"}<aside><h2>Outras seções do Além do Bilhão</h2><ul>${otherSections}</ul><p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/sobre">Sobre o Além do Bilhão</a> · <a href="/politica-editorial">Política editorial</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(category || isLatest ? 200 : 404).send(injectSeo(shell, {
     title: `${name} | Além do Bilhão`, description, canonical,
     image: socialImageUrl(list[0]?.slug || "home", list[0] ? (postImage(list[0]) || "sem-capa") : ""),
     imageAlt: list[0]?.title || "Além do Bilhão", preloadImage: list[0] && postImage(list[0]) ? derivativeUrl(list[0], "1200x675", "webp") : "",
+    preloadSrcset: list[0] && postImage(list[0]) ? ["400x225", "800x450", "1200x675"].map((z) => `${derivativeUrl(list[0], z, "webp")} ${z.split("x")[0]}w`).join(", ") : "",
+    preloadSizes: "(max-width: 820px) 100vw, 400px",
     noindex: !(category || isLatest), bodyHtml,
     jsonLd: [
       { "@context": "https://schema.org", "@type": "CollectionPage", name, description, url: canonical, publisher: orgLd, inLanguage: "pt-BR",
@@ -8084,10 +8086,13 @@ async function handleSeoHome(req, res) {
   const description = "Leitura fria do jogo do capital: poder, geopolítica, bilionários, economia, luxo e negócios, todos os dias, com números verificados e fonte raiz.";
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<h1>Além do Bilhão: poder, geopolítica e bilionários</h1><p>${description}</p><p>Mídia independente brasileira editada por <a href="/colunas/allan-lucas">Allan Lucas</a>. Não falamos sobre dinheiro. Falamos sobre visão.</p><h2>Matérias recentes</h2>${postCards(list, 30, true)}<aside><h2>Hubs evergreen</h2><ul>${HUBS.map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul></aside><aside><h2>Seções</h2><ul>${categories.map((c) => `<li><a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a></li>`).join("")}</ul><p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/sobre">Sobre</a> · <a href="/correcoes">Correções</a> · <a href="/privacidade">Privacidade</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
     title: "Além do Bilhão | Poder, geopolítica e bilionários", description, canonical: `${SITE}/`,
     image: socialImageUrl("home"), imageAlt: "Além do Bilhão", bodyHtml,
+    preloadImage: list[0] && postImage(list[0]) ? derivativeUrl(list[0], "1200x675", "webp") : "",
+    preloadSrcset: list[0] && postImage(list[0]) ? ["400x225", "800x450", "1200x675"].map((z) => `${derivativeUrl(list[0], z, "webp")} ${z.split("x")[0]}w`).join(", ") : "",
+    preloadSizes: "(max-width: 820px) 100vw, 400px",
     jsonLd: [{ "@context": "https://schema.org", "@graph": [orgLd,
       { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: "Além do Bilhão", inLanguage: "pt-BR", publisher: { "@id": `${SITE}/#organization` } },
       { "@type": "CollectionPage", "@id": `${SITE}/#webpage`, url: `${SITE}/`, name: "Além do Bilhão", description, isPartOf: { "@id": `${SITE}/#website` }, publisher: orgLd,
@@ -8108,7 +8113,7 @@ async function handleSeoAuthor(req, res, slug) {
   const person = { "@type": "Person", "@id": `${canonical}#person`, name: "Allan Lucas", url: canonical, image: `${SITE}/images/allan-lucas.webp`, jobTitle: "Fundador e editor-chefe", worksFor: { "@id": `${SITE}/#organization` }, description, email: "contatoalemdobilhao@gmail.com", sameAs: ["https://www.linkedin.com/in/allan-lucas-3496538b/"], knowsAbout: ["poder", "geopolítica", "bilionários", "economia", "negócios", "luxo"] };
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · Colunas · Allan Lucas</nav><h1>Allan Lucas</h1><p><strong>Fundador e editor-chefe do Além do Bilhão · Coluna A Conta do Poder</strong></p><figure><img src="/images/allan-lucas.webp" alt="Allan Lucas" width="800" height="800" style="max-width:320px;width:100%;height:auto" /></figure><p>${description}</p><p>Allan investiga como decisões de governos e grandes empresas afetam quem empreende no Brasil. De uma tarifa de importação a uma mudança no feed, acompanha o caminho do dinheiro até a margem de quem vende.</p><p>Temas: poder, geopolítica, bilionários, economia, negócios e luxo. LinkedIn: <a href="https://www.linkedin.com/in/allan-lucas-3496538b/">Allan Lucas</a>. Correções e pautas: <a href="mailto:contatoalemdobilhao@gmail.com">contatoalemdobilhao@gmail.com</a>. Veja também a <a href="/politica-editorial">política editorial</a> e a <a href="/correcoes">política de correções</a>.</p><h2>Matérias de Allan Lucas</h2>${postCards(list, 30)}</main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, { title: "Allan Lucas | Além do Bilhão", description, canonical, image: socialImageUrl("home"), imageAlt: "Allan Lucas", author: "Allan Lucas", type: "profile", bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "ProfilePage", "@id": `${canonical}#profile`, url: canonical, name: "Allan Lucas", inLanguage: "pt-BR", mainEntity: person, publisher: orgLd },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Início", item: SITE }, { "@type": "ListItem", position: 2, name: "Allan Lucas", item: canonical }] }] }));
@@ -8133,12 +8138,14 @@ async function handleSeoHub(req, res, slug) {
   }).join("");
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · <a href="/hubs">Hubs</a> · ${escHtml(hub.name)}</nav><h1>${escHtml(hub.name)}</h1>${hub.thesis.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria reunida" : "matérias reunidas"}</strong> · hub revisado em ${escHtml(hubReviewedLabel())}${latestArticle ? ` · matéria mais recente em ${escHtml(latestArticle)}` : ""}. Preços e números valem na data de cada matéria, com a fonte citada nela.</p><h2>Comparativo das matérias do hub</h2><table><thead><tr><th>Matéria (com os números da disputa)</th><th>Seção</th><th>Publicada em</th></tr></thead><tbody>${tableRows}</tbody></table><h2>Matérias do hub</h2>${postCards(list, list.length, true)}${["reveillon-dos-bilionarios","quanto-custa-pertencer","gastronomia-de-elite"].includes(hub.slug) ? `<aside><h2>Índice de Preços da Escassez</h2><p>Quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada preço: <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a> de 25 registros. Atualizado em 26 de dezembro de 2026: o Dormir ganhou piso em Comandatuba, R$ 51.120 por 7 noites all inclusive para 2 adultos e até 2 crianças, e teto em St. Barths, US$ 360 mil por semana na Villa Neo, com mínimo de 14 dias na virada.</p></aside>` : ""}<aside><h2>Outros hubs</h2><ul>${HUBS.filter((h) => h.slug !== hub.slug).map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul><p><a href="/newsletter">Newsletter</a> · <a href="/feed.xml">RSS</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
     title: `${hub.name} | Além do Bilhão`, description, canonical,
     image: socialImageUrl(list[0]?.slug || "home", list[0] ? (postImage(list[0]) || "sem-capa") : ""),
     imageAlt: list[0]?.title || hub.name,
     preloadImage: list[0] && postImage(list[0]) ? derivativeUrl(list[0], "1200x675", "webp") : "",
+    preloadSrcset: list[0] && postImage(list[0]) ? ["400x225", "800x450", "1200x675"].map((z) => `${derivativeUrl(list[0], z, "webp")} ${z.split("x")[0]}w`).join(", ") : "",
+    preloadSizes: "(max-width: 820px) 100vw, 400px",
     bodyHtml,
     jsonLd: [
       { "@context": "https://schema.org", "@type": "CollectionPage", name: hub.name, description, url: canonical, publisher: orgLd, inLanguage: "pt-BR", dateModified: hubDateModified(list),
@@ -8162,7 +8169,7 @@ async function handleSeoHubs(req, res) {
   }).join("");
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · Hubs</nav><h1>Hubs do Além do Bilhão</h1><p>${escHtml(description)}</p><ul>${items}</ul><p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/newsletter">Newsletter</a></p></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, { title: "Hubs | Além do Bilhão", description, canonical, image: socialImageUrl("home"), imageAlt: "Além do Bilhão", bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Hubs do Além do Bilhão", description, url: canonical, publisher: orgLd, inLanguage: "pt-BR", dateModified: HUB_REVIEWED_AT,
       mainEntity: { "@type": "ItemList", numberOfItems: HUBS.length, itemListElement: HUBS.map((h, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/hub/${h.slug}`, name: h.name })) } }] }));
@@ -8197,7 +8204,7 @@ async function handleSeoNewsletter(req, res) {
   const description = "Newsletter do Além do Bilhão: poder, geopolítica e bilionários com números verificados. Inscrições em preparação; acompanhe pelo RSS e pelos hubs.";
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · Newsletter</nav><h1>Newsletter do Além do Bilhão</h1><p>${escHtml(description)}</p><p>Não falamos sobre dinheiro. Falamos sobre visão. A newsletter vai reunir as matérias e os hubs da semana, sem ruído e com a conta por trás de cada manchete.</p><p>As inscrições abrem quando o provedor de envio estiver ligado, com confirmação em duas etapas. Enquanto isso, acompanhe pelo <a href="/feed.xml">RSS do Além do Bilhão</a>, pelas <a href="/ultimas-noticias">últimas notícias</a> e pelos <a href="/hubs">hubs evergreen</a>.</p></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, { title: "Newsletter | Além do Bilhão", description, canonical, image: socialImageUrl("home"), imageAlt: "Além do Bilhão", bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Newsletter do Além do Bilhão", description, url: canonical, publisher: orgLd, inLanguage: "pt-BR" }] }));
 }
@@ -8272,7 +8279,7 @@ async function handleSitemap(res, newsOnly = false) {
   </url>`);
   }
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join("\n")}\n</urlset>`);
 }
 
@@ -8288,7 +8295,7 @@ async function handleFeed(res) {
       ${postImage(p) ? `<enclosure url="${escHtml(derivativeUrl(p, "1200x675", "jpg"))}" type="image/jpeg" />` : ""}
     </item>`).join("\n");
   res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" /><atom:link href="https://alemdobilhao.com/feed.xml" rel="self" type="application/rss+xml" />\n    <title>Além do Bilhão</title>\n    <link>${SITE}</link>\n    <description>Leitura fria do jogo do capital: poder, geopolítica e bilionários.</description>\n    <language>pt-BR</language>\n${items}\n  </channel></rss>`);
 }
 
