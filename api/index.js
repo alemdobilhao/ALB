@@ -7196,6 +7196,7 @@ const POST_HUBS = {
   "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano": ["gastronomia-de-elite"],
   "cohere-aleph-alpha-ia-soberana-canada-alemanha": ["geopolitica-do-capital"],
   "renesas-atom-chips-robo-humanoide-1-milhao-2040": [],
+  "sk-hynix-10-bilhoes-fundo-ia-chips-2027": ["geopolitica-do-capital"],
   "russia-bombardeia-kiev-fim-tregua-natal-3-mil-predios-sem-aquecimento": ["geopolitica-do-capital"],
   "navio-atingido-oma-dois-desaparecidos-petroleo-ormuz-brent-9080": ["geopolitica-do-capital"],
   "trump-diz-que-vai-assinar-lei-chips-ia-china-retaliacao": ["geopolitica-do-capital"],
@@ -7251,6 +7252,20 @@ function indiceUpdateHtml(slug) {
   if (!u) return "";
   return `<section><h2>${escHtml(u.heading)}</h2>${u.paragraphs.map((p) => `<p>${escHtml(p)}</p>`).join("")}<p>Fonte: <a href="${escHtml(u.sourceUrl)}">${escHtml(u.sourceLabel)}</a>. Registro no <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a>.</p></section>`;
 }
+// Revisao editorial dos hubs (curadoria slug a slug + texto do hub), datada
+// de verdade: so muda quando alguem revisa o hub, nunca sozinho com a
+// publicacao de materia nova. A materia mais recente e mostrada a parte.
+const HUB_REVIEWED_AT = "2026-12-26";
+
+function hubReviewedLabel() {
+  return new Date(`${HUB_REVIEWED_AT}T12:00:00-03:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
+}
+
+function hubDateModified(list) {
+  const latest = list[0]?.published_at || list[0]?.created_at || "";
+  return latest && latest.slice(0, 10) > HUB_REVIEWED_AT ? latest : HUB_REVIEWED_AT;
+}
+
 function hubMatches(post, category, hub) {
   if (Object.prototype.hasOwnProperty.call(POST_HUBS, post.slug)) return POST_HUBS[post.slug].includes(hub.slug);
   const hay = normalizeTag(`${post.slug} ${post.title} ${(post.tags || []).join(" ")}`);
@@ -7270,17 +7285,31 @@ function titleTokens(title) {
 function relatedScored(post, posts, limit = 5) {
   const mine = titleTokens(post.title);
   const myTags = new Set((post.tags || []).map(normalizeTag));
-  return posts
-    .filter((p) => p.slug !== post.slug && isLive(p))
+  const live = posts.filter((p) => p.slug !== post.slug && isLive(p));
+  const scored = live
     .map((p) => {
       const sharedTags = (p.tags || []).filter((t) => myTags.has(normalizeTag(t))).length;
       const sharedWords = [...titleTokens(p.title)].filter((t) => mine.has(t)).length;
       const score = sharedTags * 4 + (p.category_id === post.category_id ? 3 : 0) + sharedWords * 2;
       return { p, score };
     })
-    .sort((a, b) => b.score - a.score || new Date(b.p.published_at || 0) - new Date(a.p.published_at || 0))
-    .slice(0, limit)
-    .map(({ p }) => p);
+    .sort((a, b) => b.score - a.score || new Date(b.p.published_at || 0) - new Date(a.p.published_at || 0));
+  const picked = scored.slice(0, Math.max(0, limit - 1)).map(({ p }) => p);
+  // Slot de cobertura (auditoria 26 dez 2026): sem ele, o Leia tambem por
+  // score+recencia concentra inbound nas materias novas e a cauda antiga /
+  // sem hub fica so com categoria e ultimas-noticias. O ultimo slot gira de
+  // forma deterministica (hash do slug) pela metade mais antiga do arquivo,
+  // para toda materia receber link de outra materia ao longo do tempo.
+  if (limit > 1 && live.length > picked.length) {
+    const byAge = [...live].sort((a, b) => new Date(a.published_at || a.created_at || 0) - new Date(b.published_at || b.created_at || 0));
+    const pool = byAge.slice(0, Math.max(1, Math.ceil(byAge.length / 2))).filter((p) => !picked.some((r) => r.slug === p.slug));
+    if (pool.length) {
+      let hash = 0;
+      for (const ch of post.slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+      picked.push(pool[hash % pool.length]);
+    }
+  }
+  return picked.slice(0, limit);
 }
 // Home / no-cover card: the whole black logo with breathing room on a
 // 1200x630 white canvas, embedded so it never depends on an upstream crop
@@ -7841,7 +7870,7 @@ async function fetchShell(req) {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Além do Bilhão</title><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2001472258206932" crossorigin="anonymous"></script></head><body><div id="root"></div></body></html>`;
 }
 
-function injectSeo(shell, { title, description, canonical, image, imageAlt = "", preloadImage = "", preloadSrcset = "", preloadSizes = "(max-width: 820px) 100vw, 820px", author = "", type = "website", jsonLd = [], bodyHtml = "", noindex = false, publishedAt = "", modifiedAt = "", section = "", tags = [] }) {
+function injectSeo(shell, { title, description, canonical, image, imageAlt = "", preloadImage = "", preloadSrcset = "", author = "", type = "website", jsonLd = [], bodyHtml = "", noindex = false, publishedAt = "", modifiedAt = "", section = "", tags = [] }) {
   const meta = [
     `<meta name="description" content="${escHtml(description)}" />`,
     `<meta name="robots" content="${noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}" />`,
@@ -7869,7 +7898,7 @@ function injectSeo(shell, { title, description, canonical, image, imageAlt = "",
     modifiedAt ? `<meta property="article:modified_time" content="${escHtml(modifiedAt)}" />` : "",
     section ? `<meta property="article:section" content="${escHtml(section)}" />` : "",
     ...tags.map((t) => `<meta property="article:tag" content="${escHtml(t)}" />`),
-    preloadImage ? `<link rel="preload" as="image" href="${escHtml(preloadImage)}"${preloadSrcset ? ` imagesrcset="${escHtml(preloadSrcset)}" imagesizes="${escHtml(preloadSizes)}"` : ""} fetchpriority="high" />` : "",
+    preloadImage ? `<link rel="preload" as="image" href="${escHtml(preloadImage)}"${preloadSrcset ? ` imagesrcset="${escHtml(preloadSrcset)}" imagesizes="(max-width: 820px) 100vw, 820px"` : ""} fetchpriority="high" />` : "",
     ...jsonLd.map((obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`),
   ].filter(Boolean).join("\n    ");
   let html = shell
@@ -7951,12 +7980,22 @@ async function handleSeoArticle(req, res, slug) {
     },
   ];
   if (post.video_url && /^https?:\/\//.test(post.video_url)) {
+    // Duracao so quando verificavel: mapa curado abaixo (duracao do Reel
+    // publicado, registrada na producao) ou coluna video_duration futura
+    // em ISO 8601. Sem fonte, o campo fica fora; nunca estimar.
+    const VERIFIED_VIDEO_DURATIONS = {
+      "chef-cobranca-925-undecilhoes-sinal-menos-cornwall": "PT1M12.6S",
+      "poularde-bresse-vapor-champanhe-cote-saint-jacques": "PT53.9S",
+    };
+    const rawDuration = post.video_duration || VERIFIED_VIDEO_DURATIONS[post.slug] || "";
+    const duration = /^PT(?:\d+H)?(?:\d+M)?(?:\d+(?:\.\d+)?S)?$/.test(rawDuration) && rawDuration !== "PT" ? rawDuration : "";
     const ig = String(post.video_url).match(/instagram\.com\/(?:reel|p)\/([A-Za-z0-9_-]+)/);
     jsonLd.push({
       "@context": "https://schema.org", "@type": "VideoObject",
       name: post.title, description,
       thumbnailUrl: image ? [derivativeUrl(post, "1200x675", "jpg")] : [socialImage],
       uploadDate: post.published_at || post.created_at,
+      ...(duration ? { duration } : {}),
       contentUrl: post.video_url,
       ...(ig ? { embedUrl: `https://www.instagram.com/reel/${ig[1]}/embed` } : {}),
       publisher: orgLd, inLanguage: "pt-BR", isAccessibleForFree: true,
@@ -7964,12 +8003,12 @@ async function handleSeoArticle(req, res, slug) {
     });
   }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
     title: `${post.title} | Além do Bilhão`, description, canonical,
     image: socialImage, imageAlt: post.title, preloadImage: image ? derivativeUrl(post, "1200x675", "webp") : "", preloadSrcset: image ? ["400x225","800x450","1200x675"].map((z) => `${derivativeUrl(post, z, "webp")} ${z.split("x")[0]}w`).join(", ") : "", author: "Allan Lucas",
     type: "article", jsonLd, bodyHtml, noindex: !isLive(post),
-    publishedAt: post.published_at || "", modifiedAt: post.published_at || "",
+    publishedAt: post.published_at || "", modifiedAt: INDICE_UPDATES[post.slug] ? INDICE_UPDATE_DATE : (post.published_at || ""),
     section: category?.name || "", tags: post.tags || [],
   }));
 }
@@ -8010,13 +8049,11 @@ async function handleSeoCategory(req, res, slug) {
   const otherSections = categories.filter((c) => c.slug !== slug).map((c) => `<li><a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a> — ${escHtml(c.description || "")}</li>`).join("");
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${navHtml}<nav aria-label="breadcrumb"><a href="/">Início</a> · ${escHtml(name)}</nav><h1>${escHtml(name)}</h1>${intro.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria publicada" : "matérias publicadas"}</strong> nesta seção, da mais recente para a mais antiga.</p>${cards || "<p>Esta seção está em preparação editorial. Enquanto as primeiras matérias próprias não saem, acompanhe as <a href=\"/ultimas-noticias\">últimas notícias do Além do Bilhão</a>.</p>"}<aside><h2>Outras seções do Além do Bilhão</h2><ul>${otherSections}</ul><p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/sobre">Sobre o Além do Bilhão</a> · <a href="/politica-editorial">Política editorial</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(category || isLatest ? 200 : 404).send(injectSeo(shell, {
     title: `${name} | Além do Bilhão`, description, canonical,
     image: socialImageUrl(list[0]?.slug || "home", list[0] ? (postImage(list[0]) || "sem-capa") : ""),
     imageAlt: list[0]?.title || "Além do Bilhão", preloadImage: list[0] && postImage(list[0]) ? derivativeUrl(list[0], "1200x675", "webp") : "",
-    preloadSrcset: list[0] && postImage(list[0]) ? ["400x225", "800x450", "1200x675"].map((z) => `${derivativeUrl(list[0], z, "webp")} ${z.split("x")[0]}w`).join(", ") : "",
-    preloadSizes: "(max-width: 820px) 100vw, 400px",
     noindex: !(category || isLatest), bodyHtml,
     jsonLd: [
       { "@context": "https://schema.org", "@type": "CollectionPage", name, description, url: canonical, publisher: orgLd, inLanguage: "pt-BR",
@@ -8047,13 +8084,10 @@ async function handleSeoHome(req, res) {
   const description = "Leitura fria do jogo do capital: poder, geopolítica, bilionários, economia, luxo e negócios, todos os dias, com números verificados e fonte raiz.";
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<h1>Além do Bilhão: poder, geopolítica e bilionários</h1><p>${description}</p><p>Mídia independente brasileira editada por <a href="/colunas/allan-lucas">Allan Lucas</a>. Não falamos sobre dinheiro. Falamos sobre visão.</p><h2>Matérias recentes</h2>${postCards(list, 30, true)}<aside><h2>Hubs evergreen</h2><ul>${HUBS.map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul></aside><aside><h2>Seções</h2><ul>${categories.map((c) => `<li><a href="/category/${escHtml(c.slug)}">${escHtml(c.name)}</a></li>`).join("")}</ul><p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/sobre">Sobre</a> · <a href="/correcoes">Correções</a> · <a href="/privacidade">Privacidade</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
     title: "Além do Bilhão | Poder, geopolítica e bilionários", description, canonical: `${SITE}/`,
     image: socialImageUrl("home"), imageAlt: "Além do Bilhão", bodyHtml,
-    preloadImage: list[0] && postImage(list[0]) ? derivativeUrl(list[0], "1200x675", "webp") : "",
-    preloadSrcset: list[0] && postImage(list[0]) ? ["400x225", "800x450", "1200x675"].map((z) => `${derivativeUrl(list[0], z, "webp")} ${z.split("x")[0]}w`).join(", ") : "",
-    preloadSizes: "(max-width: 820px) 100vw, 400px",
     jsonLd: [{ "@context": "https://schema.org", "@graph": [orgLd,
       { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: "Além do Bilhão", inLanguage: "pt-BR", publisher: { "@id": `${SITE}/#organization` } },
       { "@type": "CollectionPage", "@id": `${SITE}/#webpage`, url: `${SITE}/`, name: "Além do Bilhão", description, isPartOf: { "@id": `${SITE}/#website` }, publisher: orgLd,
@@ -8074,7 +8108,7 @@ async function handleSeoAuthor(req, res, slug) {
   const person = { "@type": "Person", "@id": `${canonical}#person`, name: "Allan Lucas", url: canonical, image: `${SITE}/images/allan-lucas.webp`, jobTitle: "Fundador e editor-chefe", worksFor: { "@id": `${SITE}/#organization` }, description, email: "contatoalemdobilhao@gmail.com", sameAs: ["https://www.linkedin.com/in/allan-lucas-3496538b/"], knowsAbout: ["poder", "geopolítica", "bilionários", "economia", "negócios", "luxo"] };
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · Colunas · Allan Lucas</nav><h1>Allan Lucas</h1><p><strong>Fundador e editor-chefe do Além do Bilhão · Coluna A Conta do Poder</strong></p><figure><img src="/images/allan-lucas.webp" alt="Allan Lucas" width="800" height="800" style="max-width:320px;width:100%;height:auto" /></figure><p>${description}</p><p>Allan investiga como decisões de governos e grandes empresas afetam quem empreende no Brasil. De uma tarifa de importação a uma mudança no feed, acompanha o caminho do dinheiro até a margem de quem vende.</p><p>Temas: poder, geopolítica, bilionários, economia, negócios e luxo. LinkedIn: <a href="https://www.linkedin.com/in/allan-lucas-3496538b/">Allan Lucas</a>. Correções e pautas: <a href="mailto:contatoalemdobilhao@gmail.com">contatoalemdobilhao@gmail.com</a>. Veja também a <a href="/politica-editorial">política editorial</a> e a <a href="/correcoes">política de correções</a>.</p><h2>Matérias de Allan Lucas</h2>${postCards(list, 30)}</main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, { title: "Allan Lucas | Além do Bilhão", description, canonical, image: socialImageUrl("home"), imageAlt: "Allan Lucas", author: "Allan Lucas", type: "profile", bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "ProfilePage", "@id": `${canonical}#profile`, url: canonical, name: "Allan Lucas", inLanguage: "pt-BR", mainEntity: person, publisher: orgLd },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Início", item: SITE }, { "@type": "ListItem", position: 2, name: "Allan Lucas", item: canonical }] }] }));
@@ -8091,25 +8125,23 @@ async function handleSeoHub(req, res, slug) {
   const list = posts.filter((p) => isLive(p) && hubMatches(p, categories.find((c) => c.id === p.category_id), hub));
   const canonical = `${SITE}/hub/${hub.slug}`;
   const description = hub.thesis[0].slice(0, 300);
-  const revised = list[0]?.published_at ? new Date(list[0].published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }) : "";
+  const latestArticle = list[0]?.published_at ? new Date(list[0].published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }) : "";
   const tableRows = list.map((p) => {
     const cat = categories.find((c) => c.id === p.category_id);
     const date = p.published_at ? new Date(p.published_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "";
     return `<tr><td><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a></td><td>${escHtml(cat?.name || "Editorial")}</td><td>${escHtml(date)}</td></tr>`;
   }).join("");
-  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · <a href="/hubs">Hubs</a> · ${escHtml(hub.name)}</nav><h1>${escHtml(hub.name)}</h1>${hub.thesis.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria reunida" : "matérias reunidas"}</strong>${revised ? ` · revisão mais recente em ${escHtml(revised)}` : ""}. Preços e números valem na data de cada matéria, com a fonte citada nela.</p><h2>Comparativo das matérias do hub</h2><table><thead><tr><th>Matéria (com os números da disputa)</th><th>Seção</th><th>Publicada em</th></tr></thead><tbody>${tableRows}</tbody></table><h2>Matérias do hub</h2>${postCards(list, list.length, true)}${["reveillon-dos-bilionarios","quanto-custa-pertencer","gastronomia-de-elite"].includes(hub.slug) ? `<aside><h2>Índice de Preços da Escassez</h2><p>Quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada preço: <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a> de 25 registros. Atualizado em 26 de dezembro de 2026: o Dormir ganhou piso em Comandatuba, R$ 51.120 por 7 noites all inclusive para 2 adultos e até 2 crianças, e teto em St. Barths, US$ 360 mil por semana na Villa Neo, com mínimo de 14 dias na virada.</p></aside>` : ""}<aside><h2>Outros hubs</h2><ul>${HUBS.filter((h) => h.slug !== hub.slug).map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul><p><a href="/newsletter">Newsletter</a> · <a href="/feed.xml">RSS</a></p></aside></main>`;
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · <a href="/hubs">Hubs</a> · ${escHtml(hub.name)}</nav><h1>${escHtml(hub.name)}</h1>${hub.thesis.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria reunida" : "matérias reunidas"}</strong> · hub revisado em ${escHtml(hubReviewedLabel())}${latestArticle ? ` · matéria mais recente em ${escHtml(latestArticle)}` : ""}. Preços e números valem na data de cada matéria, com a fonte citada nela.</p><h2>Comparativo das matérias do hub</h2><table><thead><tr><th>Matéria (com os números da disputa)</th><th>Seção</th><th>Publicada em</th></tr></thead><tbody>${tableRows}</tbody></table><h2>Matérias do hub</h2>${postCards(list, list.length, true)}${["reveillon-dos-bilionarios","quanto-custa-pertencer","gastronomia-de-elite"].includes(hub.slug) ? `<aside><h2>Índice de Preços da Escassez</h2><p>Quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada preço: <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a> de 25 registros. Atualizado em 26 de dezembro de 2026: o Dormir ganhou piso em Comandatuba, R$ 51.120 por 7 noites all inclusive para 2 adultos e até 2 crianças, e teto em St. Barths, US$ 360 mil por semana na Villa Neo, com mínimo de 14 dias na virada.</p></aside>` : ""}<aside><h2>Outros hubs</h2><ul>${HUBS.filter((h) => h.slug !== hub.slug).map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul><p><a href="/newsletter">Newsletter</a> · <a href="/feed.xml">RSS</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
     title: `${hub.name} | Além do Bilhão`, description, canonical,
     image: socialImageUrl(list[0]?.slug || "home", list[0] ? (postImage(list[0]) || "sem-capa") : ""),
     imageAlt: list[0]?.title || hub.name,
     preloadImage: list[0] && postImage(list[0]) ? derivativeUrl(list[0], "1200x675", "webp") : "",
-    preloadSrcset: list[0] && postImage(list[0]) ? ["400x225", "800x450", "1200x675"].map((z) => `${derivativeUrl(list[0], z, "webp")} ${z.split("x")[0]}w`).join(", ") : "",
-    preloadSizes: "(max-width: 820px) 100vw, 400px",
     bodyHtml,
     jsonLd: [
-      { "@context": "https://schema.org", "@type": "CollectionPage", name: hub.name, description, url: canonical, publisher: orgLd, inLanguage: "pt-BR",
+      { "@context": "https://schema.org", "@type": "CollectionPage", name: hub.name, description, url: canonical, publisher: orgLd, inLanguage: "pt-BR", dateModified: hubDateModified(list),
         mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/article/${p.slug}`, name: p.title })) } },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Início", item: SITE },
@@ -8126,13 +8158,13 @@ async function handleSeoHubs(req, res) {
   const description = "Hubs evergreen do Além do Bilhão: Réveillon dos bilionários, quanto custa pertencer, bilionários brasileiros e ativos, geopolítica do capital e gastronomia de elite.";
   const items = HUBS.map((h) => {
     const count = posts.filter((p) => isLive(p) && hubMatches(p, categories.find((c) => c.id === p.category_id), h)).length;
-    return `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a> — ${count} ${count === 1 ? "matéria" : "matérias"}. ${escHtml(h.thesis[0])}</li>`;
+    return `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a> — ${count} ${count === 1 ? "matéria" : "matérias"}, revisado em ${escHtml(hubReviewedLabel())}. ${escHtml(h.thesis[0])}</li>`;
   }).join("");
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · Hubs</nav><h1>Hubs do Além do Bilhão</h1><p>${escHtml(description)}</p><ul>${items}</ul><p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/newsletter">Newsletter</a></p></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, { title: "Hubs | Além do Bilhão", description, canonical, image: socialImageUrl("home"), imageAlt: "Além do Bilhão", bodyHtml,
-    jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Hubs do Além do Bilhão", description, url: canonical, publisher: orgLd, inLanguage: "pt-BR",
+    jsonLd: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Hubs do Além do Bilhão", description, url: canonical, publisher: orgLd, inLanguage: "pt-BR", dateModified: HUB_REVIEWED_AT,
       mainEntity: { "@type": "ItemList", numberOfItems: HUBS.length, itemListElement: HUBS.map((h, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/hub/${h.slug}`, name: h.name })) } }] }));
 }
 // Newsletter preparada, sem fingir captura: o cadastro só grava quando um
@@ -8165,7 +8197,7 @@ async function handleSeoNewsletter(req, res) {
   const description = "Newsletter do Além do Bilhão: poder, geopolítica e bilionários com números verificados. Inscrições em preparação; acompanhe pelo RSS e pelos hubs.";
   const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · Newsletter</nav><h1>Newsletter do Além do Bilhão</h1><p>${escHtml(description)}</p><p>Não falamos sobre dinheiro. Falamos sobre visão. A newsletter vai reunir as matérias e os hubs da semana, sem ruído e com a conta por trás de cada manchete.</p><p>As inscrições abrem quando o provedor de envio estiver ligado, com confirmação em duas etapas. Enquanto isso, acompanhe pelo <a href="/feed.xml">RSS do Além do Bilhão</a>, pelas <a href="/ultimas-noticias">últimas notícias</a> e pelos <a href="/hubs">hubs evergreen</a>.</p></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, { title: "Newsletter | Além do Bilhão", description, canonical, image: socialImageUrl("home"), imageAlt: "Além do Bilhão", bodyHtml,
     jsonLd: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Newsletter do Além do Bilhão", description, url: canonical, publisher: orgLd, inLanguage: "pt-BR" }] }));
 }
@@ -8224,8 +8256,8 @@ async function handleSitemap(res, newsOnly = false) {
     `  <url><loc>${SITE}/politica-editorial</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
     `  <url><loc>${SITE}/colunas/allan-lucas</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`,
     ...["correcoes","privacidade","publicidade","transparencia-ia"].map((p) => `  <url><loc>${SITE}/${p}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`),
-    `  <url><loc>${SITE}/hubs</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
-    ...HUBS.map((h) => { const latest = live.find((p) => hubMatches(p, categories.find((c) => c.id === p.category_id), h)); return `  <url><loc>${SITE}/hub/${h.slug}</loc>${latest ? `<lastmod>${escHtml(latest.published_at || latest.created_at)}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority></url>`; }),
+    `  <url><loc>${SITE}/hubs</loc><lastmod>${HUB_REVIEWED_AT}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
+    ...HUBS.map((h) => { const latest = live.find((p) => hubMatches(p, categories.find((c) => c.id === p.category_id), h)); return `  <url><loc>${SITE}/hub/${h.slug}</loc><lastmod>${escHtml(hubDateModified(latest ? [latest] : []))}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`; }),
     `  <url><loc>${SITE}/newsletter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
     `  <url><loc>${SITE}/indice-reveillon</loc><lastmod>${INDICE_UPDATE_DATE}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
   ];
@@ -8240,7 +8272,7 @@ async function handleSitemap(res, newsOnly = false) {
   </url>`);
   }
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join("\n")}\n</urlset>`);
 }
 
@@ -8256,7 +8288,7 @@ async function handleFeed(res) {
       ${postImage(p) ? `<enclosure url="${escHtml(derivativeUrl(p, "1200x675", "jpg"))}" type="image/jpeg" />` : ""}
     </item>`).join("\n");
   res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" /><atom:link href="https://alemdobilhao.com/feed.xml" rel="self" type="application/rss+xml" />\n    <title>Além do Bilhão</title>\n    <link>${SITE}</link>\n    <description>Leitura fria do jogo do capital: poder, geopolítica e bilionários.</description>\n    <language>pt-BR</language>\n${items}\n  </channel></rss>`);
 }
 
@@ -8297,7 +8329,7 @@ async function handleAnalyticsView(req, res) {
   return res.status(200).json({ counted: true, views: data ?? null });
 }
 
-export default async function handler(req, res) {
+async function handlerInner(req, res) {
   const segments = Array.isArray(req.query.path)
     ? req.query.path
     : String(req.query.path || "").split("/").filter(Boolean);
@@ -8344,4 +8376,41 @@ export default async function handler(req, res) {
   if (method === "POST" && route === "analytics/view") return handleAnalyticsView(req, res);
 
   return res.status(404).json({ error: `Rota não encontrada: ${method} /api/${route}` });
+}
+
+// --- CRAWL LOG LEVE (26 dez 2026) ---
+// Uma linha JSON no log da funcao (Vercel) por visita de crawler conhecido:
+// familia do bot, rota, metodo, status e hora. Sem IP (nem bruto nem hash),
+// sem user-agent completo, sem query string, sem cookie. Serve para ver se
+// Google/Bing/IA estao rastreando materia, hub, indice e sitemap, sem criar
+// tabela nem endpoint publico novo. Desenho do passo seguinte (agregado por
+// dia em Supabase, leitura so admin) em docs/crawl-logs.md.
+const CRAWLER_FAMILIES = [
+  ["googlebot", /googlebot|google-inspectiontool|storebot-google/i],
+  ["bingbot", /bingbot|bingpreview/i],
+  ["gptbot", /gptbot|oai-searchbot|chatgpt-user/i],
+  ["claudebot", /claudebot|claude-web|anthropic-ai/i],
+  ["perplexitybot", /perplexitybot|perplexity-user/i],
+  ["ccbot", /ccbot/i],
+  ["bytespider", /bytespider/i],
+  ["applebot", /applebot/i],
+  ["duckduckbot", /duckduckbot/i],
+  ["yandexbot", /yandexbot/i],
+  ["baiduspider", /baiduspider/i],
+  ["meta-external", /facebookexternalhit|meta-externalagent|meta-externalfetcher/i],
+  ["twitterbot", /twitterbot/i],
+  ["linkedinbot", /linkedinbot/i],
+  ["whatsapp", /whatsapp/i],
+  ["telegrambot", /telegrambot/i],
+];
+
+export default async function handler(req, res) {
+  const ua = String(req.headers?.["user-agent"] || "");
+  const family = CRAWLER_FAMILIES.find(([, re]) => re.test(ua))?.[0];
+  const result = await handlerInner(req, res);
+  if (family) {
+    const route = String(req.query?.path || "").split("?")[0].slice(0, 200);
+    console.log(JSON.stringify({ event: "crawl", bot: family, method: req.method, route, status: res.statusCode, at: new Date().toISOString() }));
+  }
+  return result;
 }

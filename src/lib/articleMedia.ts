@@ -133,8 +133,9 @@ export function enrichArticleHtml(post: Post, related: Post[]): string {
 
 export function relatedPosts(post: Post, all: Post[], limit = 4): Post[] {
   const now = Date.now();
-  return all
-    .filter((p) => p.id !== post.id && p.status === 'published' && (!p.publishedAt || new Date(p.publishedAt).getTime() <= now))
+  const live = all
+    .filter((p) => p.id !== post.id && p.status === 'published' && (!p.publishedAt || new Date(p.publishedAt).getTime() <= now));
+  const scored = live
     .map((p) => {
       const sharedTags = (p.tags || []).filter((t) => (post.tags || []).includes(t)).length;
       const stop = new Set(['para','com','sem','dos','das','que','por','uma','anos','milhoes','bilhoes','sobre','depois','antes','entre','como','mais']);
@@ -144,9 +145,21 @@ export function relatedPosts(post: Post, all: Post[], limit = 4): Post[] {
       const score = sharedTags * 4 + (p.categoryId === post.categoryId ? 3 : 0) + sharedWords * 2 + Math.min(1, (p.views || 0) / 5000);
       return { p, score };
     })
-    .sort((a, b) => b.score - a.score || new Date(b.p.publishedAt || b.p.createdAt).getTime() - new Date(a.p.publishedAt || a.p.createdAt).getTime())
-    .slice(0, limit)
-    .map(({ p }) => withArticleImage(p));
+    .sort((a, b) => b.score - a.score || new Date(b.p.publishedAt || b.p.createdAt).getTime() - new Date(a.p.publishedAt || a.p.createdAt).getTime());
+  const picked = scored.slice(0, Math.max(0, limit - 1)).map(({ p }) => p);
+  // Slot de cobertura, espelho de relatedScored em api/index.js: o ultimo
+  // slot gira pela metade mais antiga do arquivo (hash do slug), para a
+  // cauda antiga / sem hub tambem receber link de outra materia.
+  if (limit > 1 && live.length > picked.length) {
+    const byAge = [...live].sort((a, b) => new Date(a.publishedAt || a.createdAt).getTime() - new Date(b.publishedAt || b.createdAt).getTime());
+    const pool = byAge.slice(0, Math.max(1, Math.ceil(byAge.length / 2))).filter((p) => !picked.some((r) => r.slug === p.slug));
+    if (pool.length) {
+      let hash = 0;
+      for (const ch of post.slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+      picked.push(pool[hash % pool.length]);
+    }
+  }
+  return picked.slice(0, limit).map((p) => withArticleImage(p));
 }
 
 export interface SeriesInfo { name: string; description: string; slugs: string[]; }
@@ -186,6 +199,7 @@ const POST_HUBS: Record<string, string[]> = {
   "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano": ["gastronomia-de-elite"],
   "cohere-aleph-alpha-ia-soberana-canada-alemanha": ["geopolitica-do-capital"],
   "renesas-atom-chips-robo-humanoide-1-milhao-2040": [],
+  "sk-hynix-10-bilhoes-fundo-ia-chips-2027": ["geopolitica-do-capital"],
   "russia-bombardeia-kiev-fim-tregua-natal-3-mil-predios-sem-aquecimento": ["geopolitica-do-capital"],
   "navio-atingido-oma-dois-desaparecidos-petroleo-ormuz-brent-9080": ["geopolitica-do-capital"],
   "trump-diz-que-vai-assinar-lei-chips-ia-china-retaliacao": ["geopolitica-do-capital"],
