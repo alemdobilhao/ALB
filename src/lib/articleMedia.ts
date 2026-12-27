@@ -213,6 +213,29 @@ const POST_HUBS: Record<string, string[]> = {
 };
 const INDICE_SLUGS = new Set(["copacabana-palace-reveillon-5950-dormir-186-mil", "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa", "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027", "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027", "davide-scabin-perde-estrela-michelin-carignano-turim-500-euros", "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites", "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano", "poularde-bresse-vapor-champanhe-cote-saint-jacques", "henry-jacques-perfume-9-mil-euros-sheiks-sultoes", "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes", "gucci-60-milhoes-ano-nome-equipe-formula-1-2027", "arvore-natal-joias-taj-palace-recorde-mundial"]);
 export function indiceForPost(post: Post): boolean { return INDICE_SLUGS.has(post.slug); }
+// Atualizacao de preco do indice (26 dez 2026), espelho de INDICE_UPDATES em api/index.js.
+export interface IndiceUpdate { heading: string; paragraphs: string[]; sourceLabel: string; sourceUrl: string; }
+const INDICE_UPDATES: Record<string, IndiceUpdate> = {
+  "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites": {
+    heading: "Atualização de preço, 26 de dezembro de 2026: quanto custa dormir em Comandatuba no Réveillon",
+    paragraphs: [
+      "Na página oficial de ofertas do Transamerica Comandatuba, consultada em 26 de dezembro de 2026, o pacote de Réveillon de 7 noites, de 27 de dezembro de 2026 a 3 de janeiro de 2027, somente hospedagem all inclusive, aparece a partir de 10x R$ 5.112, ou R$ 51.120 no pacote, para 2 adultos, com até 2 crianças de até 11 anos com hospedagem cortesia, exceto no Bangalô Standard. A noite derivada é R$ 7.303 para a família inteira (R$ 51.120 divididos por 7).",
+      "O valor oficial vigente é menor que o anunciado no release do resort reproduzido em novembro de 2026, de 10x R$ 5.432, ou R$ 54.320, com noite derivada de R$ 7.760. O Índice Além do Bilhão registra o preço oficial da coleta e guarda o anunciado como histórico. Com aéreo de São Paulo e transfer, a página oficial mostra a partir de 10x R$ 6.245 para 2 adultos. Valores a partir de, sujeitos a disponibilidade. É o piso do Dormir brasileiro no índice: uma semana de ilha all inclusive para a família custa menos que uma noite da casa topo de Trancoso, a R$ 55 mil por noite derivada.",
+    ],
+    sourceLabel: "Transamerica Comandatuba, página oficial da oferta de Réveillon",
+    sourceUrl: "https://www.transamericacomandatuba.com.br/oferta/reveillon-resort-all-inclusive/",
+  },
+  "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027": {
+    heading: "Atualização de preço, 26 de dezembro de 2026: quanto custa dormir em St. Barths no Réveillon",
+    paragraphs: [
+      "A tabela oficial Eden Rock Villa Rental 2026-2027 da Villa Neo, villa de 6 quartos sobre a baía de St. Jean, cobra US$ 360 mil por semana na temporada festiva, de 17 de dezembro de 2026 a 3 de janeiro de 2027, sem taxa de turismo de 5% nem serviço de 15%.",
+      "A regra que muda a leitura: reserva que inclui Natal ou Ano Novo exige mínimo de 14 dias. O compromisso mínimo real é US$ 720 mil antes das taxas, cerca de US$ 864 mil com os 20%, e a noite derivada é cerca de US$ 51.429 antes das taxas (US$ 720 mil divididos por 14). Em St. Barths não se compra a virada, compra-se a quinzena. É o teto do Dormir no Índice Além do Bilhão, em preço de tabela oficial, não preço de transação nem disponibilidade confirmada para a virada.",
+    ],
+    sourceLabel: "Eden Rock Villa Rental, tabela oficial 2026-2027 da Villa Neo (PDF)",
+    sourceUrl: "https://www.edenrockvillarental.com/media/pdzg5245/neo-en.pdf",
+  },
+};
+export function indiceUpdateForPost(post: Post): IndiceUpdate | null { return INDICE_UPDATES[post.slug] || null; }
 export function hubsForPost(post: Post): HubInfo[] {
   if (Object.prototype.hasOwnProperty.call(POST_HUBS, post.slug)) {
     return HUB_KEYWORDS.filter((h) => POST_HUBS[post.slug].includes(h.slug))

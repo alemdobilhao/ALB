@@ -7222,6 +7222,35 @@ const POST_HUBS = {
   "inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta": ["bilionarios-brasileiros-e-ativos"],
 };
 const INDICE_SLUGS = new Set(["copacabana-palace-reveillon-5950-dormir-186-mil", "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa", "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027", "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027", "davide-scabin-perde-estrela-michelin-carignano-turim-500-euros", "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites", "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano", "poularde-bresse-vapor-champanhe-cote-saint-jacques", "henry-jacques-perfume-9-mil-euros-sheiks-sultoes", "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes", "gucci-60-milhoes-ano-nome-equipe-formula-1-2027", "arvore-natal-joias-taj-palace-recorde-mundial"]);
+// Atualizacao de preco do indice (26 dez 2026): Comandatuba e St. Barths
+// sairam da escassez sem preco e entraram no Dormir. O bloco entra na
+// materia prerenderizada e, espelhado em articleMedia.ts, no app.
+const INDICE_UPDATE_DATE = "2026-12-26";
+const INDICE_UPDATES = {
+  "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites": {
+    heading: "Atualização de preço, 26 de dezembro de 2026: quanto custa dormir em Comandatuba no Réveillon",
+    paragraphs: [
+      "Na página oficial de ofertas do Transamerica Comandatuba, consultada em 26 de dezembro de 2026, o pacote de Réveillon de 7 noites, de 27 de dezembro de 2026 a 3 de janeiro de 2027, somente hospedagem all inclusive, aparece a partir de 10x R$ 5.112, ou R$ 51.120 no pacote, para 2 adultos, com até 2 crianças de até 11 anos com hospedagem cortesia, exceto no Bangalô Standard. A noite derivada é R$ 7.303 para a família inteira (R$ 51.120 divididos por 7).",
+      "O valor oficial vigente é menor que o anunciado no release do resort reproduzido em novembro de 2026, de 10x R$ 5.432, ou R$ 54.320, com noite derivada de R$ 7.760. O Índice Além do Bilhão registra o preço oficial da coleta e guarda o anunciado como histórico. Com aéreo de São Paulo e transfer, a página oficial mostra a partir de 10x R$ 6.245 para 2 adultos. Valores a partir de, sujeitos a disponibilidade. É o piso do Dormir brasileiro no índice: uma semana de ilha all inclusive para a família custa menos que uma noite da casa topo de Trancoso, a R$ 55 mil por noite derivada.",
+    ],
+    sourceLabel: "Transamerica Comandatuba, página oficial da oferta de Réveillon",
+    sourceUrl: "https://www.transamericacomandatuba.com.br/oferta/reveillon-resort-all-inclusive/",
+  },
+  "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027": {
+    heading: "Atualização de preço, 26 de dezembro de 2026: quanto custa dormir em St. Barths no Réveillon",
+    paragraphs: [
+      "A tabela oficial Eden Rock Villa Rental 2026-2027 da Villa Neo, villa de 6 quartos sobre a baía de St. Jean, cobra US$ 360 mil por semana na temporada festiva, de 17 de dezembro de 2026 a 3 de janeiro de 2027, sem taxa de turismo de 5% nem serviço de 15%.",
+      "A regra que muda a leitura: reserva que inclui Natal ou Ano Novo exige mínimo de 14 dias. O compromisso mínimo real é US$ 720 mil antes das taxas, cerca de US$ 864 mil com os 20%, e a noite derivada é cerca de US$ 51.429 antes das taxas (US$ 720 mil divididos por 14). Em St. Barths não se compra a virada, compra-se a quinzena. É o teto do Dormir no Índice Além do Bilhão, em preço de tabela oficial, não preço de transação nem disponibilidade confirmada para a virada.",
+    ],
+    sourceLabel: "Eden Rock Villa Rental, tabela oficial 2026-2027 da Villa Neo (PDF)",
+    sourceUrl: "https://www.edenrockvillarental.com/media/pdzg5245/neo-en.pdf",
+  },
+};
+function indiceUpdateHtml(slug) {
+  const u = INDICE_UPDATES[slug];
+  if (!u) return "";
+  return `<section><h2>${escHtml(u.heading)}</h2>${u.paragraphs.map((p) => `<p>${escHtml(p)}</p>`).join("")}<p>Fonte: <a href="${escHtml(u.sourceUrl)}">${escHtml(u.sourceLabel)}</a>. Registro no <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a>.</p></section>`;
+}
 function hubMatches(post, category, hub) {
   if (Object.prototype.hasOwnProperty.call(POST_HUBS, post.slug)) return POST_HUBS[post.slug].includes(hub.slug);
   const hay = normalizeTag(`${post.slug} ${post.title} ${(post.tags || []).join(" ")}`);
@@ -7895,6 +7924,7 @@ async function handleSeoArticle(req, res, slug) {
       <p>Por <strong>Allan Lucas</strong>${post.published_at ? ` · <time datetime="${escHtml(post.published_at)}">${escHtml(new Date(post.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }))}</time>` : ""} · ${post.reading_time || 3} min de leitura</p>
       ${image ? `<figure>${pictureTag(post, { eager: true })}</figure>` : ""}
       ${post.content || ""}
+      ${indiceUpdateHtml(post.slug)}
       <aside><h2>Leia também</h2><ul>${related.map((r) => `<li><a href="/article/${escHtml(r.slug)}">${escHtml(r.title)}</a></li>`).join("")}</ul>${postHubs.length ? `<h2>Hub relacionado</h2><ul>${postHubs.map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul>` : ""}${INDICE_SLUGS.has(post.slug) ? `<p>Este dado faz parte do <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, a série comparável de quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada registro e <a href="/dados/indice-precos-escassez.csv">CSV aberto</a>.</p>` : ""}<p><a href="/ultimas-noticias">Últimas notícias</a> · <a href="/hubs">Hubs do Além do Bilhão</a> · <a href="/newsletter">Newsletter</a></p></aside>
     </article>
   </main>`;
@@ -7903,7 +7933,7 @@ async function handleSeoArticle(req, res, slug) {
       "@context": "https://schema.org", "@type": "NewsArticle",
       headline: post.title, description, image: [...(image ? [{ "@type": "ImageObject", url: derivativeUrl(post, "1200x675", "jpg"), width: 1200, height: 675 }] : []), { "@type": "ImageObject", url: socialImage, width: 1200, height: 630 }],
       datePublished: post.published_at || post.created_at,
-      dateModified: post.published_at || post.created_at,
+      dateModified: INDICE_UPDATES[post.slug] ? INDICE_UPDATE_DATE : (post.published_at || post.created_at),
       author: { "@type": "Person", name: "Allan Lucas", url: `${SITE}/colunas/allan-lucas` },
       publisher: orgLd, mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
       articleSection: category?.name || "Editorial",
@@ -8062,7 +8092,7 @@ async function handleSeoHub(req, res, slug) {
     const date = p.published_at ? new Date(p.published_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "";
     return `<tr><td><a href="/article/${escHtml(p.slug)}">${escHtml(p.title)}</a></td><td>${escHtml(cat?.name || "Editorial")}</td><td>${escHtml(date)}</td></tr>`;
   }).join("");
-  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · <a href="/hubs">Hubs</a> · ${escHtml(hub.name)}</nav><h1>${escHtml(hub.name)}</h1>${hub.thesis.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria reunida" : "matérias reunidas"}</strong>${revised ? ` · revisão mais recente em ${escHtml(revised)}` : ""}. Preços e números valem na data de cada matéria, com a fonte citada nela.</p><h2>Comparativo das matérias do hub</h2><table><thead><tr><th>Matéria (com os números da disputa)</th><th>Seção</th><th>Publicada em</th></tr></thead><tbody>${tableRows}</tbody></table><h2>Matérias do hub</h2>${postCards(list, list.length, true)}${["reveillon-dos-bilionarios","quanto-custa-pertencer","gastronomia-de-elite"].includes(hub.slug) ? `<aside><h2>Índice de Preços da Escassez</h2><p>Quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada preço: <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a>.</p></aside>` : ""}<aside><h2>Outros hubs</h2><ul>${HUBS.filter((h) => h.slug !== hub.slug).map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul><p><a href="/newsletter">Newsletter</a> · <a href="/feed.xml">RSS</a></p></aside></main>`;
+  const bodyHtml = `<main style="max-width:820px;margin:0 auto;padding:32px 20px">${sectionNav(categories)}<nav aria-label="breadcrumb"><a href="/">Início</a> · <a href="/hubs">Hubs</a> · ${escHtml(hub.name)}</nav><h1>${escHtml(hub.name)}</h1>${hub.thesis.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><strong>${list.length} ${list.length === 1 ? "matéria reunida" : "matérias reunidas"}</strong>${revised ? ` · revisão mais recente em ${escHtml(revised)}` : ""}. Preços e números valem na data de cada matéria, com a fonte citada nela.</p><h2>Comparativo das matérias do hub</h2><table><thead><tr><th>Matéria (com os números da disputa)</th><th>Seção</th><th>Publicada em</th></tr></thead><tbody>${tableRows}</tbody></table><h2>Matérias do hub</h2>${postCards(list, list.length, true)}${["reveillon-dos-bilionarios","quanto-custa-pertencer","gastronomia-de-elite"].includes(hub.slug) ? `<aside><h2>Índice de Preços da Escassez</h2><p>Quanto custa entrar, dormir e pertencer, com fonte, data e unidade em cada preço: <a href="/indice-reveillon">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv">CSV aberto</a> de 25 registros. Atualizado em 26 de dezembro de 2026: o Dormir ganhou piso em Comandatuba, R$ 51.120 por 7 noites all inclusive para 2 adultos e até 2 crianças, e teto em St. Barths, US$ 360 mil por semana na Villa Neo, com mínimo de 14 dias na virada.</p></aside>` : ""}<aside><h2>Outros hubs</h2><ul>${HUBS.filter((h) => h.slug !== hub.slug).map((h) => `<li><a href="/hub/${escHtml(h.slug)}">${escHtml(h.name)}</a></li>`).join("")}</ul><p><a href="/newsletter">Newsletter</a> · <a href="/feed.xml">RSS</a></p></aside></main>`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).send(injectSeo(shell, {
@@ -8190,13 +8220,13 @@ async function handleSitemap(res, newsOnly = false) {
     `  <url><loc>${SITE}/hubs</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
     ...HUBS.map((h) => { const latest = live.find((p) => hubMatches(p, categories.find((c) => c.id === p.category_id), h)); return `  <url><loc>${SITE}/hub/${h.slug}</loc>${latest ? `<lastmod>${escHtml(latest.published_at || latest.created_at)}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority></url>`; }),
     `  <url><loc>${SITE}/newsletter</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
-    `  <url><loc>${SITE}/indice-reveillon</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+    `  <url><loc>${SITE}/indice-reveillon</loc><lastmod>${INDICE_UPDATE_DATE}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
   ];
   for (const p of selected) {
     const category = categories.find((c) => c.id === p.category_id);
     urls.push(`  <url>
     <loc>${SITE}/article/${escHtml(p.slug)}</loc>
-    <lastmod>${escHtml(p.published_at || p.created_at)}</lastmod>
+    <lastmod>${escHtml(INDICE_UPDATES[p.slug] ? INDICE_UPDATE_DATE : (p.published_at || p.created_at))}</lastmod>
     <changefreq>daily</changefreq><priority>0.9</priority>
     ${postImage(p) ? `<image:image><image:loc>${escHtml(derivativeUrl(p, "1200x675", "jpg"))}</image:loc><image:title>${escHtml(p.title)}</image:title></image:image>` : ""}${newsOnly ? `
     <news:news><news:publication><news:name>Além do Bilhão</news:name><news:language>pt</news:language></news:publication><news:publication_date>${escHtml(p.published_at)}</news:publication_date><news:title>${escHtml(p.title)}</news:title></news:news>` : ""}

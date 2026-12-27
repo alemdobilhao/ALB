@@ -27,7 +27,7 @@ import ShareMenu from './ShareMenu';
 import { copyArticleLink, shareArticle, type SharePlatform } from '../lib/share';
 import { trackPageView } from '../lib/analytics';
 import { ReadingProgress, RetentionBox, MostReadAndSeries } from './Retention';
-import { resolveArticleImage, enrichArticleHtml, relatedPosts, coverSrcSet, coverDerivative, hubsForPost, indiceForPost } from '../lib/articleMedia';
+import { resolveArticleImage, enrichArticleHtml, relatedPosts, coverSrcSet, coverDerivative, hubsForPost, indiceForPost, indiceUpdateForPost } from '../lib/articleMedia';
 import { 
   getUserById, 
   getCategoryById, 
@@ -329,6 +329,16 @@ export default function ArticleView({ post, onNavigate }: ArticleViewProps) {
               className="article-content prose prose-stone prose-invert max-w-none text-luxury-gray-300 leading-relaxed font-sans select-text"
               dangerouslySetInnerHTML={{ __html: enrichedContent }}
             />
+
+            {indiceUpdateForPost(post) && (
+              <section className="mt-10 border-t border-luxury-gray-200 pt-8">
+                <h2 className="font-serif font-black text-2xl text-neutral-900 mb-4 tracking-tight">{indiceUpdateForPost(post)!.heading}</h2>
+                {indiceUpdateForPost(post)!.paragraphs.map((p, i) => (
+                  <p key={i} className="mb-4 text-neutral-800 leading-relaxed">{p}</p>
+                ))}
+                <p className="text-neutral-800">Fonte: <a href={indiceUpdateForPost(post)!.sourceUrl} className="font-bold underline">{indiceUpdateForPost(post)!.sourceLabel}</a>. Registro no <a href="/indice-reveillon" className="font-bold underline">Índice Além do Bilhão — Preços da Escassez</a>, com <a href="/dados/indice-precos-escassez.csv" className="font-bold underline">CSV aberto</a>.</p>
+              </section>
+            )}
 
             {/* TAGS CLOUD ROW */}
             <div className="flex flex-wrap items-center gap-2 mt-8 py-4 border-t border-b border-luxury-gray-200">
