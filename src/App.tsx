@@ -610,7 +610,7 @@ export default function App() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b border-luxury-gray-200 pb-2">
                   <h3 className="font-serif font-black text-sm text-neutral-900 uppercase tracking-wider">Negócios & Mercado</h3>
-                  <span onClick={() => handleNavigate('category', 'negocios')} className="text-[10px] font-mono text-gold-400 hover:text-gold-500 cursor-pointer transition uppercase font-bold flex items-center gap-0.5">
+                  <span onClick={() => handleNavigate('category', 'negocios')} className="text-[10px] font-mono text-gold-400 hover:text-gold-600 cursor-pointer transition uppercase font-bold flex items-center gap-0.5">
                     <span>Ver todos</span> <ChevronRight size={12} />
                   </span>
                 </div>
@@ -639,7 +639,7 @@ export default function App() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b border-luxury-gray-200 pb-2">
                   <h3 className="font-serif font-black text-sm text-neutral-900 uppercase tracking-wider">Investimentos & Tecnologia</h3>
-                  <span onClick={() => handleNavigate('category', 'tecnologia')} className="text-[10px] font-mono text-gold-400 hover:text-gold-500 cursor-pointer transition uppercase font-bold flex items-center gap-0.5">
+                  <span onClick={() => handleNavigate('category', 'tecnologia')} className="text-[10px] font-mono text-gold-400 hover:text-gold-600 cursor-pointer transition uppercase font-bold flex items-center gap-0.5">
                     <span>Ver todos</span> <ChevronRight size={12} />
                   </span>
                 </div>

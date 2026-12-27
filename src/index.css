@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@300;400;500;700;900&display=swap');
+/* Fontes carregam via <link> no index.html (sem cadeia @import bloqueante). */
 @import "tailwindcss";
 
 @theme {
@@ -282,6 +282,8 @@ body {
 }
 .alb-skip-link:focus { top: 16px; }
 :focus-visible { outline: 3px solid #6f5514; outline-offset: 2px; }
+/* Alvos de toque: links do rodape com altura minima confortavel */
+#main-footer a { display: inline-block; padding-block: 4px; }
 .alb-reserved-slot { min-height: 320px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

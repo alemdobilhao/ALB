@@ -194,6 +194,24 @@
       ]
     },
     {
+      "source": "/dados/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(robots\\.txt|llms\\.txt|manifest\\.webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
       "source": "/(.*)\\.html",
       "headers": [
         {
@@ -219,7 +237,7 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://www.googletagmanager.com https://www.instagram.com https://*.googlesyndication.com https://cdn-reach.hostinger.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; frame-src https://www.instagram.com https://*.googlesyndication.com https://*.doubleclick.net https://googleads.g.doubleclick.net https://reach-forms.hostingerusercontent.com; connect-src 'self' https:; media-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https://reach-forms.hostingerusercontent.com https://reach.hostinger.com"
+          "value": "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://www.googletagmanager.com https://www.google-analytics.com https://www.instagram.com https://cdn-reach.hostinger.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.googlesyndication.com; font-src 'self' https://fonts.gstatic.com data:; frame-src https://www.instagram.com https://*.googlesyndication.com https://tpc.googlesyndication.com https://*.adtrafficquality.google https://*.doubleclick.net https://googleads.g.doubleclick.net https://www.google.com https://adservice.google.com https://www.googletagmanager.com https://reach-forms.hostingerusercontent.com; connect-src 'self' https: wss:; media-src 'self' https: blob:; worker-src 'self' blob:; child-src 'self' blob: https://www.instagram.com https://*.googlesyndication.com https://*.doubleclick.net https://reach-forms.hostingerusercontent.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https://reach-forms.hostingerusercontent.com https://reach.hostinger.com"
         }
       ]
     }

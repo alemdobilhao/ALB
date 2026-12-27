@@ -121,14 +121,14 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
 
     if (isPositive) {
       return (
-        <span className="text-emerald-400 font-bold inline-flex items-center gap-1 select-none text-[11px]">
+        <span className="text-emerald-700 font-bold inline-flex items-center gap-1 select-none text-[11px]">
           <span>▲</span>
           <span>{percentage.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span>
         </span>
       );
     } else if (isNegative) {
       return (
-        <span className="text-rose-500 font-bold inline-flex items-center gap-1 select-none text-[11px]">
+        <span className="text-rose-700 font-bold inline-flex items-center gap-1 select-none text-[11px]">
           <span>▼</span>
           <span>-{Math.abs(percentage).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span>
         </span>
@@ -219,7 +219,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
         <button
           id="btn-mobile-menu"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-2 text-luxury-gray-300 hover:text-neutral-900 rounded transition"
+          className="lg:hidden p-2.5 min-h-[44px] min-w-[44px] text-luxury-gray-300 hover:text-neutral-900 rounded transition"
           aria-label="Abrir menu"
         >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -232,7 +232,10 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
         >
           <img 
             src="/images/logo_alb_preto.jpg" 
-            alt="Além do Bilhão" 
+            alt="Além do Bilhão"
+            width={499}
+            height={322}
+            decoding="async"
             className="h-full w-auto object-contain transition-all duration-300 hover:scale-[1.03]"
             referrerPolicy="no-referrer"
           />
@@ -255,7 +258,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
             {searchQuery && (
               <button
                 onClick={() => onSearch('')}
-                className="absolute right-3 top-2 text-[10px] text-luxury-gray-400 hover:text-neutral-900"
+                className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[32px] px-2 text-[11px] text-luxury-gray-400 hover:text-neutral-900"
               >
                 Limpar
               </button>
@@ -282,14 +285,14 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
               </div>
               <button
                 onClick={() => onNavigate('admin-dashboard')}
-                className="text-[10px] bg-luxury-gray-850 hover:bg-gold-500 hover:text-neutral-950 text-luxury-gray-300 font-semibold px-2 py-1 rounded ml-1 transition"
+                className="text-[11px] bg-luxury-gray-850 hover:bg-gold-500 hover:text-neutral-950 text-luxury-gray-300 font-semibold px-3 py-2 min-h-[32px] rounded ml-1 transition"
               >
                 Painel
               </button>
               <button
                 onClick={handleLogout}
                 title="Sair da sessão"
-                className="text-luxury-gray-400 hover:text-rose-400 p-1 transition"
+                className="text-luxury-gray-400 hover:text-rose-700 p-2 min-h-[36px] min-w-[36px] transition" aria-label="Sair da sessão"
               >
                 <LogOut size={14} />
               </button>
@@ -298,7 +301,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
             <button
               id="btn-admin-login-link"
               onClick={() => onNavigate('admin-login')}
-              className="p-1.5 text-luxury-gray-700 hover:text-gold-550 rounded-full transition duration-300 transform active:scale-95 cursor-pointer"
+              className="p-2.5 min-h-[44px] min-w-[44px] text-luxury-gray-700 hover:text-gold-600 rounded-full transition duration-300 transform active:scale-95 cursor-pointer"
               title="Acesso Restrito"
             >
               <LogIn size={13} className="opacity-30 hover:opacity-100 transition duration-300" />
@@ -311,19 +314,19 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
       <nav className="w-full bg-luxury-gray-950 border-t border-luxury-gray-900 hidden lg:block">
         <div className="max-w-7xl mx-auto px-8">
           <ul className="flex flex-wrap items-center justify-center lg:justify-between gap-x-4 gap-y-2 lg:gap-x-0 text-xs font-semibold text-luxury-gray-300 tracking-wider uppercase font-sans py-3 text-center">
-            <li><a href="/" onClick={(e) => { e.preventDefault(); onNavigate('home'); onSearch(''); }} className={`hover:text-gold-400 transition cursor-pointer py-1 ${activeView === 'home' && !activeCategorySlug ? 'text-gold-400 border-b-2 border-gold-500' : ''}`}>Início</a></li>
-            <li><a href="/ultimas-noticias" className="hover:text-gold-400 transition cursor-pointer py-1">Últimas notícias</a></li>
+            <li><a href="/" onClick={(e) => { e.preventDefault(); onNavigate('home'); onSearch(''); }} className={`hover:text-gold-400 transition cursor-pointer py-2 inline-block ${activeView === 'home' && !activeCategorySlug ? 'text-gold-400 border-b-2 border-gold-500' : ''}`}>Início</a></li>
+            <li><a href="/ultimas-noticias" className="hover:text-gold-400 transition cursor-pointer py-2 inline-block">Últimas notícias</a></li>
             {menuCategories.map((cat) => (
-              <li key={cat.slug}><a href={`/category/${cat.slug}`} onClick={(e) => { e.preventDefault(); onSearch(''); onNavigate('category', cat.slug); }} className={`hover:text-gold-400 transition cursor-pointer py-1 ${activeCategorySlug === cat.slug ? 'text-gold-400 border-b-2 border-gold-500' : ''}`}>{cat.name}</a></li>
+              <li key={cat.slug}><a href={`/category/${cat.slug}`} onClick={(e) => { e.preventDefault(); onSearch(''); onNavigate('category', cat.slug); }} className={`hover:text-gold-400 transition cursor-pointer py-2 inline-block ${activeCategorySlug === cat.slug ? 'text-gold-400 border-b-2 border-gold-500' : ''}`}>{cat.name}</a></li>
             ))}
             {/* Standard hardcoded luxury links requested in prompt */}
             
             
             
-            <li><a href="/sobre" className="hover:text-gold-400 transition cursor-pointer py-1">Sobre</a></li>
+            <li><a href="/sobre" className="hover:text-gold-400 transition cursor-pointer py-2 inline-block">Sobre</a></li>
             <li 
               onClick={() => onNavigate('branded-content')}
-              className={`hover:text-gold-400 text-gold-400 font-bold transition cursor-pointer py-1 ${activeView === 'branded-content' ? 'border-b-2 border-gold-500' : ''}`}
+              className={`hover:text-gold-400 text-gold-400 font-bold transition cursor-pointer py-2 inline-block ${activeView === 'branded-content' ? 'border-b-2 border-gold-500' : ''}`}
             >
               Branded Content
             </li>
@@ -349,7 +352,7 @@ export default function Header({ onNavigate, activeView, activeCategorySlug, onS
           </div>
 
           {/* Primary Mobile Links */}
-          <div className="flex flex-col gap-4 text-base font-semibold uppercase tracking-wider">
+          <div className="flex flex-col gap-1 text-base font-semibold uppercase tracking-wider [&>a]:py-2.5 [&>span]:py-2.5">
             <a
               href="/"
               onClick={(e) => { e.preventDefault(); onNavigate('home'); setMobileMenuOpen(false); }}
