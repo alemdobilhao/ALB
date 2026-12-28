@@ -71,8 +71,11 @@ export function trackPageView(path: string, slug?: string) {
 // ID público: vem de VITE_GA4_MEASUREMENT_ID na Vercel, com fallback no
 // código para o build nunca ficar sem tag. A tag só carrega depois do
 // consentimento do leitor ('alb_consent' = 'granted' no banner de cookies)
-// e nunca no aparelho do Allan/admin (analyticsExcluded). Sem consentimento
-// ou com recusa, nenhum script do Google é carregado.
+// e nunca no aparelho do Allan/admin (analyticsExcluded). Consent Mode v2:
+// a tag carrega com analytics_storage negado por padrão (ping sem cookie,
+// sem identificar o leitor) e só grava cookie após o aceite no banner.
+// Antes ela só carregava após o aceite e o gtag empurrava um array em vez
+// do objeto arguments, então o GA4 nunca recebeu dado (28 dez 2026).
 const GA4_FALLBACK_ID = 'G-XHXGGKVP0R';
 export const CONSENT_KEY = 'alb_consent';
 
@@ -87,6 +90,7 @@ export function consentState(): 'granted' | 'denied' | null {
 export function grantConsent() {
   try { window.localStorage.setItem(CONSENT_KEY, 'granted'); } catch {}
   initGa4();
+  window.gtag?.('consent', 'update', { analytics_storage: 'granted' });
   if (!analyticsExcluded()) {
     window.gtag?.('event', 'page_view', { page_path: window.location.pathname });
   }
@@ -95,6 +99,8 @@ export function grantConsent() {
 /** Recusar no banner: registra e a tag nunca carrega neste aparelho. */
 export function denyConsent() {
   try { window.localStorage.setItem(CONSENT_KEY, 'denied'); } catch {}
+  initGa4();
+  window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
 }
 
 declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
@@ -103,14 +109,21 @@ export function initGa4() {
   if (ga4Started || analyticsExcluded()) return;
   const id = ((import.meta as any).env?.VITE_GA4_MEASUREMENT_ID as string | undefined) || GA4_FALLBACK_ID;
   if (!/^G-[A-Z0-9]+$/.test(id)) return;
-  if (consentState() !== 'granted') return;
   ga4Started = true;
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
   document.head.appendChild(script);
   window.dataLayer = window.dataLayer || [];
-  window.gtag = (...args: unknown[]) => { window.dataLayer!.push(args); };
+  // Formato oficial do snippet: push do objeto arguments, não de array.
+  window.gtag = function () { window.dataLayer!.push(arguments); } as (...args: unknown[]) => void;
+  window.gtag('consent', 'default', {
+    analytics_storage: consentState() === 'granted' ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500,
+  });
   window.gtag('js', new Date());
   window.gtag('config', id, { send_page_view: false, anonymize_ip: true });
   document.addEventListener('click', (event) => {
