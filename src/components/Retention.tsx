@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Bookmark, Check, ChevronRight, Flame, Instagram, Mail } from 'lucide-react';
+import { Bookmark, Check, ChevronRight, Flame, Instagram } from 'lucide-react';
 import type { Post } from '../types';
 import { seriesFor, withArticleImage } from '../lib/articleMedia';
-import { trackGa4Event } from '../lib/analytics';
+import ReachNewsletterForm from './ReachNewsletterForm';
 
 export function ReadingProgress() {
   const [progress, setProgress] = useState(0);
@@ -20,7 +20,6 @@ export function ReadingProgress() {
 }
 
 export function RetentionBox({ post }: { post: Post }) {
-  const [email, setEmail] = useState('');
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     try {
@@ -39,25 +38,14 @@ export function RetentionBox({ post }: { post: Post }) {
     } catch {}
   };
 
-  const subscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Abre o cliente de e-mail: intenção de assinatura, não confirmação.
-    trackGa4Event('newsletter_signup', { method: 'mailto', form_location: window.location.pathname });
-    const subject = encodeURIComponent('Quero receber o Resumo do Além do Bilhão');
-    const body = encodeURIComponent(`Olá, quero receber o Resumo diário do Além do Bilhão neste e-mail: ${email}`);
-    window.location.href = `mailto:contatoalemdobilhao@gmail.com?subject=${subject}&body=${body}`;
-  };
-
   return (
     <section aria-label="Continue no Além do Bilhão" className="my-10 rounded-2xl border border-gold-500/30 bg-luxury-gray-100/50 p-5 sm:p-7">
-      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-gold-400">Resumo da Segunda · todos os dias às 7h</p>
-      <h2 className="mt-2 font-serif text-xl font-black leading-tight text-neutral-900 sm:text-2xl">Comece o dia sabendo onde o dinheiro grande se moveu.</h2>
-      <p className="mt-2 text-sm leading-relaxed text-luxury-gray-300">Uma leitura curta, com os números da disputa e a fonte raiz. Sem ruído, sem coaching.</p>
-      <form onSubmit={subscribe} className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <label className="sr-only" htmlFor="alb-newsletter-email">Seu e-mail</label>
-        <input id="alb-newsletter-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Seu melhor e-mail" className="min-h-[44px] flex-1 rounded-lg border border-luxury-gray-200 bg-luxury-gray-950 px-4 text-sm text-neutral-900 outline-none focus:border-gold-500" />
-        <button type="submit" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-gold-500 px-5 text-sm font-bold text-neutral-950 transition hover:bg-gold-600"><Mail size={16} /> Receber o Resumo</button>
-      </form>
+      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-gold-400">Newsletter do Além do Bilhão</p>
+      <h2 className="mt-2 font-serif text-xl font-black leading-tight text-neutral-900 sm:text-2xl">Receba a leitura fria do jogo do capital no seu e-mail.</h2>
+      <p className="mt-2 text-sm leading-relaxed text-luxury-gray-300">Capital, poder e os números da disputa, com fonte raiz. Sem ruído, sem coaching. Confirmação em duas etapas, cancele quando quiser.</p>
+      <div className="mt-4">
+        <ReachNewsletterForm />
+      </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <a href="https://www.instagram.com/alemdobilhao/" target="_blank" rel="noreferrer" className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-luxury-gray-200 px-4 text-xs font-bold text-neutral-900 transition hover:border-gold-400 hover:text-gold-400"><Instagram size={14} /> Seguir no Instagram</a>
         <a href="https://www.threads.com/@alemdobilhao" target="_blank" rel="noreferrer" className="inline-flex min-h-[40px] items-center rounded-full border border-luxury-gray-200 px-4 text-xs font-bold text-neutral-900 transition hover:border-gold-400 hover:text-gold-400">Seguir no Threads</a>
@@ -110,11 +98,11 @@ export function MostReadAndSeries({ post, allPosts, onNavigate }: { post: Post; 
           </div>
         </section>
       ) : (
-        <section aria-label="Volte amanhã" className="rounded-2xl border border-luxury-gray-200 bg-luxury-gray-100/40 p-5">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-gold-400">Ritual diário</p>
-          <h2 className="mt-1 font-serif text-xl font-black text-neutral-900">Amanhã, às 7h, tem Resumo novo.</h2>
-          <p className="mt-2 text-sm leading-relaxed text-luxury-gray-300">O que o dinheiro fez enquanto você dormia, em uma leitura curta para começar o dia posicionado.</p>
-          <button type="button" onClick={() => onNavigate('home')} className="mt-4 inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-gold-500 px-4 text-sm font-bold text-neutral-950 hover:bg-gold-600">Ver as últimas matérias <ChevronRight size={16} /></button>
+        <section aria-label="Newsletter do Além do Bilhão" className="rounded-2xl border border-luxury-gray-200 bg-luxury-gray-100/40 p-5">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-gold-400">Newsletter</p>
+          <h2 className="mt-1 font-serif text-xl font-black text-neutral-900">A próxima leitura chega no seu e-mail.</h2>
+          <p className="mt-2 text-sm leading-relaxed text-luxury-gray-300">Entre para a newsletter e receba capital, poder e geopolítica sem depender do algoritmo.</p>
+          <a href="/newsletter" className="mt-4 inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-gold-500 px-4 text-sm font-bold text-neutral-950 hover:bg-gold-600">Assinar a newsletter <ChevronRight size={16} /></a>
         </section>
       )}
     </div>
