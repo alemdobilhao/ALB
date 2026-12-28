@@ -132,6 +132,8 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div className="flex items-center gap-4 mt-2 md:mt-0">
           <a href="/privacidade" className="hover:text-luxury-gray-400 transition">Política de Privacidade</a>
           <span>•</span>
+          <button type="button" onClick={() => window.dispatchEvent(new Event('alb:open-consent'))} className="hover:text-luxury-gray-400 transition">Preferências de cookies</button>
+          <span>•</span>
           <span className="hover:text-luxury-gray-400 cursor-pointer transition">Termos de Uso Corporativo</span>
         </div>
       </div>

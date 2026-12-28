@@ -139,9 +139,12 @@ export default function App() {
   // Pageview próprio (alb_pageviews); matéria conta no ArticleView com slug.
   useEffect(() => {
     if (view === 'article' || view.startsWith('admin')) return;
+    // Landing em /hub/*, /ultimas-noticias etc. renderiza a home, mas o
+    // page_view precisa do caminho real (senão perde página e UTM).
     const path = view === 'category' && viewParam ? `/category/${viewParam}`
       : view === 'columnist' && viewParam ? `/colunas/${viewParam}`
-      : view === 'branded-content' ? '/branded-content' : '/';
+      : view === 'branded-content' ? '/branded-content'
+      : window.location.pathname !== '/' ? window.location.pathname : '/';
     trackPageView(path);
   }, [view, viewParam]);
 

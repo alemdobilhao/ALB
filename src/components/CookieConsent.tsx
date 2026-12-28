@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { analyticsExcluded, consentState, denyConsent, grantConsent, initAnalyticsExclusion } from '../lib/analytics';
 
 /**
- * Banner simples de consentimento de cookies (aceitar/recusar).
- * Só aparece para quem ainda não escolheu; a tag do GA4 só carrega
- * depois do aceite. Aparelho do Allan/admin (alb_admin=1) não vê o
- * banner e nunca é medido.
+ * Banner de consentimento (aceitar/recusar), reabrível pelo rodapé
+ * ("Preferências de cookies" dispara 'alb:open-consent').
+ * Consent Mode v2: sem aceite sai só medição anônima sem cookies
+ * (ping denied); com aceite, o GA4 grava cookie de audiência.
+ * Aparelho do Allan/admin (alb_admin=1) não vê o banner e nunca é medido.
  */
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
@@ -14,6 +15,9 @@ export default function CookieConsent() {
     initAnalyticsExclusion();
     if (analyticsExcluded()) return;
     if (consentState() === null) setVisible(true);
+    const reopen = () => { if (!analyticsExcluded()) setVisible(true); };
+    window.addEventListener('alb:open-consent', reopen);
+    return () => window.removeEventListener('alb:open-consent', reopen);
   }, []);
 
   if (!visible) return null;
@@ -36,8 +40,9 @@ export default function CookieConsent() {
       }}
     >
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
-        Usamos cookies de medição de audiência (Google Analytics) para entender
-        quais matérias você lê. Sem o seu aceite, nada é coletado.{' '}
+        Medimos audiência com o Google Analytics para entender quais matérias
+        você lê. Sem o seu aceite, só medição anônima, sem cookies. Com o
+        aceite, cookies de audiência ajudam a contar leitores que voltam.{' '}
         <a href="/privacidade" style={{ color: '#d4af37', textDecoration: 'underline' }}>
           Política de privacidade
         </a>
