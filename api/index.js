@@ -7219,10 +7219,11 @@ const POST_HUBS = {
   "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027": ["reveillon-dos-bilionarios"],
   "australia-sem-doadores-familias-desembolsam-11-mil-frasco-esperma": [],
   "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027": ["reveillon-dos-bilionarios"],
+  "reveillon-dos-milagres-pacote-mais-de-50-mil-sete-noites": ["reveillon-dos-bilionarios", "quanto-custa-pertencer"],
   "arvore-natal-joias-taj-palace-recorde-mundial": ["quanto-custa-pertencer"],
   "inflacao-sobe-067-dezembro-fecha-2026-508-acima-teto-meta": ["bilionarios-brasileiros-e-ativos"],
 };
-const INDICE_SLUGS = new Set(["copacabana-palace-reveillon-5950-dormir-186-mil", "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa", "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027", "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027", "davide-scabin-perde-estrela-michelin-carignano-turim-500-euros", "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites", "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano", "poularde-bresse-vapor-champanhe-cote-saint-jacques", "henry-jacques-perfume-9-mil-euros-sheiks-sultoes", "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes", "gucci-60-milhoes-ano-nome-equipe-formula-1-2027", "arvore-natal-joias-taj-palace-recorde-mundial"]);
+const INDICE_SLUGS = new Set(["copacabana-palace-reveillon-5950-dormir-186-mil", "trancoso-casa-reveillon-550-mil-festa-78-mil-pessoa", "st-barths-bilionario-nao-pousa-jato-vaga-cais-luz-reveillon-2027", "st-moritz-5-mil-moradores-41-milhoes-euros-reveillon-2027", "davide-scabin-perde-estrela-michelin-carignano-turim-500-euros", "tereza-paim-jantar-baiano-comandatuba-moqueca-sete-noites", "sao-paulo-recesso-ritual-do-fogo-lavva-980-fasano", "poularde-bresse-vapor-champanhe-cote-saint-jacques", "henry-jacques-perfume-9-mil-euros-sheiks-sultoes", "papai-noel-treno-tres-ferraris-monza-sp2-48-milhoes", "gucci-60-milhoes-ano-nome-equipe-formula-1-2027", "arvore-natal-joias-taj-palace-recorde-mundial", "reveillon-dos-milagres-pacote-mais-de-50-mil-sete-noites"]);
 // Atualizacao de preco do indice (26 dez 2026): Comandatuba e St. Barths
 // sairam da escassez sem preco e entraram no Dormir. O bloco entra na
 // materia prerenderizada e, espelhado em articleMedia.ts, no app.
