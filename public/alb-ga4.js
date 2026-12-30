@@ -121,19 +121,26 @@
     });
   }, { passive: true });
 
-  // Banner nas páginas estáticas (mesma copy do app) + reabrir preferências.
+  // Banner nas páginas estáticas: mesmo desenho do app (padrão CNN Brasil,
+  // cartão claro embaixo, copy curta, aceitar principal, recusar visível).
   function showBanner() {
     if (document.getElementById('alb-consent-banner')) return;
     var box = document.createElement('div');
     box.id = 'alb-consent-banner';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', 'Consentimento de cookies');
-    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:640px;margin:0 auto;background:#0a0a0a;color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:Roboto,Arial,sans-serif';
-    box.innerHTML = '<p style="margin:0;font-size:14px;line-height:1.5">Medimos audiência com o Google Analytics para entender quais matérias você lê. Sem o seu aceite, só medição anônima, sem cookies. Com o aceite, cookies de audiência ajudam a contar leitores que voltam. <a href="/privacidade" style="color:#d4af37;text-decoration:underline">Política de privacidade</a></p>' +
-      '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">' +
-      '<button type="button" id="alb-consent-accept" style="min-height:44px;padding:10px 22px;border-radius:999px;border:none;background:#d4af37;color:#0a0a0a;font-weight:700;font-size:14px;cursor:pointer">Aceitar</button>' +
-      '<button type="button" id="alb-consent-deny" style="min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer">Recusar</button></div>';
+    box.setAttribute('aria-describedby', 'alb-consent-text');
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:90;max-width:520px;margin:0 auto;background:#fff;color:#111;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:16px 18px 14px;box-shadow:0 16px 48px rgba(0,0,0,.22);font-family:Roboto,Arial,sans-serif;opacity:' + (reduced ? '1' : '0') + ';transform:translateY(' + (reduced ? '0' : '16px') + ');transition:' + (reduced ? 'none' : 'transform 320ms ease,opacity 320ms ease');
+    box.innerHTML = '<p style="margin:0 0 4px;font-size:15px;font-weight:700;line-height:1.35">Sua privacidade</p>' +
+      '<p id="alb-consent-text" style="margin:0;font-size:14px;line-height:1.5;color:#333">Usamos cookies para entender o que você lê e melhorar o Além do Bilhão. Você decide. <a href="/privacidade" style="color:#111;text-decoration:underline;text-underline-offset:2px">Política de privacidade</a></p>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:14px">' +
+      '<button type="button" id="alb-consent-accept" style="flex:1;min-height:48px;padding:12px 22px;border-radius:999px;border:none;background:#d4af37;color:#0a0a0a;font-weight:700;font-size:15px;cursor:pointer">Aceitar</button>' +
+      '<button type="button" id="alb-consent-deny" style="min-height:48px;padding:12px 14px;border-radius:999px;border:none;background:transparent;color:#555;font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Recusar</button></div>';
     document.body.appendChild(box);
+    if (!reduced) requestAnimationFrame(function () { requestAnimationFrame(function () {
+      box.style.opacity = '1'; box.style.transform = 'translateY(0)';
+    }); });
     document.getElementById('alb-consent-accept').addEventListener('click', function () { choose(true); });
     document.getElementById('alb-consent-deny').addEventListener('click', function () { choose(false); });
     function choose(granted) {
@@ -144,8 +151,10 @@
     }
   }
   if (consent !== 'granted' && consent !== 'denied') {
-    if (document.body) showBanner();
-    else document.addEventListener('DOMContentLoaded', showBanner);
+    // Espera a headline aparecer antes de convidar.
+    var delayed = function () { setTimeout(showBanner, 900); };
+    if (document.body) delayed();
+    else document.addEventListener('DOMContentLoaded', delayed);
   }
   window.addEventListener('alb:open-consent', showBanner);
 })();
